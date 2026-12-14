@@ -25,3 +25,17 @@
 - Keep automation small and reviewable.
 - Prefer commands that can run in CI without interactive prompts.
 - Ensure generated defaults are safe for local development.
+
+## Local checks
+
+```bash
+python -m pip install -e ".[dev,docs]"
+python -m pytest -q
+chattutorial --tree
+chattutorial --tree-brief
+mkdocs build --strict
+python -m build
+python -m twine check dist/*
+```
+
+Run the tests with Git on the PATH. The media test uses a temporary Git repository to check which files would be staged. Keep personal lessons outside test fixtures.
