@@ -10,9 +10,12 @@ Routes::
     PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
     GET  /media/<id>/cover                   the lesson's cover image
+    POST /api/login {name, password}, POST /api/logout
 
-The library is read again on every request, so edited or imported lessons appear on reload. Feedback writes are
-refused when the config sets ``feedback: false`` or the server runs with ``read_only``.
+The library is read again on every request, so edited or imported lessons appear on reload. The site is read-only
+until someone logs in (see ``chattutorial.auth``); feedback writes are refused without a login, when the config sets
+``feedback: false`` or when the server runs with ``read_only``. Every write needs the header
+``X-ChatTutorial-Request: 1``, which a page on another site cannot send.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from chattutorial import __version__
+from chattutorial import auth
 from chattutorial.feedback import FeedbackStore, place
 from chattutorial.library import Library, load
 from chattutorial.markdown import render
@@ -54,7 +58,7 @@ def lesson_summary(lib: Library, lid: str, store: FeedbackStore | None = None) -
             "topics": [t.id for t in lib.topics_of(lid)]}
 
 
-def site_data(lib: Library, read_only: bool = False) -> dict[str, Any]:
+def site_data(lib: Library, read_only: bool = False, user: str | None = None) -> dict[str, Any]:
     comments = lib.config.get("comments")
     store = FeedbackStore(lib.data_dir)
     return {
@@ -68,10 +72,22 @@ def site_data(lib: Library, read_only: bool = False) -> dict[str, Any]:
                   "values": [{"id": k, "label": v, "note": g.notes.get(k, "")} for k, v in g.values.items()]}
                  for g in lib.tag_groups.values()],
         "sequence": lib.sequence(),
-        "feedback": feedback_enabled(lib, read_only),
+        "feedback": feedback_enabled(lib, read_only) and user is not None,
+        "user": user,
+        "login": login_info(lib, read_only),
         "comments": {"api": str(comments["api"]), "site": str(comments["site"])} if isinstance(comments, dict) and comments.get("api") and comments.get("site") else None,
         "version": __version__,
     }
+
+
+def login_info(lib: Library, read_only: bool) -> dict[str, Any] | None:
+    """What the page's login button does: None (no button), accounts (a form) or a gateway's links."""
+    m = auth.mode(lib.config)
+    if read_only or m["kind"] == "none":
+        return None
+    if m["kind"] == "header":
+        return {"kind": "header", "url": m.get("url"), "logout_url": m.get("logout_url")}
+    return {"kind": "accounts", "ready": bool(auth.Accounts(lib.data_dir).load())}
 
 
 def feedback_enabled(lib: Library, read_only: bool) -> bool:
@@ -108,6 +124,7 @@ class Handler(BaseHTTPRequestHandler):
     media: list[str] = []
     read_only = False
     quiet = False
+    sessions: auth.Sessions
 
     def log_message(self, fmt: str, *args: Any) -> None:   # noqa: D401 - keep the console readable
         if not self.quiet:
@@ -131,6 +148,16 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, code: int, message: str) -> None:
         self.send(code, {"error": message})
 
+    def user(self, lib: Library) -> str | None:
+        """The logged-in user, or None. With ``login: false`` everyone is the user “user”."""
+        m = auth.mode(lib.config)
+        if m["kind"] == "none":
+            return "user"
+        if m["kind"] == "header":
+            name = (self.headers.get(m["header"]) or "").strip()
+            return name or None
+        return self.sessions.user(auth.cookie_value(self.headers.get("Cookie")))
+
     def body(self) -> dict[str, Any]:
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_BODY:
@@ -153,7 +180,8 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/static/"):
                 return self.static(path[len("/static/"):])
             if path == "/api/site":
-                return self.send(200, site_data(self.lib(), self.read_only))
+                lib = self.lib()
+                return self.send(200, site_data(lib, self.read_only, self.user(lib)))
             m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)", path)
             if m:
                 lib = self.lib()
@@ -187,8 +215,40 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         self.write("DELETE")
 
+    def session(self, path: str) -> None:
+        if self.headers.get("X-ChatTutorial-Request") != "1":
+            return self.error(403, "missing request header")
+        lib = self.lib()
+        if auth.mode(lib.config)["kind"] != "accounts" or self.read_only:
+            return self.error(404, "no accounts here")
+        if path == "/api/logout":
+            self.sessions.end(auth.cookie_value(self.headers.get("Cookie")))
+            return self.send_cookie({"ok": True}, f"{auth.COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")
+        try:
+            data = self.body()
+        except ValueError as exc:
+            return self.error(400, str(exc))
+        name, password = str(data.get("name") or ""), str(data.get("password") or "")
+        if not auth.Accounts(lib.data_dir).verify(name, password):
+            return self.error(401, "wrong name or password")
+        token = self.sessions.new(name)
+        return self.send_cookie({"user": name},
+                                f"{auth.COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={auth.SESSION_SECONDS}")
+
+    def send_cookie(self, body: Any, cookie: str) -> None:
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(data)
+
     def write(self, method: str) -> None:
         path = unquote(urlparse(self.path).path)
+        if method == "POST" and path in ("/api/login", "/api/logout"):
+            return self.session(path)
         m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)/feedback(?:/([A-Za-z0-9_-]+))?", path)
         if not m:
             return self.error(404, "not found")
@@ -200,6 +260,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(404, "no such lesson")
         if not feedback_enabled(lib, self.read_only):
             return self.error(403, "feedback is read-only here")
+        who = self.user(lib)
+        if who is None:
+            return self.error(401, "log in to edit")
         store = FeedbackStore(lib.data_dir)
         try:
             data = self.body()
@@ -211,10 +274,10 @@ class Handler(BaseHTTPRequestHandler):
                 cue = int(cue) if isinstance(cue, int) and 0 <= cue < len(cues) else None
                 quote = cues[cue].text if cue is not None else ""
                 c = store.add(lid, body=str(data.get("body") or ""), at=float(data.get("at") or 0), cue=cue,
-                              quote=quote, media=_mtime(video))
+                              quote=quote, media=_mtime(video), who=who)
                 return self.send(200, c)
             if method == "PATCH" and cid:
-                c = store.update(lid, cid, body=data.get("body"), status=data.get("status"), reply=data.get("reply"))
+                c = store.update(lid, cid, body=data.get("body"), status=data.get("status"), reply=data.get("reply"), who=who)
                 return self.send(200, c)
             if method == "DELETE" and cid:
                 store.delete(lid, cid)
@@ -277,7 +340,8 @@ def make_server(root: str | Path, host: str = "127.0.0.1", port: int = 10387, me
                 read_only: bool = False, quiet: bool = False) -> ThreadingHTTPServer:
     load(root, media=media)   # fail early on a missing or broken config
     handler = type("TutorialHandler", (Handler,), {"library_root": Path(root).resolve(), "media": list(media or []),
-                                                   "read_only": read_only, "quiet": quiet})
+                                                   "read_only": read_only, "quiet": quiet,
+                                                   "sessions": auth.Sessions()})
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     return server

@@ -64,21 +64,75 @@ def test_media_range_and_static(site):
     assert e.value.code == 404
 
 
-def test_feedback_round_trip(site):
+def login(base, root, name="ed", password="secret-pass"):
+    from chattutorial.auth import Accounts
+
+    Accounts(root / ".chattutorial").set(name, password)
+    _, headers, raw = call(base + "/api/login", "POST", {"name": name, "password": password},
+                           {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"})
+    cookie = headers["Set-Cookie"]
+    assert "HttpOnly" in cookie and "SameSite=Strict" in cookie and json.loads(raw) == {"user": name}
+    return cookie.split(";")[0]
+
+
+def test_read_only_until_login(site):
     base, root = site
     h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"}
+    s = json.loads(call(base + "/api/site")[2])
+    assert s["feedback"] is False and s["user"] is None and s["login"] == {"kind": "accounts", "ready": False}
     with pytest.raises(urllib.error.HTTPError) as e:
-        call(base + "/api/lessons/welcome/feedback", "POST", {"body": "x"})
+        call(base + "/api/lessons/welcome/feedback", "POST", {"body": "x"}, h)
+    assert e.value.code == 401
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/api/login", "POST", {"name": "ed", "password": "nope"}, h)
+    assert e.value.code == 401
+    cookie = login(base, root)
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/api/login", "POST", {"name": "ed", "password": "wrong-pass"}, h)
+    assert e.value.code == 401
+    s = json.loads(call(base + "/api/site", headers={"Cookie": cookie})[2])
+    assert s["feedback"] is True and s["user"] == "ed" and s["login"]["ready"] is True
+    call(base + "/api/logout", "POST", {}, {**h, "Cookie": cookie})
+    assert json.loads(call(base + "/api/site", headers={"Cookie": cookie})[2])["user"] is None
+
+
+def test_feedback_round_trip(site):
+    base, root = site
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/api/lessons/welcome/feedback", "POST", {"body": "x"}, {"Cookie": h["Cookie"]})
     assert e.value.code == 403
     _, _, raw = call(base + "/api/lessons/welcome/feedback", "POST", {"at": 4.1, "cue": 1, "body": "太快"}, h)
     c = json.loads(raw)
-    assert c["quote"] == "第二句，讲一个例子。"
+    assert c["quote"] == "第二句，讲一个例子。" and c["who"] == "ed"
     call(base + f"/api/lessons/welcome/feedback/{c['id']}", "PATCH", {"reply": "好", "status": "done"}, h)
     L = json.loads(call(base + "/api/lessons/welcome")[2])
     assert L["comments"][0]["status"] == "done" and L["comments"][0]["place"]["cue"] == 1
+    assert L["comments"][0]["replies"][0]["who"] == "ed"
     assert (root / ".chattutorial" / "feedback" / "welcome.json").is_file()
     call(base + f"/api/lessons/welcome/feedback/{c['id']}", "DELETE", {}, h)
     assert json.loads(call(base + "/api/lessons/welcome")[2])["comments"] == []
+
+
+def test_gateway_header_and_no_login(tmp_path):
+    for extra, user in (("login: {header: X-Remote-User, url: /auth/login}\n", "gw"), ("login: false\n", "user")):
+        root = make_library(tmp_path / user)
+        with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
+            f.write(extra)
+        server = make_server(root, port=0, quiet=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            hdr = {"X-Remote-User": "gw"} if user == "gw" else {}
+            s = json.loads(call(base + "/api/site", headers=hdr)[2])
+            assert s["user"] == user and s["feedback"] is True
+            assert s["login"] == ({"kind": "header", "url": "/auth/login", "logout_url": None} if user == "gw" else None)
+            _, _, raw = call(base + "/api/lessons/welcome/feedback", "POST", {"body": "x"},
+                             {**hdr, "Content-Type": "application/json", "X-ChatTutorial-Request": "1"})
+            assert json.loads(raw)["who"] == user
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 def test_read_only_and_comments_config(tmp_path):

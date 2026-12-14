@@ -57,3 +57,21 @@ def test_tree_lists_the_commands():
     assert r.exit_code == 0
     for name in ("check", "serve", "init", "feedback", "import", "reply"):
         assert name in r.output
+
+
+def test_user_commands(tmp_path):
+    from click.testing import CliRunner
+
+    from chattutorial.auth import Accounts
+    from chattutorial.cli import main
+
+    root = make_library(tmp_path)
+    r = CliRunner().invoke(main, ["user", "add", "ed", "-L", str(root), "--password-stdin"], input="long-enough\n")
+    assert r.exit_code == 0, r.output
+    assert Accounts(root / ".chattutorial").verify("ed", "long-enough")
+    assert not Accounts(root / ".chattutorial").verify("ed", "other-pass")
+    assert CliRunner().invoke(main, ["user", "list", "-L", str(root)]).output == "ed\n"
+    r = CliRunner().invoke(main, ["user", "add", "ed", "-L", str(root), "--password-stdin"], input="short\n")
+    assert r.exit_code != 0
+    assert CliRunner().invoke(main, ["user", "remove", "ed", "-L", str(root)]).exit_code == 0
+    assert CliRunner().invoke(main, ["user", "list", "-L", str(root)]).output == ""

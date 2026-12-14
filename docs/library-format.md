@@ -25,6 +25,7 @@ topics: [basics, practice]
 media: [media]           # 媒体目录，相对库目录；也可以用 --media 或 CHATTUTORIAL_MEDIA（多个用路径分隔符）
 statuses: {review: 待审}  # 可选，改状态的显示名
 feedback: true           # false：意见只读
+login: {header: X-Remote-User, url: /auth/login, logout_url: /auth/logout}   # 可选，见下
 comments: {api: https://comments.example.org, site: example-tutorials}   # 可选，ChatComment 服务
 tags:                    # 可选，自定义标签组和词表
   kind:
@@ -80,6 +81,16 @@ links:
 - 四种状态的默认显示名：已验收、待看、制作中、未开工。
 - `tags` 里每一组写一个值或一个列表，只能用词表里的 id；`check` 报告词表外的值、未知的组、个数不在 min 到 max 之间。
 - front matter 里别的键会原样保留，可以给导入脚本记自己的东西。
+
+## 登录
+
+网站默认只读：看片、看意见都不用登录，提意见、回复、标记、删除要先点右上角的登录图标。`login` 决定怎样登录：
+
+- 不写：教程库自己的账号，用 `chattutorial user add <名字>` 建（存在数据目录的 `users.json`，只存 PBKDF2 散列）。登录后发一个 HttpOnly、SameSite=Strict 的会话 Cookie，会话在服务器内存里，退出或重启后失效。
+- `{header: X-Remote-User, url: …, logout_url: …}`：放在登录网关后面，网关验证身份后把用户名放进这个请求头；登录图标链到 `url`。只用于只能经网关访问的服务，因为请求头按原样采信。
+- `false`：不要登录，谁都能编辑（只有自己用的机器）。
+
+意见和回复记下登录的名字（`who`）。
 
 ## 意见数据
 

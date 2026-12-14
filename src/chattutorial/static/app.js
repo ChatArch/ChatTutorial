@@ -31,7 +31,7 @@ const WORDS = {
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
     placeholder: '这一句哪里不清楚、怎么改……', save: '保存（⌘↵）', cancel: '取消（Esc）', reply: '回复', edit: '编辑', remove: '删除',
     done: '标为已处理', reopen: '重新打开', open: '未处理', closed: '已处理', all: '全部', oldMedia: '旧版视频上写的', moved: '原句已改，按原来的时间放', edited: '写意见时的原句',
-    quote: '原句', confirmDelete: '删除这条意见？', readOnly: '这里只能看意见。', keys: '空格 播放/暂停　← → 跳 5 秒　M 在当前位置提意见',
+    quote: '原句', confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒　M 在当前位置提意见',
     comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, withVideo: n => `有视频的 ${n} 课`, noText: '（这里没有字幕）',
     played: '正在播放', of: '共', filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
@@ -40,7 +40,7 @@ const WORDS = {
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
     placeholder: 'What is unclear here, what to change…', save: 'Save (⌘↵)', cancel: 'Cancel (Esc)', reply: 'Reply', edit: 'Edit', remove: 'Delete',
     done: 'Mark done', reopen: 'Reopen', open: 'Open', closed: 'Done', all: 'All', oldMedia: 'Written on an earlier video', moved: 'Line rewritten; placed at the old time', edited: 'The line when this was written',
-    quote: 'Line', confirmDelete: 'Delete this comment?', readOnly: 'Feedback is read-only here.', keys: 'Space play/pause · ← → 5 s · M comment here',
+    quote: 'Line', confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s · M comment here',
     comments: 'Comments', commentsNote: 'One public discussion per lesson.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
     who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, withVideo: n => `${n} with video`, noText: '(no subtitles here)',
     played: 'Playing', of: 'of', filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
@@ -67,6 +67,36 @@ async function boot() {
   route();
 }
 
+// ---------------------------------------------------------------- login (top right): read-only until logged in
+const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function drawAccount() {
+  const box = document.getElementById('account');
+  const lg = S.login;
+  if (!lg) return box.replaceChildren();
+  if (S.user) {
+    const out = lg.kind === 'header'
+      ? (lg.logout_url ? h('a', {class: 'link', href: lg.logout_url}, W.logout) : null)
+      : h('button', {class: 'link', type: 'button', onclick: async () => { await api('/api/logout', 'POST'); route(); }}, W.logout);
+    return box.replaceChildren(h('span', {class: 'account on'}, h('span', {class: 'icon-button', title: W.loggedIn(S.user), html: ICON}), h('span', {class: 'who'}, S.user), out));
+  }
+  if (lg.kind === 'header') return box.replaceChildren(h('a', {class: 'icon-button', href: lg.url || '#', title: `${W.login}（${W.viewOnly}）`, html: ICON}));
+  box.replaceChildren(h('button', {class: 'icon-button', type: 'button', title: `${W.login}（${W.viewOnly}）`, html: ICON, onclick: loginForm}));
+}
+function loginForm() {
+  if (document.querySelector('.login-panel')) return document.querySelector('.login-panel').remove();
+  const msg = h('p', {class: 'dim'}, S.login.ready ? W.viewOnly : W.noAccounts);
+  const name = h('input', {name: 'name', autocomplete: 'username', placeholder: W.name});
+  const pass = h('input', {name: 'password', type: 'password', autocomplete: 'current-password', placeholder: W.password});
+  const form = h('form', {class: 'login-panel', onsubmit: async e => {
+    e.preventDefault();
+    try { await api('/api/login', 'POST', {name: name.value.trim(), password: pass.value}); form.remove(); route(); }
+    catch { msg.textContent = W.loginFailed; pass.value = ''; pass.focus(); }
+  }}, h('strong', {}, W.login), msg, name, pass, h('button', {class: 'primary', type: 'submit'}, W.login));
+  document.body.append(form);
+  name.focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.login-panel')?.remove(); });
+
 function drawToc(current) {
   toc.replaceChildren(h('ol', {class: 'toc-list'},
     S.topics.map((t, n) => h('li', {class: 'toc-topic'},
@@ -82,6 +112,7 @@ function drawToc(current) {
 async function route() {
   stop(); stop = () => {};
   S = await api('/api/site');
+  drawAccount();
   const hash = location.hash || '#/';
   let m;
   for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', (a.dataset.r === 'catalog') === hash.startsWith('#/catalog') && !hash.startsWith('#/lesson'));

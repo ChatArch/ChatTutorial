@@ -19,6 +19,8 @@ links). Videos and their `.srt` subtitles (same name) live in a media folder, ou
   feedback, comments, previous / next). The server uses the standard library only.
 - **Feedback**: pinned to a subtitle line, with replies and a done state; found again by its line after the video is
   re-cut. `chattutorial feedback list / reply / done / import` work on the same data.
+- **Login**: read-only by default; log in at the top right to comment and edit. Accounts come from
+  `chattutorial user add`, or from a login gateway.
 - **Tags and cards**: `tutorial.yml` defines its own tag groups and vocabularies; the home page is a card page,
   filtered and grouped by status and tags, with the filters in the address.
 - **Comments**: set `comments: {api, site}` in `tutorial.yml` for one ChatComment thread per lesson; without it the

@@ -28,7 +28,7 @@ def test_tree_option_prints_registered_cli_tree():
     assert "├── --version" in result.output
     assert "├── --tree" in result.output
     assert "├── --tree-brief" in result.output
-    assert "└── serve" in result.output
+    assert "└── user" in result.output
 
 
 def test_tree_brief_option_prints_registered_cli_tree():
@@ -38,4 +38,4 @@ def test_tree_brief_option_prints_registered_cli_tree():
     assert result.output.startswith("chattutorial\n")
     assert "├── --tree" in result.output
     assert "├── --tree-brief" in result.output
-    assert "└── serve" in result.output
+    assert "└── user" in result.output

@@ -25,6 +25,7 @@ topics: [basics, practice]
 media: [media]           # media folders, relative to the library; also --media or CHATTUTORIAL_MEDIA (path-separated)
 statuses: {review: Draft} # optional display names of the statuses
 feedback: true           # false: feedback is read-only
+login: {header: X-Remote-User, url: /auth/login, logout_url: /auth/logout}   # optional, see below
 comments: {api: https://comments.example.org, site: example-tutorials}   # optional ChatComment service
 tags:                    # optional tag groups and their vocabularies
   kind:
@@ -82,6 +83,20 @@ The text, in Markdown.
 - `tags` gives one value or a list per group, using vocabulary ids only; `check` reports unknown values and groups
   and counts outside min..max.
 - Other front-matter keys are kept as they are, so an import script can store its own fields.
+
+## Login
+
+The site is read-only by default: watching and reading feedback need no login; commenting, replying, marking and
+deleting need a login through the icon at the top right. `login` chooses how:
+
+- absent: the library's own accounts, made with `chattutorial user add <name>` (in the data folder's `users.json`,
+  PBKDF2 hashes only). A login sets an HttpOnly, SameSite=Strict session cookie; sessions live in the server's memory
+  and end on logout or restart.
+- `{header: X-Remote-User, url: …, logout_url: …}`: behind a login gateway that puts the user name in that header; the
+  icon links to `url`. Only for a server reachable through the gateway alone, as the header is trusted as it is.
+- `false`: no login, everyone may edit (a single-person machine).
+
+Comments and replies record the logged-in name (`who`).
 
 ## Feedback data
 

@@ -71,7 +71,7 @@ def check_cmd(library: str, media: tuple[str, ...], tolerance: float, strict: bo
 @MEDIA
 @click.option("--host", default="127.0.0.1", show_default=True, help="Address to listen on.")
 @click.option("--port", default=10387, show_default=True, type=int, help="Port to listen on.")
-@click.option("--read-only", is_flag=True, help="Show feedback but refuse new comments, replies and edits.")
+@click.option("--read-only", is_flag=True, help="No login, no edits: feedback is shown only.")
 def serve_cmd(library: str, media: tuple[str, ...], host: str, port: int, read_only: bool) -> None:
     """Serve the site for a library."""
     from chattutorial.library import LibraryError
@@ -181,6 +181,53 @@ def feedback_import(lesson: str, source: str, library: str) -> None:
         raise click.ClickException(f"no such lesson: {lesson}")
     added, skipped = import_reviews(FeedbackStore(lib.data_dir), lesson, source)
     click.echo(f"imported {added}, skipped {skipped}")
+
+
+@main.group("user")
+def user() -> None:
+    """Accounts that may edit on the site (stored in the library's data folder)."""
+
+
+@user.command("add")
+@click.argument("name")
+@LIBRARY
+@click.option("--password-stdin", is_flag=True, help="Read the password from standard input instead of asking.")
+def user_add(name: str, library: str, password_stdin: bool) -> None:
+    """Add an account, or set a new password for it."""
+    from chattutorial.auth import Accounts
+
+    lib = _load(library)
+    if password_stdin:
+        password = sys.stdin.readline().rstrip("\n")
+    else:
+        password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
+    try:
+        Accounts(lib.data_dir).set(name, password)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"account {name} saved")
+
+
+@user.command("remove")
+@click.argument("name")
+@LIBRARY
+def user_remove(name: str, library: str) -> None:
+    """Remove an account."""
+    from chattutorial.auth import Accounts
+
+    if not Accounts(_load(library).data_dir).remove(name):
+        raise click.ClickException(f"no account {name}")
+    click.echo(f"account {name} removed")
+
+
+@user.command("list")
+@LIBRARY
+def user_list(library: str) -> None:
+    """List the accounts."""
+    from chattutorial.auth import Accounts
+
+    for name in sorted(Accounts(_load(library).data_dir).load()):
+        click.echo(name)
 
 
 if __name__ == "__main__":

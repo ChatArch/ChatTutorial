@@ -205,3 +205,15 @@ a.lcard:hover { text-decoration: none; border-color: var(--accent); }
 .verdict { font-weight: 600; }
 .verdict.v-pass { color: var(--accent); }
 .verdict.v-change { color: var(--accent-2); }
+
+/* login */
+#account { display: flex; align-items: center; margin-left: auto; }
+#account + #theme { margin-left: -12px; }
+.account { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.account .who { color: var(--text); }
+.account.on .icon-button { color: var(--accent); }
+#account .icon-button { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 4px 8px; color: var(--muted); }
+#account .icon-button:hover { color: var(--accent); }
+.login-panel { position: fixed; top: 58px; right: 16px; z-index: 50; width: 260px; display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.login-panel p { margin: 0; font-size: 12.5px; }
+.login-panel input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
