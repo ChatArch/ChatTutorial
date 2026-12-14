@@ -27,7 +27,7 @@ def test_tree_option_prints_registered_cli_tree():
     assert "├── --help" in result.output
     assert "├── --version" in result.output
     assert "├── --tree" in result.output
-    assert "└── --tree-brief" in result.output
+    assert "── --tree-brief" in result.output
 
 
 def test_tree_brief_option_prints_registered_cli_tree():
@@ -36,4 +36,14 @@ def test_tree_brief_option_prints_registered_cli_tree():
     assert result.exit_code == 0, result.output
     assert result.output.startswith("chattutorial\n")
     assert "├── --tree" in result.output
-    assert "└── --tree-brief" in result.output
+    assert "── --tree-brief" in result.output
+
+
+def test_tree_exposes_lesson_commands_and_brief_omits_parameters():
+    runner = CliRunner()
+    tree = runner.invoke(main, ["--tree"]).output
+    brief = runner.invoke(main, ["--tree-brief"]).output
+    for name in ("list", "new"):
+        assert f"── {name} " in tree and f"── {name} " in brief
+    for option in ("--title", "--root", "--topic", "--video", "--json"):
+        assert option in tree and option not in brief
