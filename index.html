@@ -308,6 +308,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    首页
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="." class="md-nav__link md-nav__link--active">
         
   
@@ -319,6 +332,34 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建一课
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -465,6 +506,23 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建一课
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -488,12 +546,39 @@
 
 
 <h1 id="chattutorial">ChatTutorial<a class="headerlink" href="#chattutorial" title="Permanent link">&para;</a></h1>
-<p>用 Markdown 按主题整理图文和视频教程。需要 Python 3.10 或更高版本。</p>
+<p>把自编教程按主题放在电脑上。每课都有一个独立的文件夹，用 Markdown 写步骤、插图和练习，也可以附上公开视频链接和章节时间点。</p>
+<div class="grid cards">
+<ul>
+<li>
+<p><strong>写第一课</strong></p>
+<p>从一篇图文教程开始。有视频时再加链接。</p>
+<p><a href="#start">创建一课</a></p>
+</li>
+<li>
+<p><strong>整理视频素材</strong></p>
+<p>把原片留在本地，给读者一份带时间点的讲义。</p>
+<p><a href="capability-map/#video">管理视频和原片</a></p>
+</li>
+<li>
+<p><strong>查找教程</strong></p>
+<p>按主题筛选，或输出 JSON 供其他工具读取。</p>
+<p><a href="cli-tree/">查看命令和选项</a></p>
+</li>
+<li>
+<p><strong>用 Python 整理目录</strong></p>
+<p>读取每课的标题、视频地址和文件路径。</p>
+<p><a href="interface-tree/">查看 Python 接口</a></p>
+</li>
+</ul>
+</div>
+<h2 id="start">创建一课<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<p>在准备用来存放教程的目录中，用 Python 3.10 或更新版本运行以下命令。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>ChatTutorial
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>--version
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>--tree
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"用窗边光拍静物"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo
 </code></pre></div>
-<p>查看<a href="cli-tree/">命令行用法</a>、<a href="capability-map/">功能范围</a>和 <a href="interface-tree/">Python 接口</a>。</p>
+<p>打开 <code>tutorials/photo/01-light/README.md</code>，把模板里的第一步换成“把杯子放到窗边，让光从侧面照进来”。保留首行的 <code>#</code> 和课名，保存后再运行 <code>chattutorial list</code> 就能看到最新标题。</p>
+<p>想把教程放在其他目录，可以给创建和查询命令都加上 <code>--root my-lessons</code>。运行 <code>chattutorial --help</code> 查看帮助。</p>
 
 
 

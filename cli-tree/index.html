@@ -380,6 +380,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    CLI 树
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -391,6 +404,43 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建和查找教程
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      完整命令树
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -470,6 +520,32 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建和查找教程
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      完整命令树
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -493,7 +569,62 @@
 
 
 <h1 id="_1">命令行<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>运行 <code>chattutorial --help</code> 查看参数，使用 <code>--version</code> 查看版本。</p>
+<h2 id="_2">创建和查找教程<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"用窗边光拍静物"</span><span class="w"> </span>--video<span class="w"> </span>https://example.org/watch/1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo<span class="w"> </span>--json
+</code></pre></div>
+<p>把示例地址换成公开视频链接。只写图文时省略 <code>--video</code>。成功后会输出讲义路径，已有文件夹不会被覆盖。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>参数</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new</code></td>
+<td><code>TOPIC SLUG</code></td>
+<td>主题和课名目录，按此顺序传入</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>--title</code></td>
+<td>讲义首行的标题</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>--video</code></td>
+<td>可选的 HTTP 或 HTTPS 地址，含括号时用 <code>%28</code>、<code>%29</code> 转义</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>-i</code>、<code>-I</code></td>
+<td>强制交互或禁用补问。脚本建议使用 <code>-I</code> 并提供完整参数</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>--topic</code>、<code>--json</code></td>
+<td>默认列出全部，可按主题筛选或输出 JSON 数组</td>
+</tr>
+<tr>
+<td>两者</td>
+<td><code>--root</code></td>
+<td>教程根目录，默认为当前目录下的 <code>tutorials</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">完整命令树<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>用 <code>chattutorial --tree</code> 查看下列命令，<code>--tree-brief</code> 会隐藏参数。单条命令的具体用法见 <code>chattutorial new --help</code> 和 <code>chattutorial list --help</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── --help  # Show this message and exit.
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── --version  # Show the version and exit.
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── --tree  # Print the registered CLI tree and exit.
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+</code></pre></div>
 
 
 

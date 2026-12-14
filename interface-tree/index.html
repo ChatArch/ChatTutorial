@@ -424,6 +424,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Python 接口树
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -435,6 +448,52 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建一课并读取清单
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      读取单课信息
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      处理异常
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -468,6 +527,41 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      创建一课并读取清单
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      读取单课信息
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      处理异常
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -491,7 +585,53 @@
 
 
 <h1 id="python">Python 接口<a class="headerlink" href="#python" title="Permanent link">&para;</a></h1>
-<p>通过 <code>from chattutorial import __version__</code> 读取版本号。</p>
+<p>从 <code>chattutorial.library</code> 导入函数，用 <code>pathlib.Path</code> 指定教程根目录。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>用途</th>
+<th>返回值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create_tutorial(root, topic, slug, title, *, video=None)</code></td>
+<td>创建一课，可用 <code>video</code> 指定公开视频地址</td>
+<td><code>Tutorial</code></td>
+</tr>
+<tr>
+<td><code>list_tutorials(root, *, topic=None)</code></td>
+<td>读取全部教程，或按主题精确筛选</td>
+<td><code>list[Tutorial]</code></td>
+</tr>
+<tr>
+<td><code>Tutorial</code></td>
+<td>保存单课信息</td>
+<td>只读记录</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">创建一课并读取清单<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chattutorial.library</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_tutorial</span><span class="p">,</span> <span class="n">list_tutorials</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"tutorials"</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">lesson</span> <span class="o">=</span> <span class="n">create_tutorial</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"photo"</span><span class="p">,</span> <span class="s2">"04-focus"</span><span class="p">,</span> <span class="s2">"对焦在杯沿"</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">lesson</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">list_tutorials</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">topic</span><span class="o">=</span><span class="s2">"photo"</span><span class="p">):</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+</code></pre></div>
+<p>首次运行会创建 <code>tutorials/photo/04-focus/README.md</code>。再次读取时只需调用 <code>list_tutorials</code>。目录不存在或筛选无匹配时，返回空列表。</p>
+<h2 id="_2">读取单课信息<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><code>topic</code> 和 <code>slug</code> 分别是主题目录名和教程目录名。<code>title</code> 是讲义首行的课名，<code>video</code> 是视频地址字符串或 <code>None</code>，<code>path</code> 是指向讲义的 <code>Path</code> 对象。编辑文件后，重新读取清单以获得新记录。</p>
+<h2 id="_3">处理异常<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>FileExistsError</code> 表示目标目录已存在。编辑现有讲义，或给新课换一个目录名。</li>
+<li><code>ValueError</code> 表示需要检查目录名、标题、视频地址或符号链接。</li>
+<li>其他 <code>OSError</code> 可能与文件权限或目录结构有关。</li>
+</ul>
 
 
 

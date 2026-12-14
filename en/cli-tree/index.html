@@ -64,7 +64,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cli" class="md-skip">
+        <a href="#command-line" class="md-skip">
           Skip to content
         </a>
       
@@ -380,6 +380,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    CLI Tree
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -391,6 +404,43 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#create-and-find-lessons" class="md-nav__link">
+    <span class="md-ellipsis">
+      Create and find lessons
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-command-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      Full command tree
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -470,6 +520,32 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#create-and-find-lessons" class="md-nav__link">
+    <span class="md-ellipsis">
+      Create and find lessons
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-command-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      Full command tree
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -492,8 +568,63 @@
   
 
 
-<h1 id="cli">CLI<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h1>
-<p>Run <code>chattutorial --help</code> for options or <code>chattutorial --version</code> for the installed version.</p>
+<h1 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h1>
+<h2 id="create-and-find-lessons">Create and find lessons<a class="headerlink" href="#create-and-find-lessons" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Window light"</span><span class="w"> </span>--video<span class="w"> </span>https://example.org/watch/1
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo<span class="w"> </span>--json
+</code></pre></div>
+<p>Replace the example URL with a public video link or omit the option for a written guide. The command prints the path to the guide and refuses to overwrite an existing lesson.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Arguments</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new</code></td>
+<td><code>TOPIC SLUG</code></td>
+<td>Topic and lesson folder names, in that order</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>--title</code></td>
+<td>First heading of the guide</td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>--video</code></td>
+<td>Optional HTTP or HTTPS link. Encode parentheses as <code>%28</code> and <code>%29</code></td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><code>-i</code>, <code>-I</code></td>
+<td>Force or disable prompts. Supply all required inputs with <code>-I</code> in scripts</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>--topic</code>, <code>--json</code></td>
+<td>List all lessons by default, filter by topic or emit a JSON array</td>
+</tr>
+<tr>
+<td>Both</td>
+<td><code>--root</code></td>
+<td>Collection directory, defaults to <code>tutorials</code> under the working directory</td>
+</tr>
+</tbody>
+</table>
+<h2 id="full-command-tree">Full command tree<a class="headerlink" href="#full-command-tree" title="Permanent link">&para;</a></h2>
+<p>Use <code>chattutorial --tree</code> to print the tree below, or <code>--tree-brief</code> to hide parameters. See <code>chattutorial new --help</code> and <code>chattutorial list --help</code> for details.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── --help  # Show this message and exit.
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── --version  # Show the version and exit.
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── --tree  # Print the registered CLI tree and exit.
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+</code></pre></div>
 
 
 

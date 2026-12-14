@@ -64,7 +64,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#features" class="md-skip">
+        <a href="#managing-lessons-and-media" class="md-skip">
           Skip to content
         </a>
       
@@ -403,6 +403,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Capability Map
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -414,6 +427,43 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#file-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      File layout
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#video" class="md-nav__link">
+    <span class="md-ellipsis">
+      Manage videos and footage
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -470,6 +520,32 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#file-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      File layout
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#video" class="md-nav__link">
+    <span class="md-ellipsis">
+      Manage videos and footage
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -492,8 +568,61 @@
   
 
 
-<h1 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h1>
-<p>Version 0.0.1 provides a version check and command discovery via <code>chattutorial --tree</code> and <code>--tree-brief</code>.</p>
+<h1 id="managing-lessons-and-media">Managing lessons and media<a class="headerlink" href="#managing-lessons-and-media" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start a written guide</td>
+<td><code>chattutorial new photo 02-angle --title "Find a new angle"</code></td>
+<td>Creates a guide and a local media folder. Existing folders are left intact.</td>
+</tr>
+<tr>
+<td>Include a video</td>
+<td>Supply <code>--video</code> when creating the lesson</td>
+<td>Adds a viewing link and a chapter template.</td>
+</tr>
+<tr>
+<td>Rename a lesson</td>
+<td>Edit the first heading in <code>README.md</code></td>
+<td>The next listing reads the new title.</td>
+</tr>
+<tr>
+<td>Browse one topic</td>
+<td><code>chattutorial list --topic photo</code></td>
+<td>Lists only lessons under that topic.</td>
+</tr>
+<tr>
+<td>Export a catalog</td>
+<td><code>chattutorial list --json &gt; lessons.json</code></td>
+<td>Saves a snapshot. Run it again after edits.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="file-layout">File layout<a class="headerlink" href="#file-layout" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorials/
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>└── photo/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    └── 02-angle/
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        ├── README.md
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        └── media/
+</code></pre></div>
+<p>Start topic and lesson folder names with a letter or digit. Subsequent characters can also include hyphens and underscores. Listings sort by folder name, so prefixes such as <code>01-light</code> and <code>02-angle</code> keep lessons in teaching order. The first line of each guide must start with <code>#</code> followed by the title. Listings skip files without that heading.</p>
+<h2 id="video">Manage videos and footage<a class="headerlink" href="#video" title="Permanent link">&para;</a></h2>
+<p>Keep original recordings in the lesson’s <code>media/</code> folder. For a new video lesson, replace this example URL with a public video address.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">03</span>-shadow<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Soften a shadow"</span><span class="w"> </span>--video<span class="w"> </span>https://example.org/videos/shadow
+</code></pre></div>
+<p>Replace the sample chapter times with your own, such as <code>00:00 Set up the light</code> and <code>00:35 Add a reflector</code>. To add a video to an existing lesson, copy the generated Markdown link onto a separate line below the title and change its URL. Keep the original Chinese link label so the listing can recognize it.</p>
+<p>ChatTutorial checks HTTP and HTTPS URL syntax locally. It never checks playback, hosts, uploads or downloads video. Check for temporary signatures and private access parameters before sharing links.</p>
+<div class="admonition note">
+<p class="admonition-title">Original recordings and shared illustrations</p>
+<p>Each new lesson includes a <code>media/.gitignore</code> to exclude raw files from normal Git staging. Review staged files before publishing. For illustrations you want readers to see, create an <code>images/</code> folder next to the guide and use relative links.</p>
+</div>
 
 
 

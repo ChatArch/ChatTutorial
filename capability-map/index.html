@@ -403,6 +403,19 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    能力地图
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -414,6 +427,43 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      文件怎么放
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#video" class="md-nav__link">
+    <span class="md-ellipsis">
+      管理视频和原片
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -470,6 +520,32 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      文件怎么放
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#video" class="md-nav__link">
+    <span class="md-ellipsis">
+      管理视频和原片
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -492,8 +568,65 @@
   
 
 
-<h1 id="_1">功能范围<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>0.0.1 提供版本查询和命令树。运行 <code>chattutorial --tree</code> 查看完整命令，或用 <code>--tree-brief</code> 查看简版。</p>
+<h1 id="_1">教程与素材管理<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>操作</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新建图文教程</td>
+<td><code>chattutorial new photo 02-angle --title "换个角度拍杯子"</code></td>
+<td>生成讲义和本地素材目录，已有目录不会被覆盖</td>
+</tr>
+<tr>
+<td>为教程配视频</td>
+<td>新建时加 <code>--video</code></td>
+<td>讲义中增加观看链接和章节时间点模板</td>
+</tr>
+<tr>
+<td>修改课名</td>
+<td>编辑 <code>README.md</code> 的首行标题</td>
+<td>下次查询时直接读取新标题</td>
+</tr>
+<tr>
+<td>按主题查找</td>
+<td><code>chattutorial list --topic photo</code></td>
+<td>只显示该主题下的教程</td>
+</tr>
+<tr>
+<td>导出清单</td>
+<td><code>chattutorial list --json &gt; lessons.json</code></td>
+<td>保存当前快照，改稿后可重新导出</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">文件怎么放<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorials/
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>└── photo/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    └── 02-angle/
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        ├── README.md
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        └── media/
+</code></pre></div>
+<p>主题和教程目录名以字母、中文或数字开头，后面还可用连字符和下划线。按目录名排序时，<code>01-light</code>、<code>02-angle</code> 这样的编号能保留授课顺序。每份讲义的第一行要用 <code># 课名</code>，否则清单会跳过这份文件。</p>
+<h2 id="video">管理视频和原片<a class="headerlink" href="#video" title="Permanent link">&para;</a></h2>
+<p>录制完成后，把原片放进该课的 <code>media/</code>。有了公开视频地址，可以在讲义标题下单独写一行观看链接。将示例地址和时间换成实际内容，保留链接文字“观看视频”，清单会读取第一条符合格式的链接。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[<span class="nt">观看视频</span>](<span class="na">https://example.org/videos/angle</span>)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="gu">## 视频章节</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">-</span><span class="w"> </span>00:00 固定杯子和光源
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">-</span><span class="w"> </span>00:35 对比平拍和俯拍
+</code></pre></div>
+<p>ChatTutorial 在本地检查 HTTP 或 HTTPS 地址的格式，不会联网验证播放、托管、上传或下载视频。提交前检查链接中是否含有临时签名或私人访问参数。</p>
+<div class="admonition note">
+<p class="admonition-title">原片和公开插图</p>
+<p>新建教程时，工具会在 <code>media/</code> 中写入 <code>.gitignore</code>，防止原片被普通的 Git 操作加入提交。公开前仍要检查待提交文件。要和读者分享的插图可以保存在讲义旁的 <code>images/</code>，再用相对路径引用。</p>
+</div>
 
 
 
