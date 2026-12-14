@@ -34,7 +34,7 @@ const WORDS = {
     quote: '原句', confirmDelete: '删除这条意见？', readOnly: '这里只能看意见。', keys: '空格 播放/暂停　← → 跳 5 秒　M 在当前位置提意见',
     comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, withVideo: n => `有视频的 ${n} 课`, noText: '（这里没有字幕）',
-    played: '正在播放', of: '共'},
+    played: '正在播放', of: '共', filmed: '已出片', toWatch: '待看的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
   en: {home: 'Home', catalog: 'Catalog', start: 'Start here', lessons: 'Lessons', topic: 'Topic', lesson: 'Lesson', status: 'Status', length: 'Length', date: 'Date',
     chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', next: 'Next', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
@@ -43,7 +43,7 @@ const WORDS = {
     quote: 'Line', confirmDelete: 'Delete this comment?', readOnly: 'Feedback is read-only here.', keys: 'Space play/pause · ← → 5 s · M comment here',
     comments: 'Comments', commentsNote: 'One public discussion per lesson.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
     who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, withVideo: n => `${n} with video`, noText: '(no subtitles here)',
-    played: 'Playing', of: 'of'},
+    played: 'Playing', of: 'of', filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
 };
 let S = null, W = WORDS.zh;
 let stop = () => {};
@@ -102,20 +102,98 @@ function lessonRows(ids) {
   }));
 }
 
+// ---------------------------------------------------------------- home: cards, filters, grouping (state in the address)
+const STATUS_ORDER = ['review', 'accepted', 'making', 'planned'];
+function query() {
+  const q = new URLSearchParams((location.hash.split('?')[1] || ''));
+  const f = {};
+  for (const key of ['status', ...S.tags.map(g => g.id)]) { const v = q.get(key); if (v) f[key] = v.split(',').filter(Boolean); }
+  return {f, group: q.get('group') || 'topic'};
+}
+function hrefFor(f, group) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(f)) if (v.length) q.set(k, v.join(','));
+  if (group && group !== 'topic') q.set('group', group);
+  const s = q.toString().replace(/%2C/g, ',');
+  return '#/' + (s ? '?' + s : '');
+}
+const valuesOf = (L, key) => (key === 'status' ? [L.status] : (L.tags[key] || []));
+const passes = (L, f) => Object.entries(f).every(([k, vs]) => !vs.length || valuesOf(L, k).some(v => vs.includes(v)));
+const tagLabel = (gid, v) => S.tags.find(g => g.id === gid)?.values.find(x => x.id === v)?.label || v;
+const readingOrder = () => { const seen = []; for (const t of S.topics) for (const id of t.lessons) if (!seen.includes(id)) seen.push(id); for (const id of Object.keys(S.lessons)) if (!seen.includes(id)) seen.push(id); return seen; };
+
+function card(id) {
+  const L = S.lessons[id];
+  const tags = S.tags.flatMap(g => (L.tags[g.id] || []).map((v, i) => h('span', {class: `chip t-${g.id}${g.primary && i === 0 ? ' main' : ''}`, title: g.label}, tagLabel(g.id, v))));
+  const fb = L.feedback || {total: 0, open: 0};
+  const counts = [
+    fb.total ? h('span', {title: W.feedback}, `${W.feedback} ${fb.total}`, fb.open ? h('b', {}, `（${W.open} ${fb.open}）`) : null) : null,
+    L.comments ? h('span', {}, `${W.comments} ${L.comments}`) : null,
+    L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`, title: L.verdict.note || ''}, W.verdicts?.[L.verdict.result] || L.verdict.result) : null].filter(Boolean);
+  const body = [
+    h('div', {class: 'card-head'}, status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null),
+    h('h3', {}, L.title), L.title_en ? h('div', {class: 'en', lang: 'en'}, L.title_en) : null,
+    L.summary ? h('p', {class: 'card-summary'}, L.summary) : null,
+    tags.length ? h('div', {class: 'chips'}, tags) : null,
+    counts.length ? h('div', {class: 'card-counts'}, counts) : null];
+  if (!L.video) return h('div', {class: 'lcard stub'}, body);
+  return h('a', {class: 'lcard', href: `#/lesson/${id}`},
+    h('div', {class: 'thumb'}, L.cover ? h('img', {src: `/media/${id}/cover?v=${encodeURIComponent(L.cover)}`, alt: '', loading: 'lazy'}) : null,
+      L.duration ? h('span', {class: 'dur'}, clock(L.duration)) : null),
+    h('div', {class: 'card-body'}, body));
+}
+
 function home() {
   drawToc(null);
   document.title = S.title;
-  const start = S.start && S.lessons[S.start];
-  const total = Object.keys(S.lessons).length, seen = S.sequence.length;
-  app.replaceChildren(h('article', {class: 'page home'},
+  const {f, group} = query();
+  const all = readingOrder();
+  const shown = all.filter(id => passes(S.lessons[id], f));
+  const count = st => Object.values(S.lessons).filter(L => L.status === st).length;
+  const filmed = Object.values(S.lessons).filter(L => L.video).length;
+  const stat = (label, n, f2) => h('a', {class: 'stat', href: hrefFor(f2, group)}, h('b', {}, n), label);
+  const stats = h('div', {class: 'stats'},
+    h('span', {class: 'stat'}, h('b', {}, filmed), W.filmed),
+    ...STATUS_ORDER.map(st => stat(S.statuses[st], count(st), {status: [st]})),
+    h('a', {class: 'todo', href: hrefFor({status: ['review']}, 'date')}, `▶ ${W.toWatch}（${count('review')}）`));
+
+  const toggle = (key, v) => { const cur = f[key] || []; const next = {...f, [key]: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]}; return hrefFor(next, group); };
+  const filterRow = (key, label, values) => h('div', {class: 'frow'}, h('span', {class: 'flabel'}, label),
+    values.map(([v, text, note]) => h('a', {class: `fchip${(f[key] || []).includes(v) ? ' on' : ''}`, href: toggle(key, v), title: note || ''}, text)));
+  const filters = h('div', {class: 'filters'},
+    filterRow('status', W.status, STATUS_ORDER.map(st => [st, S.statuses[st]])),
+    S.tags.map(g => filterRow(g.id, g.label, g.values.map(v => [v.id, v.label, v.note]))),
+    h('div', {class: 'frow'}, h('span', {class: 'flabel'}, W.groupBy),
+      [['topic', W.topic], ...S.tags.map(g => [g.id, g.label]), ['date', W.byDate]].map(([k, text]) => h('a', {class: `fchip${group === k ? ' on' : ''}`, href: hrefFor(f, k)}, text)),
+      Object.values(f).some(v => v.length) ? h('a', {class: 'clear', href: hrefFor({}, group)}, W.clear) : null));
+
+  // groups: [title, note, ids]
+  let groups = [];
+  if (group === 'date') {
+    groups = [[null, null, [...shown].sort((a, b) => (S.lessons[b].date || '').localeCompare(S.lessons[a].date || '') || all.indexOf(a) - all.indexOf(b))]];
+  } else if (group === 'topic') {
+    groups = S.topics.map((t, n) => [`${n + 1}　${t.title}`, t.title_en, t.lessons.filter(id => shown.includes(id))]);
+  } else {
+    const g = S.tags.find(x => x.id === group);
+    const by = new Map(g.values.map(v => [v.id, []])); const none = [];
+    for (const id of shown) { const vs = S.lessons[id].tags[g.id] || []; if (!vs.length) none.push(id); (g.primary ? vs.slice(0, 1) : vs).forEach(v => by.get(v)?.push(id)); }
+    groups = g.values.map(v => [v.label, v.note, by.get(v.id)]);
+    if (none.length) groups.push([W.untagged, null, none]);
+  }
+  groups = groups.filter(([, , ids]) => ids.length);
+  // the films in this order, for previous / next on a lesson page
+  const order = []; for (const [, , ids] of groups) for (const id of ids) if (S.lessons[id].video && !order.includes(id)) order.push(id);
+  try { sessionStorage.setItem('chattutorial-order', JSON.stringify({ids: order, back: location.hash || '#/'})); } catch {}
+
+  const withFilm = ids => [...ids.filter(id => S.lessons[id].video), ...ids.filter(id => !S.lessons[id].video)];
+  app.replaceChildren(h('article', {class: 'page home wide'},
     h('h1', {}, S.title),
     S.intro ? h('div', {class: 'prose', html: S.intro}) : null,
-    start ? h('p', {class: 'start'}, h('span', {class: 'dim'}, W.start, '：'), h('a', {href: `#/lesson/${S.start}`}, start.title), start.duration ? h('span', {class: 'dim'}, ` · ${clock(start.duration)}`) : null) : null,
-    h('p', {class: 'dim'}, `${W.count(total)}，${W.withVideo(seen)}。`),
-    S.topics.map((t, n) => h('section', {class: 'topic', id: `topic-${t.id}`},
-      h('h2', {}, h('a', {href: `#/topic/${t.id}`}, `${n + 1}　${t.title}`), t.title_en ? h('small', {lang: 'en'}, t.title_en) : null),
-      lessonRows(t.lessons)))));
-  window.scrollTo(0, 0);
+    stats, filters,
+    h('p', {class: 'dim shown'}, W.shown(shown.length, all.length)),
+    groups.length ? groups.map(([title, note, ids]) => h('section', {class: 'cgroup'},
+      title ? h('h2', {}, title, note ? h('small', {}, note) : null) : null,
+      h('div', {class: 'cards'}, withFilm(ids).map(card)))) : h('p', {class: 'dim'}, W.none)));
 }
 
 function topicPage(id) {
@@ -154,6 +232,12 @@ async function lesson(id) {
   if (!S.lessons[id]) return home();
   drawToc(id);
   const L = await api(`/api/lessons/${id}`);
+  // previous / next follow the order of the card page the reader came from (its filters and grouping)
+  try {
+    const o = JSON.parse(sessionStorage.getItem('chattutorial-order') || 'null');
+    const k = o?.ids?.indexOf(id) ?? -1;
+    if (k >= 0) { L.prev = o.ids[k - 1] || null; L.next = o.ids[k + 1] || null; }
+  } catch {}
   document.title = `${L.title} · ${S.title}`;
   window.scrollTo(0, 0);
   const topic = S.topics.find(t => L.topics.includes(t.id));

@@ -9,6 +9,7 @@ Routes::
     POST /api/lessons/<id>/feedback          {at, cue, body} -> new comment
     PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
+    GET  /media/<id>/cover                   the lesson's cover image
 
 The library is read again on every request, so edited or imported lessons appear on reload. Feedback writes are
 refused when the config sets ``feedback: false`` or the server runs with ``read_only``.
@@ -42,22 +43,30 @@ def _mtime(path: Path | None) -> str | None:
     return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def lesson_summary(lib: Library, lid: str) -> dict[str, Any]:
+def lesson_summary(lib: Library, lid: str, store: FeedbackStore | None = None) -> dict[str, Any]:
     ls = lib.lessons[lid]
+    comments = (store or FeedbackStore(lib.data_dir)).load(lid)["comments"]
+    cover = lib.cover_of(ls)
     return {"id": ls.id, "title": ls.title, "title_en": ls.title_en, "status": ls.status, "duration": ls.duration,
             "date": ls.date, "summary": ls.summary, "video": bool(ls.video and lib.find_media(ls.video)),
+            "cover": _mtime(cover), "tags": ls.tags,
+            "feedback": {"total": len(comments), "open": sum(1 for c in comments if c.get("status") == "open")},
             "topics": [t.id for t in lib.topics_of(lid)]}
 
 
 def site_data(lib: Library, read_only: bool = False) -> dict[str, Any]:
     comments = lib.config.get("comments")
+    store = FeedbackStore(lib.data_dir)
     return {
         "title": lib.title, "subtitle": str(lib.config.get("subtitle") or ""),
         "intro": render(str(lib.config.get("intro") or "")), "lang": lib.lang,
         "statuses": lib.status_labels(), "start": lib.config.get("start") or (lib.sequence() or [None])[0],
         "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "intro": render(t.body.strip()),
                     "lessons": t.lessons} for t in lib.topic_order()],
-        "lessons": {lid: lesson_summary(lib, lid) for lid in lib.lessons},
+        "lessons": {lid: lesson_summary(lib, lid, store) for lid in lib.lessons},
+        "tags": [{"id": g.id, "label": g.label, "primary": g.primary,
+                  "values": [{"id": k, "label": v, "note": g.notes.get(k, "")} for k, v in g.values.items()]}
+                 for g in lib.tag_groups.values()],
         "sequence": lib.sequence(),
         "feedback": feedback_enabled(lib, read_only),
         "comments": {"api": str(comments["api"]), "site": str(comments["site"])} if isinstance(comments, dict) and comments.get("api") and comments.get("site") else None,
@@ -151,6 +160,12 @@ class Handler(BaseHTTPRequestHandler):
                 if m.group(1) not in lib.lessons:
                     return self.error(404, "no such lesson")
                 return self.send(200, lesson_data(lib, m.group(1)))
+            m = re.fullmatch(r"/media/([A-Za-z0-9_-]+)/cover", path)
+            if m:
+                lib = self.lib()
+                ls = lib.lessons.get(m.group(1))
+                cover = lib.cover_of(ls) if ls else None
+                return self.file_range(cover) if cover else self.error(404, "no cover")
             m = re.fullmatch(r"/media/([A-Za-z0-9_-]+)", path)
             if m:
                 lib = self.lib()

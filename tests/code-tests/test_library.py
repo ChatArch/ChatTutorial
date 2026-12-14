@@ -105,3 +105,52 @@ def test_markdown_escapes_and_links():
     assert "&lt;script&gt;" in out and "<script>" not in out
     assert 'href="https://e.org"' in out and "javascript:" not in out.split("[b]")[0]
     assert "<ul><li>一</li><li>二</li></ul>" in out
+
+
+TAGS = """
+tags:
+  kind: {label: Kind, min: 1, max: 1, values: {howto: How-to, concept: {label: Concept, note: An idea}}}
+  level: {label: Level, max: 2, primary: true, values: {basic: Basic, advanced: Advanced}}
+"""
+
+
+def test_tag_groups_are_checked(tmp_path):
+    root = make_library(tmp_path)
+    with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
+        f.write(TAGS)
+    for lid in ("welcome", "layout", "first-video"):
+        p = root / "lessons" / f"{lid}.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("---\n", "---\ntags: {kind: howto}\n", 1), encoding="utf-8")
+    lib = load(root)
+    assert lib.tag_groups["kind"].notes == {"concept": "An idea"} and lib.tag_groups["level"].primary
+    assert lib.lessons["welcome"].tags == {"kind": ["howto"]}
+    assert [i for i in check(lib) if i.level == "error"] == []
+    p = root / "lessons" / "layout.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("tags: {kind: howto}", "tags: {kind: [howto, concept], level: [expert], color: red}"), encoding="utf-8")
+    messages = [str(i) for i in check(load(root))]
+    assert any("kind: at most 1" in m for m in messages)
+    assert any("'expert' is not in the vocabulary" in m for m in messages)
+    assert any("unknown tag group 'color'" in m for m in messages)
+    p = root / "lessons" / "first-video.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("tags: {kind: howto}\n", ""), encoding="utf-8")
+    assert any("first-video.md: kind: needs at least 1" in str(i) for i in check(load(root)))
+
+
+def test_media_in_sub_folders_and_covers(tmp_path):
+    root = make_library(tmp_path)
+    sub = root / "media" / "1-basics"
+    sub.mkdir()
+    for ext in (".mp4", ".srt"):
+        (root / "media" / f"welcome{ext}").rename(sub / f"welcome{ext}")
+    lib = load(root)
+    assert lib.find_media("welcome.mp4") == sub / "welcome.mp4"
+    assert lib.subtitles_of(lib.lessons["welcome"]) == sub / "welcome.srt"
+    assert lib.cover_of(lib.lessons["welcome"]) is None
+    (sub / "welcome.jpg").write_bytes(b"\xff\xd8\xff")
+    assert load(root).cover_of(lib.lessons["welcome"]) == sub / "welcome.jpg"
+    (root / "media" / "other.png").write_bytes(b"\x89PNG")
+    p = root / "lessons" / "welcome.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("video: welcome.mp4", "video: welcome.mp4\ncover: other.png"), encoding="utf-8")
+    lib = load(root)
+    assert lib.cover_of(lib.lessons["welcome"]) == root / "media" / "other.png"
+    assert [i for i in check(lib) if i.level == "error"] == []

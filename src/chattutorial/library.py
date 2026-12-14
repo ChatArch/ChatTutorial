@@ -2,10 +2,14 @@
 
 Layout::
 
-    tutorial.yml          site title, intro, language, topic order, media folders, comments, status names
+    tutorial.yml          site title, intro, language, topic order, media folders, comments, status names, tag groups
     tutorial.local.yml    optional local overrides (not meant for git), merged over tutorial.yml
     topics/<id>.md        front matter: title, title_en, lessons: [lesson ids]; body: the topic's intro
-    lessons/<id>.md       front matter: title, title_en, video, duration, status, date, chapters, links, summary
+    lessons/<id>.md       front matter: title, title_en, video, duration, status, date, chapters, links, summary,
+                          cover, tags: {group: value or [values]}
+
+Media folders are searched with their sub-folders, so a media library may be organised in folders. A lesson's cover
+image is ``cover`` (a file name) or else the image next to its video with the same name (.jpg, .jpeg, .png, .webp).
 
 Ids are file names without ``.md`` (letters, digits, ``-`` and ``_``).
 """
@@ -87,6 +91,21 @@ class Chapter:
 
 
 @dataclass
+class TagGroup:
+    """A tag group from ``tutorial.yml`` → ``tags``: ``{label, values: {id: label | {label, note}}, min, max, primary}``.
+
+    ``primary``: the first value of a lesson is its main one (grouping uses it alone).
+    """
+    id: str
+    label: str
+    values: dict[str, str]
+    notes: dict[str, str] = field(default_factory=dict)
+    min: int = 0
+    max: int | None = None
+    primary: bool = False
+
+
+@dataclass
 class Lesson:
     id: str
     title: str
@@ -99,6 +118,8 @@ class Lesson:
     summary: str = ""
     chapters: list[Chapter] = field(default_factory=list)
     links: list[dict[str, str]] = field(default_factory=list)
+    cover: str | None = None
+    tags: dict[str, list[str]] = field(default_factory=dict)
     body: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
 
@@ -131,6 +152,8 @@ class Library:
     lessons: dict[str, Lesson]
     issues: list[Issue]
     media_dirs: list[Path]
+    tag_groups: dict[str, TagGroup] = field(default_factory=dict)
+    _media_index: dict[str, Path] | None = field(default=None, repr=False)
 
     @property
     def title(self) -> str:
@@ -165,10 +188,31 @@ class Library:
         return seen
 
     def find_media(self, name: str | None) -> Path | None:
+        """A file by name in the media folders (the folder itself first, then its sub-folders; first folder wins)."""
         if not name:
             return None
         for d in self.media_dirs:
             p = d / name
+            if p.is_file():
+                return p
+        if self._media_index is None:
+            index: dict[str, Path] = {}
+            for d in self.media_dirs:
+                if d.is_dir():
+                    for f in sorted(d.rglob("*")):
+                        if f.is_file() and not any(part.startswith(".") for part in f.relative_to(d).parts):
+                            index.setdefault(f.name, f)
+            self._media_index = index
+        return self._media_index.get(Path(name).name)
+
+    def cover_of(self, lesson: Lesson) -> Path | None:
+        if lesson.cover:
+            return self.find_media(lesson.cover)
+        video = self.find_media(lesson.video)
+        if not video:
+            return None
+        for ext in (".jpg", ".jpeg", ".png", ".webp"):
+            p = video.with_suffix(ext)
             if p.is_file():
                 return p
         return None
@@ -234,6 +278,14 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
         lesson.status = str(meta.get("status") or ("review" if lesson.video else "planned"))
         lesson.date = str(meta.get("date") or "")
         lesson.summary = str(meta.get("summary") or "")
+        lesson.cover = str(meta["cover"]) if meta.get("cover") else None
+        raw_tags = meta.get("tags") or {}
+        if not isinstance(raw_tags, dict):
+            issues.append(Issue("error", where, "tags must be a mapping of group to values"))
+            raw_tags = {}
+        for g, v in raw_tags.items():
+            vals = v if isinstance(v, list) else ([] if v is None else [v])
+            lesson.tags[str(g)] = [str(x) for x in vals]
         if not lesson.title:
             issues.append(Issue("error", where, "missing title"))
             lesson.title = lid
@@ -274,6 +326,46 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
         topic.lessons = [lid for lid in topic.lessons if lid in lessons]
         topics[tid] = topic
 
+    tag_groups: dict[str, TagGroup] = {}
+    raw_groups = config.get("tags") or {}
+    if not isinstance(raw_groups, dict):
+        issues.append(Issue("error", CONFIG, "tags must be a mapping of tag groups"))
+        raw_groups = {}
+    for gid, g in raw_groups.items():
+        if not isinstance(g, dict) or not isinstance(g.get("values"), dict) or not ID_RE.match(str(gid)):
+            issues.append(Issue("error", CONFIG, f"tag group {gid!r} needs an id and values"))
+            continue
+        values, notes = {}, {}
+        for vid, v in g["values"].items():
+            if isinstance(v, dict):
+                values[str(vid)] = str(v.get("label") or vid)
+                if v.get("note"):
+                    notes[str(vid)] = str(v["note"])
+            else:
+                values[str(vid)] = str(v if v is not None else vid)
+        mx = g.get("max")
+        tag_groups[str(gid)] = TagGroup(id=str(gid), label=str(g.get("label") or gid), values=values, notes=notes,
+                                       min=int(g.get("min") or 0), max=int(mx) if mx is not None else None,
+                                       primary=bool(g.get("primary")))
+    for lesson in lessons.values():
+        where = f"lessons/{lesson.id}.md"
+        for gid, vals in lesson.tags.items():
+            group = tag_groups.get(gid)
+            if group is None:
+                issues.append(Issue("error", where, f"unknown tag group {gid!r}"))
+                continue
+            for v in vals:
+                if v not in group.values:
+                    issues.append(Issue("error", where, f"{gid}: {v!r} is not in the vocabulary"))
+            if len(set(vals)) != len(vals):
+                issues.append(Issue("error", where, f"{gid}: repeated value"))
+        for group in tag_groups.values():
+            n = len(lesson.tags.get(group.id, []))
+            if n < group.min:
+                issues.append(Issue("error", where, f"{group.id}: needs at least {group.min}"))
+            if group.max is not None and n > group.max:
+                issues.append(Issue("error", where, f"{group.id}: at most {group.max}"))
+
     for tid in config.get("topics") or []:
         if tid not in topics:
             issues.append(Issue("error", CONFIG, f"unknown topic {tid!r}"))
@@ -284,4 +376,5 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
     comments = config.get("comments")
     if comments is not None and not (isinstance(comments, dict) and comments.get("api") and comments.get("site")):
         issues.append(Issue("error", CONFIG, "comments needs api and site"))
-    return Library(root=root, config=config, topics=topics, lessons=lessons, issues=issues, media_dirs=media_dirs)
+    return Library(root=root, config=config, topics=topics, lessons=lessons, issues=issues, media_dirs=media_dirs,
+                   tag_groups=tag_groups)

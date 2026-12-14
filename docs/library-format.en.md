@@ -26,7 +26,20 @@ media: [media]           # media folders, relative to the library; also --media 
 statuses: {review: Draft} # optional display names of the statuses
 feedback: true           # false: feedback is read-only
 comments: {api: https://comments.example.org, site: example-tutorials}   # optional ChatComment service
+tags:                    # optional tag groups and their vocabularies
+  kind:
+    label: Kind
+    min: 1               # at least this many values per lesson
+    max: 1               # at most
+    values: {howto: How-to, concept: {label: Concept, note: shown on hover}}
+  level:
+    label: Level
+    primary: true        # the first value is the main one: grouping by this group uses it alone
+    values: {basic: Basic, advanced: Advanced}
 ```
+
+Media folders are searched with their sub-folders (by file name, the folder itself first), so a media library can be
+organised in folders.
 
 ## Topics: topics/&lt;id&gt;.md
 
@@ -51,6 +64,8 @@ duration: '1:30'             # seconds or m:ss; check compares it with the file
 status: review               # accepted / review / making / planned
 date: '2026-01-01'
 summary: One sentence.
+cover: welcome-cover.jpg     # optional; default: the .jpg/.jpeg/.png/.webp next to the video
+tags: {kind: concept, level: [basic]}
 chapters:
 - {at: '0:00', title: Opening}
 - {at: '0:45', title: Summary}
@@ -64,6 +79,8 @@ The text, in Markdown.
   second line (a translation, say).
 - A lesson without a `video`, or whose file is missing, is listed in the contents, topics and catalog but has no
   lesson page. Lessons with status `accepted` or `review` must have their video, or `check` reports an error.
+- `tags` gives one value or a list per group, using vocabulary ids only; `check` reports unknown values and groups
+  and counts outside min..max.
 - Other front-matter keys are kept as they are, so an import script can store its own fields.
 
 ## Feedback data

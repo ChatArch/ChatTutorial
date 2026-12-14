@@ -26,7 +26,19 @@ media: [media]           # 媒体目录，相对库目录；也可以用 --media
 statuses: {review: 待审}  # 可选，改状态的显示名
 feedback: true           # false：意见只读
 comments: {api: https://comments.example.org, site: example-tutorials}   # 可选，ChatComment 服务
+tags:                    # 可选，自定义标签组和词表
+  kind:
+    label: 类型
+    min: 1               # 每课至少几个值
+    max: 1               # 至多几个
+    values: {howto: 操作, concept: {label: 概念, note: 鼠标悬停时显示的说明}}
+  level:
+    label: 难度
+    primary: true        # 第一个值是主值：按这一组分组时只用它
+    values: {basic: 入门, advanced: 进阶}
 ```
+
+媒体目录连同子文件夹一起找（按文件名，先找目录本身），所以片库可以按专题分文件夹。
 
 ## 专题 topics/&lt;id&gt;.md
 
@@ -52,6 +64,8 @@ duration: '1:30'             # 秒数或 m:ss；check 会和视频文件比对
 status: review               # accepted / review / making / planned
 date: '2026-01-01'
 summary: 一句话简介。
+cover: welcome-cover.jpg     # 可选；默认是视频旁边同名的 .jpg/.jpeg/.png/.webp
+tags: {kind: concept, level: [basic]}
 chapters:
 - {at: '0:00', title: 开头}
 - {at: '0:45', title: 小结}
@@ -64,6 +78,7 @@ links:
 - 逐句文字取自和视频同名的 `.srt`：每条字幕的第一行是正文，其余行是副行（比如英文）。
 - 没有 `video`，或视频文件找不到的课，只出现在目录、专题和片单里，不出课程页。状态为 `accepted`、`review` 的课必须有视频，否则 `check` 报错。
 - 四种状态的默认显示名：已验收、待看、制作中、未开工。
+- `tags` 里每一组写一个值或一个列表，只能用词表里的 id；`check` 报告词表外的值、未知的组、个数不在 min 到 max 之间。
 - front matter 里别的键会原样保留，可以给导入脚本记自己的东西。
 
 ## 意见数据

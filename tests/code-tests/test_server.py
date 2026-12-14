@@ -37,6 +37,20 @@ def test_site_and_lesson(site):
     assert [c["text"] for c in L["cues"]][:1] == ["第一句。"]
     assert L["chapters"][1] == {"at": 45.0, "title": "小结"}
     assert "<strong>加粗</strong>" in L["body"]
+    assert s["lessons"]["welcome"]["feedback"] == {"total": 0, "open": 0} and s["lessons"]["welcome"]["cover"] is None
+    assert s["tags"] == []
+
+
+def test_cover_route(site):
+    base, root = site
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/media/welcome/cover")
+    assert e.value.code == 404
+    (root / "media" / "welcome.jpg").write_bytes(b"\xff\xd8\xffcover")
+    status, headers, raw = call(base + "/media/welcome/cover")
+    assert status == 200 and headers["Content-Type"] == "image/jpeg" and raw.endswith(b"cover")
+    s = json.loads(call(base + "/api/site")[2])
+    assert s["lessons"]["welcome"]["cover"]
 
 
 def test_media_range_and_static(site):
