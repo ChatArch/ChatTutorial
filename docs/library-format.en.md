@@ -1,0 +1,81 @@
+# Library format
+
+A tutorial library is a folder:
+
+```text
+tutorial.yml          site title, intro, language, topic order, media folders, comment service, status names
+tutorial.local.yml    optional local overrides (not in git), replacing top-level keys of tutorial.yml
+topics/<id>.md        one topic
+lessons/<id>.md       one lesson
+.chattutorial/        feedback data (not in git); `data:` moves it elsewhere
+```
+
+An id is the file name without `.md`: letters, digits, `-` and `_`.
+
+## tutorial.yml
+
+```yaml
+title: Example tutorials
+subtitle: One line under the title
+intro: |
+  The home page's introduction, in Markdown.
+lang: en                 # zh or en: the interface language
+start: welcome           # the lesson behind "Start here"; default: the first lesson with a video
+topics: [basics, practice]
+media: [media]           # media folders, relative to the library; also --media or CHATTUTORIAL_MEDIA (path-separated)
+statuses: {review: Draft} # optional display names of the statuses
+feedback: true           # false: feedback is read-only
+comments: {api: https://comments.example.org, site: example-tutorials}   # optional ChatComment service
+```
+
+## Topics: topics/&lt;id&gt;.md
+
+```markdown
+---
+title: Basics
+lessons: [welcome, layout]
+---
+The topic's introduction.
+```
+
+A lesson may appear in several topics. Reading order: topics in `topics` order, lessons in their topic's order, each
+lesson once.
+
+## Lessons: lessons/&lt;id&gt;.md
+
+```markdown
+---
+title: Welcome
+video: welcome.mp4           # looked up in the media folders
+duration: '1:30'             # seconds or m:ss; check compares it with the file
+status: review               # accepted / review / making / planned
+date: '2026-01-01'
+summary: One sentence.
+chapters:
+- {at: '0:00', title: Opening}
+- {at: '0:45', title: Summary}
+links:
+- {title: A related page, url: 'https://example.org/'}
+---
+The text, in Markdown.
+```
+
+- The transcript is the `.srt` next to the video (same name): the first line of a cue is the text, further lines a
+  second line (a translation, say).
+- A lesson without a `video`, or whose file is missing, is listed in the contents, topics and catalog but has no
+  lesson page. Lessons with status `accepted` or `review` must have their video, or `check` reports an error.
+- Other front-matter keys are kept as they are, so an import script can store its own fields.
+
+## Feedback data
+
+One `.chattutorial/feedback/<lesson id>.json` per lesson: comments with `id`, `at`, `cue`, `quote` (the subtitle line
+when the comment was written), `body`, `status` (`open` / `done`), `created`, `media` (the video's modification time
+then), `who` and `replies`. After a re-cut a comment finds its line by `quote` (the occurrence nearest the old time);
+when the line was rewritten it stays at its old time and shows the original line. `chattutorial feedback import`
+reads files with the same fields (`filmTime` is read as `media`; a `quote` may span several subtitle lines).
+
+## Checks
+
+`chattutorial check` reports missing titles, unknown statuses, topics listing unknown lessons, lessons in no topic
+(warning), missing videos, a `duration` more than 0.5 s off the file, unreadable subtitles or subtitles longer than
+the video, and chapters out of order or past the end. It exits with 1 on errors; `--strict` counts warnings too.

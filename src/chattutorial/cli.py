@@ -2,20 +2,185 @@
 
 from __future__ import annotations
 
+import sys
+
 import click
 from chatstyle import add_tree_option
 
 from chattutorial import __version__
+
+LIBRARY = click.option("-L", "--library", "library", default=".", show_default=True,
+                       type=click.Path(file_okay=False), help="Tutorial library folder (contains tutorial.yml).")
+MEDIA = click.option("--media", multiple=True, type=click.Path(file_okay=False),
+                     help="Extra media folder, searched before the configured ones (repeatable).")
+
+
+def _load(library: str, media: tuple[str, ...] = ()):
+    from chattutorial.library import LibraryError, load
+
+    try:
+        return load(library, media=list(media))
+    except LibraryError as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 @click.group(name="chattutorial", invoke_without_command=True, no_args_is_help=True)
 @click.version_option(__version__, prog_name="chattutorial")
 @add_tree_option(renderer_options={"root_name": "chattutorial"})
 def main() -> None:
-    """chattutorial command line interface."""
-    # Add package-specific commands here. Prefer ChatStyle helpers for
-    # interactive input when a command needs recoverable user input.
-    pass
+    """Organize video tutorials by topic with Markdown, and serve them as a site."""
+
+
+@main.command("init")
+@click.argument("target", default=".", type=click.Path(file_okay=False))
+@click.option("--force", is_flag=True, help="Overwrite an existing tutorial.yml and the example files.")
+def init_cmd(target: str, force: bool) -> None:
+    """Create an example library in TARGET."""
+    from chattutorial.scaffold import init
+
+    try:
+        files = init(target, force=force)
+    except FileExistsError as exc:
+        raise click.ClickException(f"{exc} (use --force to overwrite)") from exc
+    click.echo(f"created {len(files)} files in {target}")
+
+
+@main.command("check")
+@LIBRARY
+@MEDIA
+@click.option("--tolerance", default=0.5, show_default=True, help="Allowed difference between duration and video length (s).")
+@click.option("--strict", is_flag=True, help="Treat warnings as errors.")
+def check_cmd(library: str, media: tuple[str, ...], tolerance: float, strict: bool) -> None:
+    """Check the library's format, media files, durations and chapters."""
+    from chattutorial.check import check
+
+    lib = _load(library, media)
+    issues = check(lib, tolerance=tolerance)
+    for issue in issues:
+        click.echo(str(issue))
+    errors = sum(1 for i in issues if i.level == "error" or strict)
+    with_video = sum(1 for ls in lib.lessons.values() if ls.video and lib.find_media(ls.video))
+    click.echo(f"{len(lib.topics)} topics, {len(lib.lessons)} lessons ({with_video} with video), "
+               f"{errors} errors, {len(issues) - errors} warnings")
+    if errors:
+        sys.exit(1)
+
+
+@main.command("serve")
+@LIBRARY
+@MEDIA
+@click.option("--host", default="127.0.0.1", show_default=True, help="Address to listen on.")
+@click.option("--port", default=10387, show_default=True, type=int, help="Port to listen on.")
+@click.option("--read-only", is_flag=True, help="Show feedback but refuse new comments, replies and edits.")
+def serve_cmd(library: str, media: tuple[str, ...], host: str, port: int, read_only: bool) -> None:
+    """Serve the site for a library."""
+    from chattutorial.library import LibraryError
+    from chattutorial.server import make_server
+
+    try:
+        server = make_server(library, host=host, port=port, media=list(media), read_only=read_only)
+    except LibraryError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"chattutorial http://{host}:{port}/")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+@main.group("feedback")
+def feedback() -> None:
+    """Read and answer sentence feedback."""
+
+
+@feedback.command("list")
+@click.argument("lesson", required=False)
+@LIBRARY
+@MEDIA
+@click.option("--all", "show_all", is_flag=True, help="Include comments marked done.")
+def feedback_list(lesson: str | None, library: str, media: tuple[str, ...], show_all: bool) -> None:
+    """List open comments (of one LESSON, or of every lesson)."""
+    from chattutorial.feedback import FeedbackStore, place
+    from chattutorial.library import format_time
+    from chattutorial.media import read_srt
+
+    lib = _load(library, media)
+    store = FeedbackStore(lib.data_dir)
+    ids = [lesson] if lesson else store.lessons()
+    shown = 0
+    for lid in ids:
+        if lid not in lib.lessons:
+            raise click.ClickException(f"no such lesson: {lid}")
+        ls = lib.lessons[lid]
+        cues = read_srt(lib.subtitles_of(ls))
+        for c in store.load(lid)["comments"]:
+            if c["status"] == "done" and not show_all:
+                continue
+            pos = place(c, cues)
+            line = cues[pos["cue"]].text if pos["cue"] is not None and cues else ""
+            click.echo(f"{lid} {c['id']} [{c['status']}] {format_time(pos['at'])}  {line}")
+            if c.get("quote") and not pos["exact"]:
+                note = "line edited" if pos["found"] else "line rewritten"
+                click.echo(f"    ({note}; was: {c['quote']})")
+            for text in c["body"].splitlines():
+                click.echo(f"    {text}")
+            for r in c.get("replies") or []:
+                click.echo(f"    ↳ {r.get('who')}: {r.get('body')}")
+            shown += 1
+    click.echo(f"{shown} comments")
+
+
+@feedback.command("reply")
+@click.argument("lesson")
+@click.argument("comment_id")
+@click.argument("text")
+@LIBRARY
+@click.option("--done", is_flag=True, help="Also mark the comment done.")
+@click.option("--who", default="author", show_default=True, help="Name shown with the reply.")
+def feedback_reply(lesson: str, comment_id: str, text: str, library: str, done: bool, who: str) -> None:
+    """Reply to a comment (and optionally mark it done)."""
+    from chattutorial.feedback import FeedbackStore
+
+    lib = _load(library)
+    try:
+        FeedbackStore(lib.data_dir).update(lesson, comment_id, reply=text, status="done" if done else None, who=who)
+    except KeyError as exc:
+        raise click.ClickException(f"no such comment: {comment_id}") from exc
+    click.echo("replied" + (" and marked done" if done else ""))
+
+
+@feedback.command("done")
+@click.argument("lesson")
+@click.argument("comment_id")
+@LIBRARY
+@click.option("--reopen", is_flag=True, help="Mark open again instead.")
+def feedback_done(lesson: str, comment_id: str, library: str, reopen: bool) -> None:
+    """Mark a comment done (or open again)."""
+    from chattutorial.feedback import FeedbackStore
+
+    lib = _load(library)
+    try:
+        FeedbackStore(lib.data_dir).update(lesson, comment_id, status="open" if reopen else "done")
+    except KeyError as exc:
+        raise click.ClickException(f"no such comment: {comment_id}") from exc
+    click.echo("open" if reopen else "done")
+
+
+@feedback.command("import")
+@click.argument("lesson")
+@click.argument("source", type=click.Path(exists=True, dir_okay=False))
+@LIBRARY
+def feedback_import(lesson: str, source: str, library: str) -> None:
+    """Merge a review JSON file (comments with at, quote, body, status, replies) into LESSON."""
+    from chattutorial.feedback import FeedbackStore, import_reviews
+
+    lib = _load(library)
+    if lesson not in lib.lessons:
+        raise click.ClickException(f"no such lesson: {lesson}")
+    added, skipped = import_reviews(FeedbackStore(lib.data_dir), lesson, source)
+    click.echo(f"imported {added}, skipped {skipped}")
 
 
 if __name__ == "__main__":

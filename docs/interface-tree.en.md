@@ -1,3 +1,23 @@
 # Python API
 
-Use `from chattutorial import __version__` to read the version.
+```text
+chattutorial
+├── __version__
+├── library
+│   ├── load(root=".", media=None) -> Library          problems in single files go to Library.issues
+│   ├── Library: title, lang, data_dir, topic_order(), sequence(), find_media(name), subtitles_of(lesson), topics_of(id), status_labels()
+│   ├── Lesson, Topic, Chapter, Issue
+│   ├── split_front_matter(text) -> (meta, body);  join_front_matter(meta, body) -> text
+│   └── parse_time(value) -> float | None;  format_time(seconds) -> str
+├── check.check(lib, tolerance=0.5) -> list[Issue]
+├── media
+│   ├── mp4_duration(path) -> float | None             reads moov/mvhd, no ffprobe needed
+│   └── parse_srt(text) / read_srt(path) -> list[Cue]  Cue: index, start, end, text, extra
+├── feedback
+│   ├── FeedbackStore(data_dir): load, save, add, update, delete, lessons
+│   ├── place(comment, cues) -> {cue, at, found, exact}
+│   └── import_reviews(store, lesson, file) -> (added, skipped)
+├── markdown.render(text) -> html                    a small Markdown subset; everything else escaped
+├── server.make_server(root, host, port, media, read_only, quiet) -> ThreadingHTTPServer
+└── scaffold.init(target, force=False) -> list[Path]
+```

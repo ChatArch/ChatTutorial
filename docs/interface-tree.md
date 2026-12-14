@@ -1,3 +1,23 @@
 # Python 接口
 
-通过 `from chattutorial import __version__` 读取版本号。
+```text
+chattutorial
+├── __version__
+├── library
+│   ├── load(root=".", media=None) -> Library          读库；单个文件的问题进 Library.issues
+│   ├── Library: title, lang, data_dir, topic_order(), sequence(), find_media(name), subtitles_of(lesson), topics_of(id), status_labels()
+│   ├── Lesson, Topic, Chapter, Issue
+│   ├── split_front_matter(text) -> (meta, body);  join_front_matter(meta, body) -> text
+│   └── parse_time(value) -> float | None;  format_time(seconds) -> str
+├── check.check(lib, tolerance=0.5) -> list[Issue]
+├── media
+│   ├── mp4_duration(path) -> float | None             读 moov/mvhd，不需要 ffprobe
+│   └── parse_srt(text) / read_srt(path) -> list[Cue]  Cue: index, start, end, text, extra
+├── feedback
+│   ├── FeedbackStore(data_dir): load, save, add, update, delete, lessons
+│   ├── place(comment, cues) -> {cue, at, found, exact}
+│   └── import_reviews(store, lesson, file) -> (added, skipped)
+├── markdown.render(text) -> html                    小的 Markdown 子集，转义其余一切
+├── server.make_server(root, host, port, media, read_only, quiet) -> ThreadingHTTPServer
+└── scaffold.init(target, force=False) -> list[Path]
+```

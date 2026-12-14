@@ -1,11 +1,13 @@
 # ChatTutorial
 
-用 Markdown 按主题整理图文和视频教程。需要 Python 3.10 或更高版本。
+用 Markdown 管理视频教程，并把它们当作一个网站来看。需要 Python 3.10 或更高版本。
 
 ```bash
 python -m pip install ChatTutorial
-chattutorial --version
-chattutorial --tree
+chattutorial init my-tutorials
+chattutorial check -L my-tutorials
+chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
 ```
 
-查看[命令行用法](cli-tree.md)、[功能范围](capability-map.md)和 [Python 接口](interface-tree.md)。
+- [教程库格式](library-format.md)：专题、课、配置、意见数据。
+- [命令行](cli-tree.md)、[功能范围](capability-map.md)、[Python 接口](interface-tree.md)。
