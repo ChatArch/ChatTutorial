@@ -8,6 +8,7 @@
 - 新依赖 PyYAML，用来读 front matter 和配置。
 - 标签：`tutorial.yml` 定义标签组和词表（个数上下限、主值），课文件写 `tags`，`check` 校验。
 - 媒体目录连子文件夹一起找；封面图（`cover`，或视频旁同名图片），`/media/<id>/cover`。
+- 经 HTTPS 访问（反向代理给出 `X-Forwarded-Proto: https`）时登录 Cookie 带 Secure；未预料的错误只回“server error”，细节写日志。
 - 网站默认只读，右上角登录后才能提意见和编辑：教程库自己的账号（`chattutorial user add/list/remove`，PBKDF2 散列、HttpOnly 会话 Cookie），或登录网关传来的用户名（`login.header`），或 `login: false` 不要登录。
 - 课页：标签和简介在片名下，播放器用封面图；下面依次是时间点、逐句文字（有副行才出开关）、逐句意见、看片结论、正文、相关页面、留言。
 - 看片结论（通过 / 要改，一句话，谁、何时）和本地留言（没有配置 ChatComment 时），都要登录；卡片和片单显示意见数、留言数和结论。片单加各标签组的列。

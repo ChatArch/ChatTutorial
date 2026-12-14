@@ -175,3 +175,15 @@ def test_verdict_and_local_comments(site):
     call(base + "/api/lessons/welcome/verdict", "DELETE", {}, h)
     s = json.loads(call(base + "/api/site")[2])["lessons"]["welcome"]
     assert s["verdict"] is None and s["comments"] == 0
+
+
+def test_secure_cookie_behind_https(site):
+    from chattutorial.auth import Accounts
+
+    base, root = site
+    Accounts(root / ".chattutorial").set("ed", "secret-pass")
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"}
+    _, headers, _ = call(base + "/api/login", "POST", {"name": "ed", "password": "secret-pass"}, h)
+    assert "Secure" not in headers["Set-Cookie"]
+    _, headers, _ = call(base + "/api/login", "POST", {"name": "ed", "password": "secret-pass"}, {**h, "X-Forwarded-Proto": "https"})
+    assert headers["Set-Cookie"].endswith("; Secure")

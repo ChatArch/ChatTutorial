@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import traceback
 import re
 from datetime import datetime, timezone
 from http import HTTPStatus
@@ -133,6 +134,7 @@ class Handler(BaseHTTPRequestHandler):
     media: list[str] = []
     read_only = False
     quiet = False
+    secure_cookie = False
     sessions: auth.Sessions
 
     def log_message(self, fmt: str, *args: Any) -> None:   # noqa: D401 - keep the console readable
@@ -212,8 +214,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(404, "not found")
         except (BrokenPipeError, ConnectionResetError):
             return None
-        except Exception as exc:  # pragma: no cover - reported to the client
-            return self.error(500, str(exc))
+        except Exception:  # pragma: no cover - the details go to the log only
+            self.log_error("error on %s: %s", path, traceback.format_exc())
+            return self.error(500, "server error")
 
     def do_POST(self) -> None:
         self.write("POST")
@@ -247,7 +250,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_cookie({"user": name},
                                 f"{auth.COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={auth.SESSION_SECONDS}")
 
+    def secure(self) -> bool:
+        """Over HTTPS (behind a reverse proxy that sets X-Forwarded-Proto) the cookie is Secure."""
+        return (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or self.secure_cookie
+
     def send_cookie(self, body: Any, cookie: str) -> None:
+        if self.secure():
+            cookie += "; Secure"
         data = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
