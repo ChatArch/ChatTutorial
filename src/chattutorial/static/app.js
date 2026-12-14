@@ -34,7 +34,7 @@ const WORDS = {
     quote: '原句', confirmDelete: '删除这条意见？', readOnly: '这里只能看意见。', keys: '空格 播放/暂停　← → 跳 5 秒　M 在当前位置提意见',
     comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, withVideo: n => `有视频的 ${n} 课`, noText: '（这里没有字幕）',
-    played: '正在播放', of: '共', filmed: '已出片', toWatch: '待看的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
+    played: '正在播放', of: '共', filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
   en: {home: 'Home', catalog: 'Catalog', start: 'Start here', lessons: 'Lessons', topic: 'Topic', lesson: 'Lesson', status: 'Status', length: 'Length', date: 'Date',
     chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', next: 'Next', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
