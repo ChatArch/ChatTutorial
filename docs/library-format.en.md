@@ -98,6 +98,15 @@ deleting need a login through the icon at the top right. `login` chooses how:
 
 Comments and replies record the logged-in name (`who`).
 
+## Verdicts and comments
+
+- Review verdict: the latest per lesson, “pass” or “needs changes” with an optional line, who, when and the video
+  version then; in `<data>/verdicts.json`, shown on cards, the catalog and the lesson page. A lesson's status is still
+  changed by hand.
+- Comments: without a `comments` service (ChatComment) the engine keeps its own, one `<data>/comments/<lesson id>.json`
+  per lesson. With ChatComment configured, that is used.
+- Both need a login to write, like sentence feedback.
+
 ## Feedback data
 
 One `.chattutorial/feedback/<lesson id>.json` per lesson: comments with `id`, `at`, `cue`, `quote` (the subtitle line

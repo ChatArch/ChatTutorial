@@ -217,3 +217,21 @@ a.lcard:hover { text-decoration: none; border-color: var(--accent); }
 .login-panel { position: fixed; top: 58px; right: 16px; z-index: 50; width: 260px; display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
 .login-panel p { margin: 0; font-size: 12.5px; }
 .login-panel input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+
+/* lesson page: verdict, text, local comments; catalog columns */
+.page.wide { max-width: 1240px; }
+.lesson-chips { margin-top: 8px; }
+a.chip:hover { text-decoration: none; filter: brightness(.95); }
+.lesson-head .summary { margin: 10px 0 4px; color: var(--text); }
+.section-title { font-size: 18px; margin: 28px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.verdict-box p { margin: 6px 0; }
+.verdict-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.verdict-form input { flex: 1 1 260px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+.mcomment { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.mcomment .who { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.mcomment .who .link { margin-left: auto; }
+.mcomment .body { white-space: pre-wrap; margin-top: 3px; }
+.table-wrap { overflow-x: auto; }
+.catalog .tagcell { min-width: 70px; }
+.catalog .tagcell .chip { display: inline-block; margin: 1px 3px 1px 0; }
+.catalog .open-n { color: var(--accent-2); font-weight: 600; }

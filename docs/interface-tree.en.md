@@ -7,6 +7,7 @@ chattutorial
 │   ├── load(root=".", media=None) -> Library          problems in single files go to Library.issues
 │   ├── Library: title, lang, data_dir, topic_order(), sequence(), find_media(name), subtitles_of(lesson), topics_of(id), status_labels()
 │   ├── Library.cover_of(lesson), Library.tag_groups
+├── chattutorial.notes: Verdicts(data_dir).set/get/clear, Comments(data_dir).load/add/delete
 ├── chattutorial.auth: Accounts(data_dir).set/verify/remove, Sessions, mode(config)
 │   ├── Lesson, Topic, Chapter, Issue, TagGroup
 │   ├── split_front_matter(text) -> (meta, body);  join_front_matter(meta, body) -> text

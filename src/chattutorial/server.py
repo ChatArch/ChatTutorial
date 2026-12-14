@@ -10,6 +10,8 @@ Routes::
     PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
     GET  /media/<id>/cover                   the lesson's cover image
+    PUT/DELETE /api/lessons/<id>/verdict     {result: pass | change, note} -> the review verdict
+    POST /api/lessons/<id>/comments {body}, DELETE /api/lessons/<id>/comments/<comment id>   local comments
     POST /api/login {name, password}, POST /api/logout
 
 The library is read again on every request, so edited or imported lessons appear on reload. The site is read-only
@@ -35,6 +37,7 @@ from chattutorial import auth
 from chattutorial.feedback import FeedbackStore, place
 from chattutorial.library import Library, load
 from chattutorial.markdown import render
+from chattutorial.notes import Comments, Verdicts
 from chattutorial.media import read_srt
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -47,27 +50,32 @@ def _mtime(path: Path | None) -> str | None:
     return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def lesson_summary(lib: Library, lid: str, store: FeedbackStore | None = None) -> dict[str, Any]:
+def lesson_summary(lib: Library, lid: str, store: FeedbackStore | None = None,
+                   verdicts: dict[str, Any] | None = None) -> dict[str, Any]:
     ls = lib.lessons[lid]
+    if verdicts is None:
+        verdicts = Verdicts(lib.data_dir).all()
     comments = (store or FeedbackStore(lib.data_dir)).load(lid)["comments"]
     cover = lib.cover_of(ls)
     return {"id": ls.id, "title": ls.title, "title_en": ls.title_en, "status": ls.status, "duration": ls.duration,
             "date": ls.date, "summary": ls.summary, "video": bool(ls.video and lib.find_media(ls.video)),
             "cover": _mtime(cover), "tags": ls.tags,
             "feedback": {"total": len(comments), "open": sum(1 for c in comments if c.get("status") == "open")},
+            "comments": len(Comments(lib.data_dir).load(lid)), "verdict": verdicts.get(lid),
             "topics": [t.id for t in lib.topics_of(lid)]}
 
 
 def site_data(lib: Library, read_only: bool = False, user: str | None = None) -> dict[str, Any]:
     comments = lib.config.get("comments")
     store = FeedbackStore(lib.data_dir)
+    verdicts = Verdicts(lib.data_dir).all()
     return {
         "title": lib.title, "subtitle": str(lib.config.get("subtitle") or ""),
         "intro": render(str(lib.config.get("intro") or "")), "lang": lib.lang,
         "statuses": lib.status_labels(), "start": lib.config.get("start") or (lib.sequence() or [None])[0],
         "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "intro": render(t.body.strip()),
                     "lessons": t.lessons} for t in lib.topic_order()],
-        "lessons": {lid: lesson_summary(lib, lid, store) for lid in lib.lessons},
+        "lessons": {lid: lesson_summary(lib, lid, store, verdicts) for lid in lib.lessons},
         "tags": [{"id": g.id, "label": g.label, "primary": g.primary,
                   "values": [{"id": k, "label": v, "note": g.notes.get(k, "")} for k, v in g.values.items()]}
                  for g in lib.tag_groups.values()],
@@ -112,7 +120,8 @@ def lesson_data(lib: Library, lid: str) -> dict[str, Any]:
         "links": ls.links,
         "cues": [{"i": c.index, "start": c.start, "end": c.end, "text": c.text, "extra": c.extra} for c in cues],
         "media": media_version,
-        "comments": comments,
+        "comments": comments,            # sentence feedback (the summary's count of local comments is replaced)
+        "discussion": Comments(lib.data_dir).load(lid),
         "prev": seq[k - 1] if k > 0 else None,
         "next": seq[k + 1] if 0 <= k < len(seq) - 1 else None,
     }
@@ -215,6 +224,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         self.write("DELETE")
 
+    def do_PUT(self) -> None:
+        self.write("PUT")
+
     def session(self, path: str) -> None:
         if self.headers.get("X-ChatTutorial-Request") != "1":
             return self.error(403, "missing request header")
@@ -249,6 +261,9 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
         if method == "POST" and path in ("/api/login", "/api/logout"):
             return self.session(path)
+        m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)/(verdict|comments)(?:/([A-Za-z0-9_-]+))?", path)
+        if m:
+            return self.note(method, *m.groups())
         m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)/feedback(?:/([A-Za-z0-9_-]+))?", path)
         if not m:
             return self.error(404, "not found")
@@ -281,6 +296,40 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, c)
             if method == "DELETE" and cid:
                 store.delete(lid, cid)
+                return self.send(200, {"ok": True})
+            return self.error(405, "method not allowed")
+        except KeyError:
+            return self.error(404, "no such comment")
+        except (ValueError, TypeError) as exc:
+            return self.error(400, str(exc))
+
+    def note(self, method: str, lid: str, kind: str, cid: str | None) -> None:
+        """Verdicts and local comments: same guards as feedback (request header, login, not read-only)."""
+        if self.headers.get("X-ChatTutorial-Request") != "1":
+            return self.error(403, "missing request header")
+        lib = self.lib()
+        if lid not in lib.lessons:
+            return self.error(404, "no such lesson")
+        if not feedback_enabled(lib, self.read_only):
+            return self.error(403, "read-only here")
+        who = self.user(lib)
+        if who is None:
+            return self.error(401, "log in to edit")
+        try:
+            data = self.body()
+            if kind == "verdict" and not cid and method in ("PUT", "POST"):
+                video = lib.find_media(lib.lessons[lid].video)
+                return self.send(200, Verdicts(lib.data_dir).set(lid, str(data.get("result") or ""), str(data.get("note") or ""),
+                                                                 who=who, media=_mtime(video)))
+            if kind == "verdict" and not cid and method == "DELETE":
+                Verdicts(lib.data_dir).clear(lid)
+                return self.send(200, {"ok": True})
+            if kind == "comments" and not cid and method == "POST":
+                if lib.config.get("comments"):
+                    return self.error(409, "comments go to the comment service")
+                return self.send(200, Comments(lib.data_dir).add(lid, str(data.get("body") or ""), who=who))
+            if kind == "comments" and cid and method == "DELETE":
+                Comments(lib.data_dir).delete(lid, cid)
                 return self.send(200, {"ok": True})
             return self.error(405, "method not allowed")
         except KeyError:

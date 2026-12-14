@@ -151,3 +151,27 @@ def test_read_only_and_comments_config(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_verdict_and_local_comments(site):
+    base, root = site
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"}
+    for method, path, body in (("PUT", "verdict", {"result": "pass"}), ("POST", "comments", {"body": "x"})):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            call(base + f"/api/lessons/welcome/{path}", method, body, h)
+        assert e.value.code == 401
+    h["Cookie"] = login(base, root)
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "maybe"}, h)
+    assert e.value.code == 400
+    v = json.loads(call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "change", "note": "第二段太快"}, h)[2])
+    assert v["result"] == "change" and v["who"] == "ed" and v["note"] == "第二段太快" and v["at"]
+    c = json.loads(call(base + "/api/lessons/welcome/comments", "POST", {"body": "讲得清楚"}, h)[2])
+    s = json.loads(call(base + "/api/site")[2])["lessons"]["welcome"]
+    assert s["verdict"]["result"] == "change" and s["comments"] == 1
+    L = json.loads(call(base + "/api/lessons/welcome")[2])
+    assert [x["body"] for x in L["discussion"]] == ["讲得清楚"] and L["verdict"]["note"] == "第二段太快"
+    call(base + f"/api/lessons/welcome/comments/{c['id']}", "DELETE", {}, h)
+    call(base + "/api/lessons/welcome/verdict", "DELETE", {}, h)
+    s = json.loads(call(base + "/api/site")[2])["lessons"]["welcome"]
+    assert s["verdict"] is None and s["comments"] == 0
