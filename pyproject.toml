@@ -9,7 +9,7 @@ description = "Organize original written and video tutorials by topic with Markd
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-dependencies = ["click>=8.0", "chatstyle>=0.2.1,<0.3.0", "chatenv>=0.2.11,<0.3.0", "PyYAML>=6.0"]
+dependencies = ["click>=8.1,<9", "chatstyle>=0.2.1,<0.3.0", "chatenv>=0.2.11,<0.3.0", "PyYAML>=6.0"]
 authors = [{name = "ChatArch", email = "rex@chatarch.org"}]
 keywords = ["chattutorial", "chatarch", "cli", "tutorial", "video"]
 classifiers = [

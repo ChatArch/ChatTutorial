@@ -9,7 +9,8 @@ dist/
 .env
 .env.*
 /drafts/
-media/
+/tutorials/*/*/media/*
+!/tutorials/*/*/media/.gitignore
 *.mp4
 *.mov
 *.mkv
@@ -20,3 +21,10 @@ media/
 *.fcplibrary/
 *.drp
 *.srt.bak
+*.MP4
+*.MOV
+*.mxf
+*.braw
+*.fcpxml
+*.aep
+*.R3D
