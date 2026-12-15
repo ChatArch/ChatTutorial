@@ -28,19 +28,32 @@ async function request(url, init) {
 
 // Proxies may cap each request at 64 KiB. Keep small notes on the normal JSON path.
 // Larger submissions are published only after all parts reach the same signed-in reviewer.
-async function submitFeedback(url, method, body) {
+async function submitFeedback(url, method, body, report) {
   const bytes = new TextEncoder().encode(JSON.stringify(body));
   const step = 60 * 1024;
   if (bytes.length <= step) return api(url, method, body);
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
   const headers = {'X-ChatTutorial-Request': '1', 'X-Review-Upload': id};
   const count = Math.ceil(bytes.length / step);
-  let next = 0;
+  let next = 0, completed = 0;
+  report?.(0);
   async function upload() {
     while (next < count) {
       const i = next++;
-      await request(url, {method: 'PUT', headers: {...headers, 'X-Review-Part': String(i)},
-        body: bytes.subarray(i * step, (i + 1) * step)});
+      const part = {method: 'PUT', headers: {...headers, 'X-Review-Part': String(i)},
+        body: bytes.subarray(i * step, (i + 1) * step)};
+      try {
+        try { await request(url, part); }
+        catch (err) {
+          if (err.status && err.status < 500) throw err;
+          await request(url, part); // Retransmitting the same part is idempotent.
+        }
+      } catch (err) {
+        next = count;
+        report = null;
+        throw err;
+      }
+      report?.(Math.floor(100 * ++completed / count));
     }
   }
   await Promise.all(Array.from({length: Math.min(count, 4)}, upload));
@@ -60,7 +73,7 @@ const WORDS = {
     chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
     reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
-    preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
+    uploading: '正在上传', preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
     emptyNote: '写下意见或加一张图片。', saveError: '未保存，请重试。', expired: '请在新标签页重新登录，再回来保存。',
     placeholder: '这一句哪里不清楚、怎么改……', save: '保存（⌘↵）', cancel: '取消（Esc）', reply: '回复', edit: '编辑', remove: '删除',
     done: '标为已处理', reopen: '重新打开', open: '未处理', closed: '已处理', all: '全部', oldMedia: '旧版视频上写的', moved: '原句已改，按原来的时间放', edited: '写意见时的原句',
@@ -78,7 +91,7 @@ const WORDS = {
     chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
     reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
-    preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
+    uploading: 'Uploading', preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
     emptyNote: 'Add text or an image.', saveError: 'Not saved. Please retry.', expired: 'Sign in in a new tab, then retry here.',
     placeholder: 'What is unclear here, what to change…', save: 'Save (⌘↵)', cancel: 'Cancel (Esc)', reply: 'Reply', edit: 'Edit', remove: 'Delete',
     done: 'Mark done', reopen: 'Reopen', open: 'Open', closed: 'Done', all: 'All', oldMedia: 'Written on an earlier video', moved: 'Line rewritten; placed at the old time', edited: 'The line when this was written',
@@ -524,7 +537,11 @@ function feedbackEditor(id, draft, submit, cancel, reply = false) {
     draft.busy = true;
     update();
     msg.textContent = W.saving;
-    try { await submit(draft.text, draft.images); }
+    try {
+      await submit(draft.text, draft.images, percent => {
+        msg.textContent = percent < 100 ? W.uploading + ' ' + percent + '%' : W.saving;
+      });
+    }
     catch (err) {
       draft.busy = false;
       update();
@@ -590,8 +607,8 @@ function playerPage(L, head, text, discussion, onward) {
     const c = st.compose;
     if (!c) return composerBox.replaceChildren();
     const cue = c.cue != null ? C[c.cue] : null;
-    const editor = feedbackEditor(id, c, async (body, images) => {
-      const cm = await submitFeedback(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images});
+    const editor = feedbackEditor(id, c, async (body, images, report) => {
+      const cm = await submitFeedback(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images}, report);
       L.comments.push({...cm, place: {cue: cm.cue, at: cm.cue != null ? C[cm.cue].start : cm.at, found: true, exact: true}, old: false});
       if (st.tab === 'feedback') st.filter = 'open';
       st.compose = null; st.flash = cm.id; drawComposer(); draw();
@@ -600,8 +617,8 @@ function playerPage(L, head, text, discussion, onward) {
       h('div', {class: 'where'}, h('b', {}, clock(c.at)), '　', cue ? cue.text : h('span', {class: 'dim'}, W.noText)), editor));
   }
 
-  const patch = async (c, body) => {
-    Object.assign(c, await submitFeedback(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body));
+  const patch = async (c, body, report) => {
+    Object.assign(c, await submitFeedback(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body, report));
     if (st.editing?.id === c.id) st.editing = null;
     if ('reply' in body && st.filter === 'done') st.filter = 'open';
     draw();
@@ -627,8 +644,8 @@ function playerPage(L, head, text, discussion, onward) {
       h('span', {class: 'dim'}, when(c.created))));
     if (st.tab === 'feedback' || moved || changed) el.append(h('div', {class: 'quote'}, moved ? [h('b', {}, `${W.moved}：`), c.quote] : changed ? [h('b', {}, `${W.edited}：`), c.quote] : c.quote));
     const draft = st.editing?.id === c.id ? st.editing : null;
-    const editor = draft && feedbackEditor(id, draft, (text, images) =>
-      patch(c, draft.reply ? {reply: text, images, status: 'open'} : {body: text, images}),
+    const editor = draft && feedbackEditor(id, draft, (text, images, report) =>
+      patch(c, draft.reply ? {reply: text, images, status: 'open'} : {body: text, images}, report),
       () => { st.editing = null; draw(); }, draft.reply);
     if (draft && !draft.reply) el.append(editor);
     else el.append(h('div', {class: 'body'}, c.body), shots(c));
