@@ -6,11 +6,11 @@
 
 <div class="grid cards" markdown>
 
--   **写第一课**
+-   **按主题整理课程**
 
-    从一篇图文教程开始。有视频时再加链接。
+    创建两节摄影课，按主题查找讲义。
 
-    [创建一课](#start)
+    [查看命令实录](#start)
 
 -   **整理视频素材**
 
@@ -38,13 +38,16 @@
 
 </div>
 
-## 创建一课 { #start }
+## 创建两节摄影课 { #start }
 
 在准备用来存放教程的目录中，用 Python 3.10 或更新版本运行以下命令。
 
+![用 ChatTutorial 新建两节摄影课，再按主题列出标题和讲义路径](assets/examples/photo-lessons.gif)
+
 ```bash
 python -m pip install ChatTutorial
-chattutorial new photo 01-light --title "用窗边光拍静物"
+chattutorial new photo 01-light --title '用窗边光拍静物'
+chattutorial new photo 02-angle --title '换个角度拍杯子'
 chattutorial list --topic photo
 ```
 

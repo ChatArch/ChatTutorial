@@ -6,11 +6,11 @@ You can also describe a collection in `tutorial.yml` and serve it as a site for 
 
 <div class="grid cards" markdown>
 
--   **Write your first lesson**
+-   **Group lessons by topic**
 
-    Start with a written guide and add a video later.
+    Create two photography lessons and find their guides by topic.
 
-    [Create a lesson](#start)
+    [Watch the CLI demo](#start)
 
 -   **Organize video files**
 
@@ -38,13 +38,16 @@ You can also describe a collection in `tutorial.yml` and serve it as a site for 
 
 </div>
 
-## Create a lesson { #start }
+## Create two photography lessons { #start }
 
 Use Python 3.10 or later. In the directory where you want to keep your collection, run the following commands.
 
+![ChatTutorial creates two photography lessons and lists their titles and Markdown paths](assets/examples/photo-lessons-en.gif)
+
 ```bash
 python -m pip install ChatTutorial
-chattutorial new photo 01-light --title "Photograph a still life with window light"
+chattutorial new photo 01-light --title 'Window light'
+chattutorial new photo 02-angle --title 'Camera angles'
 chattutorial list --topic photo
 ```
 
