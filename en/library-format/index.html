@@ -401,9 +401,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#topics-topicsidmd" class="md-nav__link">
+  <a href="#units-topicsidmd" class="md-nav__link">
     <span class="md-ellipsis">
-      Topics: topics/&lt;id&gt;.md
+      Units: topics/&lt;id&gt;.md
     </span>
   </a>
   
@@ -413,6 +413,24 @@
   <a href="#lessons-lessonsidmd" class="md-nav__link">
     <span class="md-ellipsis">
       Lessons: lessons/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises-exercisesidmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exercises: exercises/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      Progress
     </span>
   </a>
   
@@ -619,9 +637,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#topics-topicsidmd" class="md-nav__link">
+  <a href="#units-topicsidmd" class="md-nav__link">
     <span class="md-ellipsis">
-      Topics: topics/&lt;id&gt;.md
+      Units: topics/&lt;id&gt;.md
     </span>
   </a>
   
@@ -631,6 +649,24 @@
   <a href="#lessons-lessonsidmd" class="md-nav__link">
     <span class="md-ellipsis">
       Lessons: lessons/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises-exercisesidmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exercises: exercises/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      Progress
     </span>
   </a>
   
@@ -698,48 +734,58 @@
 
 <h1 id="library-format">Library format<a class="headerlink" href="#library-format" title="Permanent link">&para;</a></h1>
 <p>A tutorial library is a folder:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorial.yml          site title, intro, language, topic order, media folders, comment service, status names
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorial.yml          course title, course page text, language, unit order, media folders, comment service, status names
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tutorial.local.yml    optional local overrides (not in git), replacing top-level keys of tutorial.yml
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>topics/&lt;id&gt;.md        one topic
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>topics/&lt;id&gt;.md        one unit
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>lessons/&lt;id&gt;.md       one lesson
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>.chattutorial/        feedback data (not in git); `data:` moves it elsewhere
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>exercises/&lt;id&gt;.md     optional, the lesson's exercises
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>.chattutorial/        feedback data (not in git); `data:` moves it elsewhere
 </code></pre></div>
 <p>An id is the file name without <code>.md</code>: letters, digits, <code>-</code> and <code>_</code>.</p>
 <h2 id="tutorialyml">tutorial.yml<a class="headerlink" href="#tutorialyml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Example tutorials</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">subtitle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One line under the title</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">intro</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="no">The home page's introduction, in Markdown.</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="no">A sentence or two under the course title, in Markdown.</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">en</span><span class="w">                 </span><span class="c1"># zh or en: the interface language</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">welcome</span><span class="w">           </span><span class="c1"># the lesson behind "Start here"; default: the first lesson with a video</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">topics</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">basics</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">practice</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">media</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">media</span><span class="p p-Indicator">]</span><span class="w">           </span><span class="c1"># media folders, relative to the library; also --media or CHATTUTORIAL_MEDIA (path-separated)</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nt">statuses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">review</span><span class="p">:</span><span class="w"> </span><span class="nv">Draft</span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># optional display names of the statuses</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nt">feedback</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">           </span><span class="c1"># false: feedback is read-only</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nt">login</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">header</span><span class="p">:</span><span class="w"> </span><span class="nv">X-Remote-User</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/login</span><span class="p p-Indicator">,</span><span class="nt"> logout_url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/logout</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># optional, see below</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nt">comments</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">api</span><span class="p">:</span><span class="w"> </span><span class="nv">https</span><span class="p p-Indicator">:</span><span class="nv">//comments.example.org</span><span class="p p-Indicator">,</span><span class="nt"> site</span><span class="p">:</span><span class="w"> </span><span class="nv">example-tutorials</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># optional ChatComment service</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nt">tags</span><span class="p">:</span><span class="w">                    </span><span class="c1"># optional tag groups and their vocabularies</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kind</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># at least this many values per lesson</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="nt">max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># at most</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">howto</span><span class="p">:</span><span class="w"> </span><span class="nv">How-to</span><span class="p p-Indicator">,</span><span class="nt"> concept</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="nv">Concept</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">shown on hover</span><span class="p p-Indicator">}}</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">level</span><span class="p">:</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Level</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">primary</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">        </span><span class="c1"># the first value is the main one: grouping by this group uses it alone</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">basic</span><span class="p">:</span><span class="w"> </span><span class="nv">Basic</span><span class="p p-Indicator">,</span><span class="nt"> advanced</span><span class="p">:</span><span class="w"> </span><span class="nv">Advanced</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">welcome</span><span class="w">           </span><span class="c1"># the lesson behind the "Start lesson 1" button; default: the first lesson with a video</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">guide</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guide.mp4</span><span class="w">         </span><span class="c1"># optional introduction film, looked up in the media folders; shown once the file is there</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">sections</span><span class="p">:</span><span class="w">                </span><span class="c1"># optional text on the course page, before the syllabus</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">What you need</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">text</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Markdown text, lists included.</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nt">resources</span><span class="p">:</span><span class="w">               </span><span class="c1"># optional links at the end of the course page</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Companion site</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">'https://example.org/'</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">one line</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nt">topics</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">basics</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">practice</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nt">media</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">media</span><span class="p p-Indicator">]</span><span class="w">           </span><span class="c1"># media folders, relative to the library; also --media or CHATTUTORIAL_MEDIA (path-separated)</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nt">statuses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">review</span><span class="p">:</span><span class="w"> </span><span class="nv">Draft</span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># optional display names of the statuses</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nt">feedback</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">           </span><span class="c1"># false: feedback is read-only</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nt">login</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">header</span><span class="p">:</span><span class="w"> </span><span class="nv">X-Remote-User</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/login</span><span class="p p-Indicator">,</span><span class="nt"> logout_url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/logout</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># optional, see below</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nt">comments</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">api</span><span class="p">:</span><span class="w"> </span><span class="nv">https</span><span class="p p-Indicator">:</span><span class="nv">//comments.example.org</span><span class="p p-Indicator">,</span><span class="nt"> site</span><span class="p">:</span><span class="w"> </span><span class="nv">example-tutorials</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># optional ChatComment service</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nt">tags</span><span class="p">:</span><span class="w">                    </span><span class="c1"># optional tag groups and their vocabularies</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kind</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># at least this many values per lesson</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">    </span><span class="nt">max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># at most</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">howto</span><span class="p">:</span><span class="w"> </span><span class="nv">How-to</span><span class="p p-Indicator">,</span><span class="nt"> concept</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="nv">Concept</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">shown on hover</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="nt">level</span><span class="p">:</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Level</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span><span class="nt">primary</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">        </span><span class="c1"># the first value is the main one: grouping by this group uses it alone</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">basic</span><span class="p">:</span><span class="w"> </span><span class="nv">Basic</span><span class="p p-Indicator">,</span><span class="nt"> advanced</span><span class="p">:</span><span class="w"> </span><span class="nv">Advanced</span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p>Media folders are searched with their sub-folders (by file name, the folder itself first), so a media library can be
 organised in folders.</p>
-<h2 id="topics-topicsidmd">Topics: topics/&lt;id&gt;.md<a class="headerlink" href="#topics-topicsidmd" title="Permanent link">&para;</a></h2>
+<h2 id="units-topicsidmd">Units: topics/&lt;id&gt;.md<a class="headerlink" href="#units-topicsidmd" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>---
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>title: Basics
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="gu">lessons: [welcome, layout]</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="gu">---</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>The topic's introduction.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>summary: A sentence or two under the unit's title in the syllabus.
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="gu">lessons: [welcome, layout]</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="gu">---</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>Optional, a longer introduction.
 </code></pre></div>
-<p>A lesson may appear in several topics. Reading order: topics in <code>topics</code> order, lessons in their topic's order, each
-lesson once.</p>
+<p>A lesson may appear in several units. Course order: units in <code>topics</code> order, lessons in their unit's order, each lesson
+once.</p>
+<p>Lessons with a video are numbered, so the third lesson of unit 2 is 2.3. Lessons without one get no number and are
+named in a "Coming later" line at the end of the unit. A unit without any video is not shown.</p>
 <h2 id="lessons-lessonsidmd">Lessons: lessons/&lt;id&gt;.md<a class="headerlink" href="#lessons-lessonsidmd" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>---
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>title: Welcome
@@ -750,26 +796,51 @@ lesson once.</p>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>summary: One sentence.
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>cover: welcome-cover.jpg     # optional; default: the .jpg/.jpeg/.png/.webp next to the video
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>tags: {kind: concept, level: [basic]}
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>chapters:
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">-</span><span class="w"> </span>{at: '0:00', title: Opening}
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">-</span><span class="w"> </span>{at: '0:45', title: Summary}
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>links:
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="gu">- {title: A related page, url: 'https://example.org/'}</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="gu">---</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>The text, in Markdown.
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>needs: [layout]              # optional, lessons to watch first
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>level: advanced              # optional, marks the lesson as advanced; default: core, the main line
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>chapters:
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">-</span><span class="w"> </span>{at: '0:00', title: Opening}
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">-</span><span class="w"> </span>{at: '0:45', title: Summary}
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>links:
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="k">-</span><span class="w"> </span>{title: A related page, url: 'https://example.org/'}
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>lab:                         # optional, pages where the reader can try it
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="gu">- {title: Online lab, url: 'https://example.org/lab', note: try another number}</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="gu">---</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>The text, in Markdown.
 </code></pre></div>
 <ul>
 <li>The transcript is the <code>.srt</code> next to the video (same name): the first line of a cue is the text, further lines a
   second line (a translation, say).</li>
-<li>A lesson without a <code>video</code>, or whose file is missing, is listed in the contents, topics and catalog but has no
-  lesson page. Lessons with status <code>accepted</code> or <code>review</code> must have their video, or <code>check</code> reports an error.</li>
+<li>Lessons in <code>needs</code> must exist and come earlier. A lesson of the main line may need only lessons of the main line, so
+  the course still works without the advanced lessons. <code>check</code> tests this.</li>
+<li>A lesson with <code>lab</code> shows "Try it"; one without shows its <code>links</code> as "Related pages".</li>
+<li><code>##</code> sections of the text titled "Sources", "References" or "Further reading" go after the exercises and the lab; the
+  other sections stay under the video.</li>
+<li>A lesson without a <code>video</code>, or whose file is missing, is only named at the end of its unit. Lessons with status <code>accepted</code> or <code>review</code> must have their video, or <code>check</code> reports an error.</li>
 <li><code>tags</code> gives one value or a list per group, using vocabulary ids only; <code>check</code> reports unknown values and groups
   and counts outside min..max.</li>
 <li>Other front-matter keys are kept as they are, so an import script can store its own fields.</li>
 </ul>
+<h2 id="exercises-exercisesidmd">Exercises: exercises/&lt;id&gt;.md<a class="headerlink" href="#exercises-exercisesidmd" title="Permanent link">&para;</a></h2>
+<p>The file name is the lesson's id. Each <code>##</code> heading starts an exercise, and <code>### Answer</code> starts its answer, which the
+page shows on a click.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gu">## Exercise 1</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>The question, in Markdown.
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="gu">### Answer</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>The steps.
+</code></pre></div>
+<p><code>check</code> reports exercises without a question or an answer, and files for unknown lessons.</p>
+<h2 id="progress">Progress<a class="headerlink" href="#progress" title="Permanent link">&para;</a></h2>
+<p>A lesson is ticked once 90% of it has been watched or "Mark as done" is pressed. The ticks and the last lesson opened
+stay in the visitor's browser (<code>localStorage</code>) and are not sent to the server.</p>
 <h2 id="login">Login<a class="headerlink" href="#login" title="Permanent link">&para;</a></h2>
-<p>The site is read-only by default: watching and reading feedback need no login; commenting, replying, marking and
-deleting need a login through the icon at the top right. <code>login</code> chooses how:</p>
+<p>The site is read-only by default: watching, and reading existing comments, need no login. The review material appears
+only after a login: the Review page (status counts, filters, open feedback), and on lesson pages the status, date, tags,
+verdict and sentence feedback. Without a login the server does not send this data either. Commenting, replying, marking
+and deleting need a login through the icon at the top right. <code>login</code> chooses how:</p>
 <ul>
 <li>absent: the library's own accounts, made with <code>chattutorial user add &lt;name&gt;</code> (in the data folder's <code>users.json</code>,
   PBKDF2 hashes only). A login sets an HttpOnly, SameSite=Strict session cookie; sessions live in the server's memory
@@ -782,7 +853,7 @@ deleting need a login through the icon at the top right. <code>login</code> choo
 <h2 id="verdicts-and-comments">Verdicts and comments<a class="headerlink" href="#verdicts-and-comments" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Review verdict: the latest per lesson, “pass” or “needs changes” with an optional line, who, when and the video
-  version then; in <code>&lt;data&gt;/verdicts.json</code>, shown on cards, the catalog and the lesson page. A lesson's status is still
+  version then; in <code>&lt;data&gt;/verdicts.json</code>, shown on the Review page's cards and the lesson page. A lesson's status is still
   changed by hand.</li>
 <li>Comments: without a <code>comments</code> service (ChatComment) the engine keeps its own, one <code>&lt;data&gt;/comments/&lt;lesson id&gt;.json</code>
   per lesson. With ChatComment configured, that is used.</li>
@@ -795,8 +866,8 @@ then), <code>who</code> and <code>replies</code>. After a re-cut a comment finds
 when the line was rewritten it stays at its old time and shows the original line. <code>chattutorial feedback import</code>
 reads files with the same fields (<code>filmTime</code> is read as <code>media</code>; a <code>quote</code> may span several subtitle lines).</p>
 <h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
-<p><code>chattutorial check</code> reports missing titles, unknown statuses, topics listing unknown lessons, lessons in no topic
-(warning), missing videos, a <code>duration</code> more than 0.5 s off the file, unreadable subtitles or subtitles longer than
+<p><code>chattutorial check</code> reports missing titles, unknown statuses, units listing unknown lessons, lessons in no unit
+(warning), problems in <code>needs</code> and exercises, a missing guide film (warning), missing videos, a <code>duration</code> more than 0.5 s off the file, unreadable subtitles or subtitles longer than
 the video, and chapters out of order or past the end. It exits with 1 on errors; <code>--strict</code> counts warnings too.</p>
 
 
