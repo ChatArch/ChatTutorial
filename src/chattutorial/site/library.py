@@ -255,9 +255,15 @@ class Library:
         return out
 
     @property
+    def guide_config(self) -> dict:
+        """``guide`` as ``{file, title}``; a plain file name is short for ``{file: name}``."""
+        g = self.config.get("guide")
+        return g if isinstance(g, dict) else {"file": g} if g else {}
+
+    @property
     def guide(self) -> Path | None:
         """The course's introduction film (``guide``), if its file is there."""
-        name = self.config.get("guide")
+        name = self.guide_config.get("file")
         return self.find_media(str(name)) if name else None
 
     def find_media(self, name: str | None) -> Path | None:

@@ -63,10 +63,11 @@ def test_guide_film(site):
         call(base + "/guide")
     assert e.value.code == 404
     with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
-        f.write("guide: guide.mp4\n")
+        f.write("guide: {file: guide.mp4, title: First}\n")
     (root / "media" / "guide.mp4").write_bytes(b"0123456789")
     (root / "media" / "guide.jpg").write_bytes(b"cover")
-    assert json.loads(call(base + "/api/site")[2])["guide"]["cover"]
+    g = json.loads(call(base + "/api/site")[2])["guide"]
+    assert g["cover"] and g["title"] == "First"
     status, _, raw = call(base + "/guide", headers={"Range": "bytes=2-4"})
     assert status == 206 and raw == b"234" and call(base + "/guide/cover")[2] == b"cover"
 
