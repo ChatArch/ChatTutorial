@@ -6,8 +6,8 @@ seconds); the subtitles next to it can be read; chapters are in order and fall i
 
 from __future__ import annotations
 
-from chattutorial.library import Issue, Library, format_time
-from chattutorial.media import mp4_duration, read_srt
+from .library import Issue, Library, format_time
+from .media import mp4_duration, read_srt
 
 
 def check(lib: Library, tolerance: float = 0.5) -> list[Issue]:

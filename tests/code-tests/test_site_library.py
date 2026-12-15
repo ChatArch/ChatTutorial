@@ -2,11 +2,11 @@ import json
 
 from helpers import SRT, fake_mp4, make_library
 
-from chattutorial.check import check
-from chattutorial.feedback import FeedbackStore, import_reviews, place
-from chattutorial.library import join_front_matter, load, parse_time, split_front_matter
-from chattutorial.markdown import render
-from chattutorial.media import mp4_duration, parse_srt
+from chattutorial.site.check import check
+from chattutorial.site.feedback import FeedbackStore, import_reviews, place
+from chattutorial.site.library import join_front_matter, load, parse_time, split_front_matter
+from chattutorial.site.markdown import render
+from chattutorial.site.media import mp4_duration, parse_srt
 
 
 def test_example_library_checks_clean(tmp_path):

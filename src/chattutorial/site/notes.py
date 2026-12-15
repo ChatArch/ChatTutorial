@@ -16,7 +16,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from chattutorial.feedback import now
+from .feedback import now
 
 RESULTS = ("pass", "change")
 _lock = threading.Lock()

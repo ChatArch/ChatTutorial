@@ -3,7 +3,7 @@
 import struct
 from pathlib import Path
 
-from chattutorial.scaffold import init
+from chattutorial.site.scaffold import init
 
 SRT = """1
 00:00:00,500 --> 00:00:04,000

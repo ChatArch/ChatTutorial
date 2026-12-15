@@ -62,7 +62,7 @@ def test_tree_lists_the_commands():
 def test_user_commands(tmp_path):
     from click.testing import CliRunner
 
-    from chattutorial.auth import Accounts
+    from chattutorial.site.auth import Accounts
     from chattutorial.cli import main
 
     root = make_library(tmp_path)

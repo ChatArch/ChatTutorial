@@ -6,7 +6,7 @@ import urllib.request
 import pytest
 from helpers import make_library
 
-from chattutorial.server import make_server
+from chattutorial.site.server import make_server
 
 
 @pytest.fixture
@@ -65,7 +65,7 @@ def test_media_range_and_static(site):
 
 
 def login(base, root, name="ed", password="secret-pass"):
-    from chattutorial.auth import Accounts
+    from chattutorial.site.auth import Accounts
 
     Accounts(root / ".chattutorial").set(name, password)
     _, headers, raw = call(base + "/api/login", "POST", {"name": name, "password": password},
@@ -178,7 +178,7 @@ def test_verdict_and_local_comments(site):
 
 
 def test_secure_cookie_behind_https(site):
-    from chattutorial.auth import Accounts
+    from chattutorial.site.auth import Accounts
 
     base, root = site
     Accounts(root / ".chattutorial").set("ed", "secret-pass")

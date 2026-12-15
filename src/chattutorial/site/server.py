@@ -15,7 +15,7 @@ Routes::
     POST /api/login {name, password}, POST /api/logout
 
 The library is read again on every request, so edited or imported lessons appear on reload. The site is read-only
-until someone logs in (see ``chattutorial.auth``); feedback writes are refused without a login, when the config sets
+until someone logs in (see ``chattutorial.site.auth``); feedback writes are refused without a login, when the config sets
 ``feedback: false`` or when the server runs with ``read_only``. Every write needs the header
 ``X-ChatTutorial-Request: 1``, which a page on another site cannot send.
 """
@@ -33,13 +33,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
 
-from chattutorial import __version__
-from chattutorial import auth
-from chattutorial.feedback import FeedbackStore, place
-from chattutorial.library import Library, load
-from chattutorial.markdown import render
-from chattutorial.notes import Comments, Verdicts
-from chattutorial.media import read_srt
+from .. import __version__
+from . import auth
+from .feedback import FeedbackStore, place
+from .library import Library, load
+from .markdown import render
+from .notes import Comments, Verdicts
+from .media import read_srt
 
 STATIC = Path(__file__).resolve().parent / "static"
 MAX_BODY = 64 * 1024

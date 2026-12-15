@@ -1,3 +1,3 @@
 recursive-include examples *.py
 recursive-include tests *.py
-recursive-include src/chattutorial/static *
+recursive-include src/chattutorial/site/static *
