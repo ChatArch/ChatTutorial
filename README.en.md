@@ -4,6 +4,13 @@ Organize original written and video tutorials by topic. Each lesson has a Markdo
 
 [Chinese](README.md) · [Documentation](https://arch.gh.wzhecnu.cn/ChatTutorial/en/) · [PyPI](https://pypi.org/project/ChatTutorial/)
 
+ChatTutorial works in two ways. You can use either one on its own.
+
+| Goal | Commands | Where tutorials live |
+| --- | --- | --- |
+| Markdown lessons, one folder each | `new`, `list` | `tutorials/<topic>/<lesson>/README.md` |
+| A site for watching videos and commenting on single sentences | `init`, `check`, `serve`, `feedback`, `user` | A library with a `tutorial.yml` |
+
 ## Write a lesson
 
 Use Python 3.10 or newer. Run these commands in the directory where you want to store your collection.
@@ -26,5 +33,22 @@ chattutorial list --json
 ```
 
 Put shareable illustrations in an `images/` folder next to the guide. Keep raw footage and editing projects in the lesson’s `media/` directory, which includes a Git ignore rule. ChatTutorial keeps files local and does not upload or back up videos. Check staged files and links before sharing. Pass `--root drafts` to both commands to keep a separate draft collection.
+
+## Build a tutorial site
+
+```bash
+chattutorial init my-tutorials          # an example library
+chattutorial check -L my-tutorials      # format, video files, durations, chapters
+chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
+```
+
+A library is a folder. `tutorial.yml` sets the site title, topic order, tags and media folders, `topics/*.md` holds the topics and `lessons/*.md` the lessons. Videos and their `.srt` subtitles (same name) live in a media folder outside Git. This format is separate from the `tutorials/` folders above, and neither reads the other.
+
+- **Watch**: the home page shows cards that you can filter and group by status and tags. A lesson page has a player, chapters and a clickable transcript.
+- **Feedback**: comments are pinned to a subtitle line, with replies and a done state. They are found again by that line after the video is re-cut.
+- **Verdicts and comments**: each lesson can be marked as passed or needing changes, and can take comments. A ChatComment service can handle the comments instead.
+- **Login**: the site is read-only until someone logs in. Create accounts with `chattutorial user add`, or use a login gateway.
+
+The [library format](https://arch.gh.wzhecnu.cn/ChatTutorial/en/library-format/) lists every field.
 
 [CLI guide](https://arch.gh.wzhecnu.cn/ChatTutorial/en/cli-tree/) · [Media guide](https://arch.gh.wzhecnu.cn/ChatTutorial/en/capability-map/#video) · [Python API](https://arch.gh.wzhecnu.cn/ChatTutorial/en/interface-tree/)

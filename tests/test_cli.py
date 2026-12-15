@@ -47,3 +47,9 @@ def test_tree_exposes_lesson_commands_and_brief_omits_parameters():
         assert f"── {name} " in tree and f"── {name} " in brief
     for option in ("--title", "--root", "--topic", "--video", "--json"):
         assert option in tree and option not in brief
+
+
+def test_tree_exposes_site_commands():
+    brief = CliRunner().invoke(main, ["--tree-brief"]).output
+    for name in ("check", "feedback", "init", "serve", "user"):
+        assert f"── {name} " in brief

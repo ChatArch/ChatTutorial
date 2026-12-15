@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatTutorial</title>
+<link rel="stylesheet" href="/static/style.css">
+<script>try { const t = localStorage.getItem('chattutorial-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">▶</span><span class="brand-text"><strong id="site-title"></strong><small id="site-subtitle"></small></span></a>
+  <nav class="nav" id="nav"></nav>
+  <span id="account"></span>
+  <button id="theme" class="icon-button" type="button" title="◐">◐</button>
+</header>
+<div class="shell">
+  <aside class="toc" id="toc" aria-label="contents"></aside>
+  <main id="app" class="main"></main>
+</div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

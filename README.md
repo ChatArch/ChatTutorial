@@ -4,6 +4,13 @@
 
 [教程目录](https://github.com/ChatArch/ChatTutorial/tree/main/tutorials) · [使用文档](https://arch.gh.wzhecnu.cn/ChatTutorial/) · [PyPI](https://pypi.org/project/ChatTutorial/) · [英文版](https://github.com/ChatArch/ChatTutorial/blob/main/README.en.md)
 
+ChatTutorial 有两种用法，可以只用其中一种。
+
+| 想做什么 | 命令 | 教程放在哪里 |
+| --- | --- | --- |
+| 一课一个文件夹的图文教程 | `new`、`list` | `tutorials/<主题>/<课>/README.md` |
+| 一个可以看片、逐句提意见的网站 | `init`、`check`、`serve`、`feedback`、`user` | 有 `tutorial.yml` 的教程库 |
+
 ## 写第一课
 
 需要 Python 3.10 或更新版本。在准备保存教程的目录中运行以下命令。
@@ -32,5 +39,22 @@ chattutorial list --json
 | 原片和工程 | 每课自带的 `media/`，Git 默认忽略其中的文件 |
 
 工具只在本地创建和读取文件，不上传或备份视频。公开前请检查待提交的文件和链接。想把草稿单独保存，可以给两个命令都加上 `--root drafts`。
+
+## 建一个教程网站
+
+```bash
+chattutorial init my-tutorials          # 一个示例教程库
+chattutorial check -L my-tutorials      # 格式、视频文件、时长、时间点
+chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
+```
+
+教程库是一个文件夹：`tutorial.yml` 写站名、专题顺序、标签和媒体目录，`topics/*.md` 是专题，`lessons/*.md` 是课。视频和同名的 `.srt` 字幕放在媒体目录里，不进 Git。它和上面的 `tutorials/` 目录是两种格式，互不读取。
+
+- **看片**：首页是卡片，可按状态和标签筛选、分组。课页有播放器、时间点和可点击的逐句文字。
+- **意见**：挂在某一句字幕上，可以回复、标为已处理。视频重新剪过以后，按原句找回位置。
+- **看片结论和留言**：每课可以记“通过”或“要改”，也可以留言。留言可改用 ChatComment 服务。
+- **登录**：默认只读，登录后才能编辑。账号用 `chattutorial user add` 建，也可以接登录网关。
+
+[教程库格式](https://arch.gh.wzhecnu.cn/ChatTutorial/library-format/)写明了全部字段。
 
 [命令行参考](https://arch.gh.wzhecnu.cn/ChatTutorial/cli-tree/) · [视频与原片](https://arch.gh.wzhecnu.cn/ChatTutorial/capability-map/#video) · [Python 接口](https://arch.gh.wzhecnu.cn/ChatTutorial/interface-tree/)

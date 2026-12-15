@@ -1,0 +1,116 @@
+# 教程库格式
+
+一个教程库是一个文件夹：
+
+```text
+tutorial.yml          站名、导语、语言、专题顺序、媒体目录、留言服务、状态名
+tutorial.local.yml    可选，本机覆盖（不进 git），按顶层键覆盖 tutorial.yml
+topics/<id>.md        一个专题
+lessons/<id>.md       一课
+.chattutorial/        意见数据（不进 git），可用 data: 指到别处
+```
+
+id 就是文件名去掉 `.md`，只用字母、数字、`-` 和 `_`。
+
+## tutorial.yml
+
+```yaml
+title: 示例教程
+subtitle: 一行副标题
+intro: |
+  首页的导语，Markdown。
+lang: zh                 # zh 或 en，界面文字的语言
+start: welcome           # 首页“从这里看起”的那一课；默认是第一支有视频的课
+topics: [basics, practice]
+media: [media]           # 媒体目录，相对库目录；也可以用 --media 或 CHATTUTORIAL_MEDIA（多个用路径分隔符）
+statuses: {review: 待审}  # 可选，改状态的显示名
+feedback: true           # false：意见只读
+login: {header: X-Remote-User, url: /auth/login, logout_url: /auth/logout}   # 可选，见下
+comments: {api: https://comments.example.org, site: example-tutorials}   # 可选，ChatComment 服务
+tags:                    # 可选，自定义标签组和词表
+  kind:
+    label: 类型
+    min: 1               # 每课至少几个值
+    max: 1               # 至多几个
+    values: {howto: 操作, concept: {label: 概念, note: 鼠标悬停时显示的说明}}
+  level:
+    label: 难度
+    primary: true        # 第一个值是主值：按这一组分组时只用它
+    values: {basic: 入门, advanced: 进阶}
+```
+
+媒体目录连同子文件夹一起找（按文件名，先找目录本身），所以片库可以按专题分文件夹。
+
+## 专题 topics/&lt;id&gt;.md
+
+```markdown
+---
+title: 入门
+title_en: Basics
+lessons: [welcome, layout]
+---
+专题的导语。
+```
+
+一课可以出现在几个专题里。网站的阅读顺序是：专题按 `topics` 的顺序，课按专题里的顺序，每课只算一次。
+
+## 课 lessons/&lt;id&gt;.md
+
+```markdown
+---
+title: 欢迎
+title_en: Welcome
+video: welcome.mp4           # 在媒体目录里找
+duration: '1:30'             # 秒数或 m:ss；check 会和视频文件比对
+status: review               # accepted / review / making / planned
+date: '2026-01-01'
+summary: 一句话简介。
+cover: welcome-cover.jpg     # 可选；默认是视频旁边同名的 .jpg/.jpeg/.png/.webp
+tags: {kind: concept, level: [basic]}
+chapters:
+- {at: '0:00', title: 开头}
+- {at: '0:45', title: 小结}
+links:
+- {title: 参考页面, url: 'https://example.org/'}
+---
+正文（Markdown）。
+```
+
+- 逐句文字取自和视频同名的 `.srt`：每条字幕的第一行是正文，其余行是副行（比如英文）。
+- 没有 `video`，或视频文件找不到的课，只出现在目录、专题和片单里，不出课程页。状态为 `accepted`、`review` 的课必须有视频，否则 `check` 报错。
+- 四种状态的默认显示名：已验收、待看、制作中、未开工。
+- `tags` 里每一组写一个值或一个列表，只能用词表里的 id；`check` 报告词表外的值、未知的组、个数不在 min 到 max 之间。
+- front matter 里别的键会原样保留，可以给导入脚本记自己的东西。
+
+## 登录
+
+网站默认只读：看片、看意见都不用登录，提意见、回复、标记、删除要先点右上角的登录图标。`login` 决定怎样登录：
+
+- 不写：教程库自己的账号，用 `chattutorial user add <名字>` 建（存在数据目录的 `users.json`，只存 PBKDF2 散列）。登录后发一个 HttpOnly、SameSite=Strict 的会话 Cookie，会话在服务器内存里，退出或重启后失效。
+- `{header: X-Remote-User, url: …, logout_url: …}`：放在登录网关后面，网关验证身份后把用户名放进这个请求头；登录图标链到 `url`。只用于只能经网关访问的服务，因为请求头按原样采信。
+- `false`：不要登录，谁都能编辑（只有自己用的机器）。
+
+意见和回复记下登录的名字（`who`）。
+
+## 看片结论和留言
+
+- 看片结论：每课最新的一条，“通过”或“要改”，可带一句话，记下是谁、什么时候、当时的视频版本；存在 `<数据目录>/verdicts.json`，显示在卡片、片单和课页上。课文件里的状态仍由人改。
+- 留言：没有配置 `comments`（ChatComment）时，用引擎自带的本地留言，每课一个 `<数据目录>/comments/<课 id>.json`。配置了 ChatComment 就用它。
+- 两者和逐句意见一样，要登录才能写。
+
+## 意见数据
+
+每课一个 `.chattutorial/feedback/<课 id>.json`：
+
+```json
+{"lesson": "welcome", "comments": [{
+  "id": "c1a2b3c4", "at": 4.2, "cue": 1, "quote": "那一句字幕", "body": "意见",
+  "status": "open", "created": "2026-01-01T00:00:00Z", "media": "写意见时视频文件的修改时间",
+  "who": "user", "replies": [{"who": "author", "body": "改了", "at": "…"}]}]}
+```
+
+视频重新剪过以后，意见按 `quote` 找回它的那一句（同一句出现几次时取离原时间最近的）；那一句改写了就放在原来的时间，并显示写意见时的原句。`chattutorial feedback import` 读入同样字段的文件（`filmTime` 视为 `media`，一条 `quote` 可以跨几句字幕）。
+
+## 检查
+
+`chattutorial check` 报告：缺标题、状态不对、专题里写了不存在的课、不在任何专题里的课（警告）；视频找不到；`duration` 和视频长度差超过 0.5 秒；字幕读不出或比视频长；时间点乱序或超出视频。有错误时退出码是 1，`--strict` 把警告也当错误。

@@ -2,6 +2,8 @@
 
 Keep original tutorials on your computer, organized by topic. Each lesson has its own folder with a Markdown guide for instructions, illustrations and exercises. Add a public video link and chapter timestamps when you have a recording.
 
+You can also describe a collection in `tutorial.yml` and serve it as a site for watching videos and commenting on single sentences. The two uses have different file formats, and you can use either one on its own.
+
 <div class="grid cards" markdown>
 
 -   **Write your first lesson**
@@ -28,6 +30,12 @@ Keep original tutorials on your computer, organized by topic. Each lesson has it
 
     [Explore the Python API](interface-tree.md)
 
+-   **Build a tutorial site**
+
+    Watch, jump to a sentence, comment on it, and log in to edit.
+
+    [Start the site](#site)
+
 </div>
 
 ## Create a lesson { #start }
@@ -43,3 +51,17 @@ chattutorial list --topic photo
 Open `tutorials/photo/01-light/README.md`. Replace the first step in the Chinese template with “Place a cup beside a window so the light falls on it from one side.” Keep the title on the first line after `# `. Save and run `chattutorial list` again to see the current title.
 
 To keep lessons elsewhere, pass `--root my-lessons` to both commands. Run `chattutorial --help` for help.
+
+## Build a tutorial site { #site }
+
+```bash
+chattutorial init my-tutorials
+chattutorial check -L my-tutorials
+chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
+```
+
+`init` creates an example library, `check` checks the format and the video files, and `serve` starts the site. Put videos and their `.srt` subtitles (same name) in a media folder, and write one Markdown file per lesson in `lessons/`.
+
+The site is read-only by default. To comment or edit, create an account with `chattutorial user add <NAME> -L my-tutorials`, then log in at the top right of the page.
+
+Continue with the [library format](library-format.md), the [site features](capability-map.md#site) and the [site commands](cli-tree.md#site).

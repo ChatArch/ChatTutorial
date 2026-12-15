@@ -1,4 +1,4 @@
-"""Command-line tools for a Markdown tutorial library."""
+"""Command-line tools: Markdown lessons (``new``, ``list``) and the tutorial site (``chattutorial.site.cli``)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from chatstyle import (
 
 from chattutorial import __version__
 from chattutorial.library import create_tutorial, list_tutorials
+from chattutorial.site.cli import COMMANDS as SITE_COMMANDS
 
 
 @click.group(name="chattutorial")
@@ -89,6 +90,10 @@ def show_lessons(topic: str | None, as_json: bool, root: Path) -> None:
         click.echo(f"{item.topic}/{item.slug}  {item.title}  {item.path}")
         if item.video:
             click.echo(f"  {item.video}")
+
+
+for command in SITE_COMMANDS:
+    main.add_command(command)
 
 
 if __name__ == "__main__":
