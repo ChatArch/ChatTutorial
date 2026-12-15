@@ -12,6 +12,9 @@ intro: |
   这是 `chattutorial init` 生成的示例库。每一课是 `lessons/` 里的一个 Markdown 文件，
   专题在 `topics/`，本文件定站名、专题顺序和媒体目录。
 lang: zh
+sections:
+- title: 需要什么基础
+  text: 会写一点 Markdown。
 topics: [basics, practice]
 media: [media]
 # comments: {api: https://comments.example.org, site: example-tutorials}
@@ -21,17 +24,17 @@ media: [media]
 ---
 title: 入门
 title_en: Basics
+summary: 先认识教程库的样子。
 lessons: [welcome, layout]
 ---
-先认识教程库的样子。
 """,
     "topics/practice.md": """\
 ---
 title: 练习
 title_en: Practice
+summary: 一课可以同时出现在几个单元里。
 lessons: [first-video, layout]
 ---
-一课可以同时出现在几个专题里。
 """,
     "lessons/welcome.md": """\
 ---
@@ -63,7 +66,17 @@ summary: 还没开工的课只需要标题和状态。
 title: 第一支视频
 title_en: The first video
 status: planned
+needs: [welcome]
 ---
+""",
+    "exercises/welcome.md": """\
+## 第 1 题
+
+这一课的正文写在哪个文件里？
+
+### 答案
+
+`lessons/welcome.md`，front matter 下面的部分。
 """,
     "media/README.md": "Put lesson videos (and their .srt subtitles, same name) here. Videos are not meant for git.\n",
     ".gitignore": "tutorial.local.yml\n.chattutorial/\nmedia/*.mp4\nmedia/*.srt\n",

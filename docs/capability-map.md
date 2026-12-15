@@ -49,9 +49,10 @@ ChatTutorial 在本地检查 HTTP 或 HTTPS 地址的格式，不会联网验证
 | 教程库格式：专题、课、总配置、本机覆盖 | [教程库格式](library-format.md) | `chattutorial.site.library` |
 | 示例库 | `chattutorial init` | `chattutorial.site.scaffold` |
 | 检查格式、视频、时长、字幕、时间点和标签 | `chattutorial check` | `chattutorial.site.check` |
-| 首页卡片、片单、课页（播放、时间点、逐句跳转） | `chattutorial serve` | `chattutorial.site.server` |
-| 标签组和词表，首页筛选与分组 | `tutorial.yml` 的 `tags` | `chattutorial.site.library` |
+| 课程首页（介绍、按单元的大纲、学习进度）、课页（播放、逐句跳转、练习、下一课） | `chattutorial serve` | `chattutorial.site.server` |
+| 标签组和词表，按标签找课的索引页 | `tutorial.yml` 的 `tags` | `chattutorial.site.library` |
 | 逐句意见：提、回复、已处理、按原句找回位置、导入 | 课页，`chattutorial feedback …` | `chattutorial.site.feedback` |
+| 校对页：状态、筛选、没处理的意见（登录后） | 网站上的“校对” | `chattutorial.site.server` |
 | 看片结论和本地留言 | 课页 | `chattutorial.site.notes` |
 | 改用 ChatComment 留言，每课一个讨论串 | `tutorial.yml` 的 `comments` | |
 | 登录后才能编辑：自己的账号，或登录网关 | `chattutorial user …`，`tutorial.yml` 的 `login` | `chattutorial.site.auth` |

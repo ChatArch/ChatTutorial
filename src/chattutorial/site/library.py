@@ -4,9 +4,10 @@ Layout::
 
     tutorial.yml          site title, intro, language, topic order, media folders, comments, status names, tag groups
     tutorial.local.yml    optional local overrides (not meant for git), merged over tutorial.yml
-    topics/<id>.md        front matter: title, title_en, lessons: [lesson ids]; body: the topic's intro
+    topics/<id>.md        one unit; front matter: title, title_en, summary, lessons: [lesson ids]; body: the unit's intro
     lessons/<id>.md       front matter: title, title_en, video, duration, status, date, chapters, links, summary,
-                          cover, tags: {group: value or [values]}
+                          cover, tags: {group: value or [values]}, needs: [lesson ids], level: advanced, lab
+    exercises/<id>.md     optional exercises of a lesson: ``## title``, the question, ``### answer``, the answer
 
 Media folders are searched with their sub-folders, so a media library may be organised in folders. A lesson's cover
 image is ``cover`` (a file name) or else the image next to its video with the same name (.jpg, .jpeg, .png, .webp).
@@ -33,6 +34,9 @@ STATUS_LABELS = {
     "en": {"accepted": "Accepted", "review": "In review", "making": "In production", "planned": "Planned"},
 }
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+LEVELS = ("core", "advanced")
+ANSWER_TITLES = ("答案", "answer")
+SOURCE_TITLES = ("出处", "参考", "参考文献", "参考资料", "sources", "references", "further reading")
 _FRONT = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
 
 
@@ -55,6 +59,45 @@ def join_front_matter(meta: dict[str, Any], body: str) -> str:
     """Write front matter and body back into one Markdown text (keys keep their order)."""
     head = yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=1000).strip()
     return f"---\n{head}\n---\n{body if body.startswith(chr(10)) else chr(10) + body}"
+
+
+def split_sources(body: str) -> tuple[str, str]:
+    """``(text, sources)``: the ``## `` sections named as sources (``出处``, ``References``, …) apart from the rest."""
+    text: list[str] = []
+    sources: list[str] = []
+    target, fenced = text, False
+    for line in body.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if line.startswith("## ") and not fenced:
+            target = sources if line[3:].strip().lower() in SOURCE_TITLES else text
+        target.append(line)
+    return "\n".join(text).strip(), "\n".join(sources).strip()
+
+
+def parse_exercises(text: str) -> list[Exercise]:
+    """Exercises from Markdown: each ``## `` heading starts one; ``### 答案`` / ``### Answer`` starts its answer."""
+    out: list[Exercise] = []
+    in_answer = fenced = False
+    for line in text.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            out.append(Exercise(title=line[3:].strip()))
+            in_answer = False
+            continue
+        if not out:
+            continue
+        if not fenced and line.startswith("### ") and line[4:].strip().lower() in ANSWER_TITLES:
+            in_answer = True
+            continue
+        if in_answer:
+            out[-1].answer += line + "\n"
+        else:
+            out[-1].question += line + "\n"
+    for e in out:
+        e.question, e.answer = e.question.strip(), e.answer.strip()
+    return out
 
 
 def parse_time(value: Any) -> float | None:
@@ -82,6 +125,13 @@ def format_time(seconds: float) -> str:
     h, rest = divmod(s, 3600)
     m, s = divmod(rest, 60)
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+@dataclass
+class Exercise:
+    title: str
+    question: str = ""
+    answer: str = ""
 
 
 @dataclass
@@ -120,6 +170,10 @@ class Lesson:
     links: list[dict[str, str]] = field(default_factory=list)
     cover: str | None = None
     tags: dict[str, list[str]] = field(default_factory=dict)
+    needs: list[str] = field(default_factory=list)          # lessons to watch first
+    level: str = "core"                                     # core (the main line) or advanced
+    lab: list[dict[str, str]] = field(default_factory=list)
+    exercises: list[Exercise] = field(default_factory=list)
     body: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
 
@@ -130,6 +184,7 @@ class Topic:
     title: str
     path: Path
     title_en: str = ""
+    summary: str = ""
     lessons: list[str] = field(default_factory=list)
     body: str = ""
 
@@ -177,15 +232,33 @@ class Library:
         order += sorted(t for t in self.topics if t not in order)
         return [self.topics[t] for t in order]
 
+    def reading_order(self) -> list[str]:
+        """Every lesson of the units, in unit order, then lesson order; each lesson once."""
+        return list(dict.fromkeys(lid for t in self.topic_order() for lid in t.lessons if lid in self.lessons))
+
     def sequence(self) -> list[str]:
-        """Lessons with a video, in reading order (topic order, then lesson order); each lesson once."""
-        seen: list[str] = []
+        """Lessons with a video, in reading order; each lesson once."""
+        return [lid for lid in self.reading_order() if self.find_media(self.lessons[lid].video)]
+
+    def numbers(self) -> dict[str, str]:
+        """``{lesson id: "2.3"}`` for the lessons with a video; units without one get no number."""
+        out: dict[str, str] = {}
+        playable = set(self.sequence())
+        unit = 0
         for t in self.topic_order():
-            for lid in t.lessons:
-                lesson = self.lessons.get(lid)
-                if lesson and self.find_media(lesson.video) and lid not in seen:
-                    seen.append(lid)
-        return seen
+            ids = [lid for lid in t.lessons if lid in playable]
+            if not ids:
+                continue
+            unit += 1
+            for k, lid in enumerate(ids, 1):
+                out.setdefault(lid, f"{unit}.{k}")
+        return out
+
+    @property
+    def guide(self) -> Path | None:
+        """The course's introduction film (``guide``), if its file is there."""
+        name = self.config.get("guide")
+        return self.find_media(str(name)) if name else None
 
     def find_media(self, name: str | None) -> Path | None:
         """A file by name in the media folders (the folder itself first, then its sub-folders; first folder wins)."""
@@ -208,7 +281,10 @@ class Library:
     def cover_of(self, lesson: Lesson) -> Path | None:
         if lesson.cover:
             return self.find_media(lesson.cover)
-        video = self.find_media(lesson.video)
+        return self.image_beside(self.find_media(lesson.video))
+
+    @staticmethod
+    def image_beside(video: Path | None) -> Path | None:
         if not video:
             return None
         for ext in (".jpg", ".jpeg", ".png", ".webp"):
@@ -236,6 +312,23 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise LibraryError(f"{path.name}: must be a mapping")
     return data
+
+
+def _links(items: Any, what: str, where: str, issues: list[Issue]) -> list[dict[str, str]]:
+    """A list of ``{title, url, note}``; entries without a usable url become issues."""
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        issues.append(Issue("error", where, f"{what} must be a list"))
+        return []
+    out = []
+    for i, ln in enumerate(items):
+        if not isinstance(ln, dict) or not ln.get("url"):
+            issues.append(Issue("error", where, f"{what} {i + 1} needs url"))
+            continue
+        out.append({"title": str(ln.get("title") or ln["url"]), "url": str(ln["url"]),
+                    **({"note": str(ln["note"])} if ln.get("note") else {})})
+    return out
 
 
 def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> Library:
@@ -297,12 +390,29 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
                 issues.append(Issue("error", where, f"chapter {i + 1} needs at and title"))
                 continue
             lesson.chapters.append(Chapter(at=at, title=str(ch["title"])))
-        for i, ln in enumerate(meta.get("links") or []):
-            if not isinstance(ln, dict) or not ln.get("url"):
-                issues.append(Issue("error", where, f"link {i + 1} needs url"))
-                continue
-            lesson.links.append({"title": str(ln.get("title") or ln["url"]), "url": str(ln["url"])})
+        lesson.links = _links(meta.get("links"), "link", where, issues)
+        lesson.lab = _links(meta.get("lab"), "lab", where, issues)
+        needs = meta.get("needs") or []
+        lesson.needs = [str(x) for x in (needs if isinstance(needs, list) else [needs])]
+        lesson.level = str(meta.get("level") or "core")
+        if lesson.level not in LEVELS:
+            issues.append(Issue("error", where, f"level must be one of {', '.join(LEVELS)}"))
+            lesson.level = "core"
         lessons[lid] = lesson
+
+    for path in sorted((root / "exercises").glob("*.md")):
+        where = f"exercises/{path.name}"
+        if path.stem not in lessons:
+            issues.append(Issue("error", where, f"unknown lesson {path.stem!r}"))
+            continue
+        exercises = parse_exercises(path.read_text(encoding="utf-8"))
+        if not exercises:
+            issues.append(Issue("error", where, "no exercise (each starts with a ## heading)"))
+        for e in exercises:
+            for part in ("question", "answer"):
+                if not getattr(e, part):
+                    issues.append(Issue("error", where, f"{e.title!r} has no {part}"))
+        lessons[path.stem].exercises = exercises
 
     topics: dict[str, Topic] = {}
     for path in sorted((root / "topics").glob("*.md")):
@@ -317,7 +427,8 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
             issues.append(Issue("error", where, f"front matter: {exc}"))
             continue
         topic = Topic(id=tid, title=str(meta.get("title") or tid), path=path, body=body,
-                      title_en=str(meta.get("title_en") or ""), lessons=[str(x) for x in meta.get("lessons") or []])
+                      title_en=str(meta.get("title_en") or ""), summary=str(meta.get("summary") or ""),
+                      lessons=[str(x) for x in meta.get("lessons") or []])
         if not meta.get("title"):
             issues.append(Issue("error", where, "missing title"))
         for lid in topic.lessons:
@@ -373,6 +484,11 @@ def load(root: str | os.PathLike[str] = ".", media: list[str] | None = None) -> 
     for lid in lessons:
         if lid not in listed:
             issues.append(Issue("warning", f"lessons/{lid}.md", "not in any topic"))
+    sections = config.get("sections") or []
+    if not isinstance(sections, list) or not all(isinstance(x, dict) and x.get("title") and x.get("text") for x in sections):
+        issues.append(Issue("error", CONFIG, "sections must be a list of {title, text}"))
+        config["sections"] = []
+    config["resources"] = _links(config.get("resources"), "resources", CONFIG, issues)
     comments = config.get("comments")
     if comments is not None and not (isinstance(comments, dict) and comments.get("api") and comments.get("site")):
         issues.append(Issue("error", CONFIG, "comments needs api and site"))

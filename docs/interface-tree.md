@@ -55,10 +55,11 @@ for issue in check(lib):
 chattutorial.site
 ├── library
 │   ├── load(root=".", media=None) -> Library          单个文件的问题进 Library.issues
-│   ├── Library: title, lang, data_dir, tag_groups, topic_order(), sequence(), find_media(name),
+│   ├── Library: title, lang, data_dir, tag_groups, guide, topic_order(), reading_order(), sequence(), numbers(), find_media(name),
 │   │            subtitles_of(lesson), cover_of(lesson), topics_of(id), status_labels()
-│   ├── Lesson, Topic, Chapter, Issue, TagGroup, LibraryError
+│   ├── Lesson, Topic, Chapter, Exercise, Issue, TagGroup, LibraryError
 │   ├── split_front_matter(text) -> (meta, body);  join_front_matter(meta, body) -> text
+│   ├── parse_exercises(text) -> list[Exercise];  split_sources(body) -> (text, sources)
 │   └── parse_time(value) -> float | None;  format_time(seconds) -> str
 ├── check.check(lib, tolerance=0.5) -> list[Issue]
 ├── media

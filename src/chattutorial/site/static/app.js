@@ -1,5 +1,6 @@
-// ChatTutorial site: #/ home (topics and their lessons), #/topic/<id>, #/catalog (every lesson in one table),
-// #/lesson/<id> (video, chapters, sentence list with feedback, text, comments, previous / next).
+// ChatTutorial site, laid out as a course: #/ course page (what it is about, then the syllabus by unit),
+// #/lesson/<id> (video, sentences, text, exercises, lab, next lesson), #/index (lessons by tag),
+// #/review (logged in only: status, filters, open feedback).
 const app = document.getElementById('app'), toc = document.getElementById('toc'), nav = document.getElementById('nav');
 
 const h = (tag, props = {}, ...kids) => {
@@ -26,32 +27,66 @@ const when = iso => (iso ? new Date(iso).toLocaleString(S.lang === 'en' ? 'en' :
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '首页', catalog: '片单', start: '从这里看起', lessons: '课', topic: '专题', lesson: '课', status: '状态', length: '时长', date: '日期',
-    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', next: '下一课', none: '没有。',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录',
+    begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
+    span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} 小时${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分钟`; }, learned: n => `学过 ${n} 课`,
+    progressNote: '看到 90% 或点“学完了”就会打勾。进度只存在你自己的浏览器里，换一台设备看不到。', clearProgress: '清除进度', confirmClear: '清除这个浏览器里的学习进度？',
+    resources: '配套的网站', needs: '先看过：', exercises: '练习', showAnswer: '看答案', lab: '动手', finish: '学完了', finished: '已学完', unfinish: '撤销',
+    nextLesson: '下一课', nextCore: '跳过进阶，接着主线', courseEnd: '这是最后一课。', backHome: '回到课程大纲', indexNote: labels => `按${labels.join('、')}找课。`, openFeedback: '没处理的意见', answerOf: t => `${t} 的答案`, topic: '专题', status: '状态',
+    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
     placeholder: '这一句哪里不清楚、怎么改……', save: '保存（⌘↵）', cancel: '取消（Esc）', reply: '回复', edit: '编辑', remove: '删除',
     done: '标为已处理', reopen: '重新打开', open: '未处理', closed: '已处理', all: '全部', oldMedia: '旧版视频上写的', moved: '原句已改，按原来的时间放', edited: '写意见时的原句',
-    quote: '原句', confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒　M 在当前位置提意见',
-    comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', localNote: '留言存在本机；登录后可以留言。', post: '发表', commentPh: '写一条留言…',
-    verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', record: '记下', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', text: '这一课的文字', feedbackCount: '意见', commentCount: '留言', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
-    who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, withVideo: n => `有视频的 ${n} 课`, noText: '（这里没有字幕）',
-    played: '正在播放', of: '共', filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Home', catalog: 'Catalog', start: 'Start here', lessons: 'Lessons', topic: 'Topic', lesson: 'Lesson', status: 'Status', length: 'Length', date: 'Date',
-    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', next: 'Next', none: 'None.',
+    confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒', keysM: '　M 在当前位置提意见',
+    comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', post: '发表', commentPh: '写一条留言…',
+    verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
+    who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
+    filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents',
+    begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
+    span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; }, learned: n => `${n} done`,
+    progressNote: 'A lesson is ticked when you have watched 90% of it or press “Mark as done”. Progress is kept in this browser only.', clearProgress: 'Clear progress', confirmClear: 'Clear the progress kept in this browser?',
+    resources: 'Companion sites', needs: 'Watch first: ', exercises: 'Exercises', showAnswer: 'Show answer', lab: 'Try it', finish: 'Mark as done', finished: 'Done', unfinish: 'Undo',
+    nextLesson: 'Next lesson', nextCore: 'Skip the advanced lessons', courseEnd: 'This is the last lesson.', backHome: 'Back to the syllabus', indexNote: labels => `Find lessons by ${labels.join(', ')}.`, openFeedback: 'Open feedback', answerOf: t => `Answer: ${t}`, topic: 'Topic', status: 'Status',
+    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
     placeholder: 'What is unclear here, what to change…', save: 'Save (⌘↵)', cancel: 'Cancel (Esc)', reply: 'Reply', edit: 'Edit', remove: 'Delete',
     done: 'Mark done', reopen: 'Reopen', open: 'Open', closed: 'Done', all: 'All', oldMedia: 'Written on an earlier video', moved: 'Line rewritten; placed at the old time', edited: 'The line when this was written',
-    quote: 'Line', confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s · M comment here',
-    comments: 'Comments', commentsNote: 'One public discussion per lesson.', localNote: 'Comments are stored on this server; log in to comment.', post: 'Post', commentPh: 'Write a comment…',
-    verdict: 'Review verdict', verdicts: {pass: 'Pass', change: 'Needs changes'}, verdictNote: 'One line (optional)', record: 'Record', undo: 'Undo', noVerdict: 'No verdict yet.', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: 'Log in to record a verdict.', text: 'Text', feedbackCount: 'Feedback', commentCount: 'Comments', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
-    who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, withVideo: n => `${n} with video`, noText: '(no subtitles here)',
-    played: 'Playing', of: 'of', filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
+    confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s', keysM: ' · M comment here',
+    comments: 'Comments', commentsNote: 'One public discussion per lesson.', post: 'Post', commentPh: 'Write a comment…',
+    verdict: 'Review verdict', verdicts: {pass: 'Pass', change: 'Needs changes'}, verdictNote: 'One line (optional)', undo: 'Undo', noVerdict: 'No verdict yet.', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: 'Log in to record a verdict.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
+    who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, noText: '(no subtitles here)',
+    filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
 };
 let S = null, W = WORDS.zh;
 let stop = () => {};
 
 const status = id => h('span', {class: `status s-${id}`}, S.statuses[id] || id);
-const lessonLink = (id, label) => (S.lessons[id]?.video ? h('a', {href: `#/lesson/${id}`}, label) : h('span', {class: 'dim'}, label));
+const reviewing = () => S.user !== null && S.user !== undefined;
+const numbered = id => [S.lessons[id].number ? h('span', {class: 'no'}, S.lessons[id].number) : null, S.lessons[id].title];
+
+// ---------------------------------------------------------------- progress: in this browser only
+const PROGRESS = 'chattutorial-progress';
+const progress = {
+  read() { try { const p = JSON.parse(localStorage.getItem(PROGRESS) || '{}'); return {done: p.done || {}, last: p.last || null}; } catch { return {done: {}, last: null}; } },
+  write(p) { try { localStorage.setItem(PROGRESS, JSON.stringify(p)); } catch {} },
+  has(id) { return !!this.read().done[id]; },
+  set(id, on) { const p = this.read(); if (on) p.done[id] = new Date().toISOString(); else delete p.done[id]; this.write(p); },
+  visit(id) { const p = this.read(); p.last = id; this.write(p); },
+  clear() { try { localStorage.removeItem(PROGRESS); } catch {} },
+};
+// The lesson to go on with: the last one opened if it is not done; after a lesson of the main line the next one of the
+// main line; then whatever is left. null when everything is done.
+function resumeAt() {
+  const {done, last} = progress.read(), seq = S.sequence;
+  const k = seq.indexOf(last);
+  if (k >= 0 && !done[last]) return last;
+  const core = id => S.lessons[id].level === 'core';
+  const left = [...seq.slice(k + 1), ...seq.slice(0, k + 1)].filter(id => !done[id]);
+  return (k >= 0 && !core(last) ? left[0] : left.find(core)) || left[0] || null;
+}
+const tick = id => h('span', {class: `tick${progress.has(id) ? ' on' : ''}`, 'data-tick': id, title: progress.has(id) ? W.finished : null}, progress.has(id) ? '✓' : '');
+function redrawTicks() { for (const el of document.querySelectorAll('[data-tick]')) el.replaceWith(tick(el.dataset.tick)); }
 
 async function boot() {
   S = await api('/api/site');
@@ -59,12 +94,14 @@ async function boot() {
   document.documentElement.lang = S.lang === 'en' ? 'en' : 'zh';
   document.getElementById('site-title').textContent = S.title;
   document.getElementById('site-subtitle').textContent = S.subtitle;
-  nav.replaceChildren(h('a', {href: '#/', 'data-r': 'home'}, W.home), h('a', {href: '#/catalog', 'data-r': 'catalog'}, W.catalog));
   document.getElementById('theme').addEventListener('click', () => {
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('chattutorial-theme', document.documentElement.dataset.theme); } catch {}
   });
+  const tocButton = document.getElementById('toc-button');
+  tocButton.append(W.contents);
+  tocButton.addEventListener('click', () => openToc(!document.body.classList.contains('toc-open')));
   window.addEventListener('hashchange', route);
   route();
 }
@@ -99,15 +136,22 @@ function loginForm() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.login-panel')?.remove(); });
 
+// The units that have films, each with its playable lessons and the titles still to come.
+const units = () => S.topics.map(t => ({...t, ids: t.lessons.filter(id => S.lessons[id].video), later: t.lessons.filter(id => !S.lessons[id].video)}))
+  .filter(u => u.ids.length).map((u, n) => ({...u, n: n + 1}));
+const total = ids => ids.reduce((a, id) => a + (S.lessons[id].duration || 0), 0);
+
+function openToc(on) {
+  document.body.classList.toggle('toc-open', on);
+  document.getElementById('toc-button').setAttribute('aria-expanded', on);
+}
 function drawToc(current) {
-  toc.replaceChildren(h('ol', {class: 'toc-list'},
-    S.topics.map((t, n) => h('li', {class: 'toc-topic'},
-      h('a', {class: 'toc-topic-title', href: `#/topic/${t.id}`}, h('span', {class: 'num'}, `${n + 1}`), t.title),
-      h('ol', {}, t.lessons.map(id => {
-        const L = S.lessons[id];
-        return h('li', {class: `${current === id ? 'current' : ''} ${L.video ? '' : 'stub'}`},
-          L.video ? h('a', {href: `#/lesson/${id}`}, L.title) : h('span', {title: S.statuses[L.status]}, L.title));
-      }))))));
+  openToc(false);
+  toc.replaceChildren(h('ol', {class: 'toc-list'}, units().map(u => h('li', {class: 'toc-topic'},
+    h('a', {class: 'toc-topic-title', href: `#/topic/${u.id}`}, h('span', {class: 'num'}, u.n), u.title),
+    h('ol', {}, u.ids.map(id => h('li', {class: current === id ? 'current' : ''},
+      h('a', {href: `#/lesson/${id}`, 'aria-current': current === id ? 'page' : null, onclick: () => openToc(false)},
+        h('span', {class: 'no'}, S.lessons[id].number), h('span', {class: 'name'}, S.lessons[id].title), tick(id)))))))));
   toc.querySelector('.current')?.scrollIntoView({block: 'nearest'});
 }
 
@@ -117,25 +161,70 @@ async function route() {
   drawAccount();
   const hash = location.hash || '#/';
   let m;
-  for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', (a.dataset.r === 'catalog') === hash.startsWith('#/catalog') && !hash.startsWith('#/lesson'));
+  const page = hash.startsWith('#/review') ? 'review' : /^#\/(index|catalog)/.test(hash) ? 'index' : 'home';
+  nav.replaceChildren(...[['home', '#/', W.home], S.tags.length ? ['index', '#/index', W.index] : null, reviewing() ? ['review', '#/review', W.review] : null]
+    .filter(Boolean).map(([key, href, label]) => h('a', {href, class: key === page && !hash.startsWith('#/lesson') ? 'on' : ''}, label)));
   if ((m = hash.match(/^#\/lesson\/([\w-]+)/))) return lesson(m[1]);
-  if ((m = hash.match(/^#\/topic\/([\w-]+)/))) return topicPage(m[1]);
-  if (hash.startsWith('#/catalog')) return catalog();
-  return home();
+  if (page === 'review' && reviewing()) return review();
+  if (page === 'index') return indexPage();
+  m = hash.match(/^#\/topic\/([\w-]+)/);
+  return course(m ? m[1] : null);
 }
 
-// ---------------------------------------------------------------- home, topic, catalog
-function lessonRows(ids) {
-  return h('ol', {class: 'lesson-list'}, ids.map(id => {
+// ---------------------------------------------------------------- the course page
+const advanced = L => (L.level === 'advanced' ? h('span', {class: 'adv'}, W.advanced) : null);
+
+function course(unit) {
+  forgetOrder();
+  drawToc(null);
+  document.title = S.title;
+  const seq = S.sequence, next = resumeAt(), done = seq.filter(id => progress.has(id)).length;
+  const started = !!progress.read().last || done > 0;
+  const go = !seq.length ? null : !started ? h('a', {class: 'go', href: `#/lesson/${S.start}`}, W.begin)
+    : next ? h('a', {class: 'go', href: `#/lesson/${next}`}, `${W.resume}：${S.lessons[next].number} ${S.lessons[next].title}`)
+    : h('a', {class: 'go', href: `#/lesson/${S.start}`}, W.again);
+  const row = id => {
     const L = S.lessons[id];
-    return h('li', {class: L.video ? '' : 'stub'},
-      h('div', {class: 'lesson-name'}, lessonLink(id, L.title), L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
-      h('div', {class: 'lesson-meta'}, L.duration ? h('span', {class: 'dim'}, clock(L.duration)) : null, status(L.status)),
-      L.summary ? h('p', {class: 'lesson-summary'}, L.summary) : null);
-  }));
+    return h('li', {}, h('a', {class: 'srow', href: `#/lesson/${id}`}, tick(id), h('span', {class: 'no'}, L.number),
+      h('span', {class: 'sname'}, L.title), advanced(L), h('span', {class: 'dur'}, L.duration ? clock(L.duration) : ''), L.summary ? h('span', {class: 'ssum'}, L.summary) : null));
+  };
+  app.replaceChildren(h('article', {class: 'page course'},
+    h('header', {class: 'hero'}, h('h1', {}, S.title),
+      S.intro ? h('div', {class: 'prose lead', html: S.intro}) : null,
+      h('p', {class: 'dim facts'}, [W.count(seq.length), W.span(total(seq)), done ? W.learned(done) : null].filter(Boolean).join(' · ')),
+      go),
+    S.guide ? h('video', {class: 'guide', controls: true, preload: 'metadata', playsinline: true, src: `/guide?v=${encodeURIComponent(S.guide.media)}`,
+      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null}) : null,
+    S.sections.length ? h('div', {class: 'about'}, S.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))) : null,
+    h('section', {class: 'syllabus'}, h('h2', {class: 'section-title'}, W.syllabus),
+      h('p', {class: 'dim note'}, W.progressNote, started ? [' ', h('button', {class: 'link', type: 'button', onclick: () => { if (confirm(W.confirmClear)) { progress.clear(); course(null); } }}, W.clearProgress)] : null),
+      units().map(u => h('section', {class: 'unit', id: `unit-${u.id}`},
+        h('h3', {}, h('span', {class: 'no'}, u.n), u.title, h('small', {}, `${W.count(u.ids.length)} · ${W.span(total(u.ids))}`)),
+        u.summary ? h('p', {class: 'unit-sum'}, u.summary) : null,
+        u.intro ? h('div', {class: 'prose', html: u.intro}) : null,
+        h('ol', {class: 'rows'}, u.ids.map(row)),
+        u.later.length ? h('p', {class: 'dim later'}, W.later, u.later.map(id => S.lessons[id].title).join(W.sep)) : null))),
+    S.resources.length ? h('section', {}, h('h2', {class: 'section-title'}, W.resources), linkList(S.resources)) : null));
+  const at = unit && document.getElementById(`unit-${unit}`);
+  if (at) at.scrollIntoView(); else window.scrollTo(0, 0);
+}
+const linkList = links => h('ul', {class: 'link-list'}, links.map(x => h('li', {}, h('a', {href: x.url, target: '_blank', rel: 'noopener'}, x.title), x.note ? h('span', {class: 'dim'}, `　${x.note}`) : null)));
+
+// ---------------------------------------------------------------- index: the lessons under each tag
+function indexPage() {
+  forgetOrder();
+  drawToc(null);
+  document.title = `${W.index} · ${S.title}`;
+  app.replaceChildren(h('article', {class: 'page index'}, h('h1', {}, W.index), h('p', {class: 'dim'}, W.indexNote(S.tags.map(g => g.label))),
+    S.tags.map(g => h('section', {}, h('h2', {class: 'section-title'}, g.label), h('dl', {class: 'idx'}, g.values.map(v => {
+      const ids = S.sequence.filter(id => (S.lessons[id].tags[g.id] || []).includes(v.id));
+      return ids.length ? [h('dt', {}, v.label, v.note ? h('small', {}, v.note) : null),
+        h('dd', {}, ids.map(id => h('a', {href: `#/lesson/${id}`}, numbered(id))))] : null;
+    }))))));
+  window.scrollTo(0, 0);
 }
 
-// ---------------------------------------------------------------- home: cards, filters, grouping (state in the address)
+// ---------------------------------------------------------------- review (logged in): cards, filters, grouping (state in the address)
 const STATUS_ORDER = ['review', 'accepted', 'making', 'planned'];
 function query() {
   const q = new URLSearchParams((location.hash.split('?')[1] || ''));
@@ -148,12 +237,15 @@ function hrefFor(f, group) {
   for (const [k, v] of Object.entries(f)) if (v.length) q.set(k, v.join(','));
   if (group && group !== 'topic') q.set('group', group);
   const s = q.toString().replace(/%2C/g, ',');
-  return '#/' + (s ? '?' + s : '');
+  return '#/review' + (s ? '?' + s : '');
 }
+// Previous / next on a lesson page follow the review page's order until the reader goes back to the course.
+const ORDER = 'chattutorial-order';
+const forgetOrder = () => { try { sessionStorage.removeItem(ORDER); } catch {} };
 const valuesOf = (L, key) => (key === 'status' ? [L.status] : (L.tags[key] || []));
 const passes = (L, f) => Object.entries(f).every(([k, vs]) => !vs.length || valuesOf(L, k).some(v => vs.includes(v)));
 const tagLabel = (gid, v) => S.tags.find(g => g.id === gid)?.values.find(x => x.id === v)?.label || v;
-const readingOrder = () => { const seen = []; for (const t of S.topics) for (const id of t.lessons) if (!seen.includes(id)) seen.push(id); for (const id of Object.keys(S.lessons)) if (!seen.includes(id)) seen.push(id); return seen; };
+const everyLesson = () => { const seen = []; for (const t of S.topics) for (const id of t.lessons) if (!seen.includes(id)) seen.push(id); for (const id of Object.keys(S.lessons)) if (!seen.includes(id)) seen.push(id); return seen; };
 
 function card(id) {
   const L = S.lessons[id];
@@ -176,11 +268,11 @@ function card(id) {
     h('div', {class: 'card-body'}, body));
 }
 
-function home() {
+function review() {
   drawToc(null);
-  document.title = S.title;
+  document.title = `${W.review} · ${S.title}`;
   const {f, group} = query();
-  const all = readingOrder();
+  const all = everyLesson();
   const shown = all.filter(id => passes(S.lessons[id], f));
   const count = st => Object.values(S.lessons).filter(L => L.status === st).length;
   const filmed = Object.values(S.lessons).filter(L => L.video).length;
@@ -216,91 +308,83 @@ function home() {
   groups = groups.filter(([, , ids]) => ids.length);
   // the films in this order, for previous / next on a lesson page
   const order = []; for (const [, , ids] of groups) for (const id of ids) if (S.lessons[id].video && !order.includes(id)) order.push(id);
-  try { sessionStorage.setItem('chattutorial-order', JSON.stringify({ids: order, back: location.hash || '#/'})); } catch {}
+  try { sessionStorage.setItem(ORDER, JSON.stringify(order)); } catch {}
 
   const withFilm = ids => [...ids.filter(id => S.lessons[id].video), ...ids.filter(id => !S.lessons[id].video)];
   app.replaceChildren(h('article', {class: 'page home wide'},
-    h('h1', {}, S.title),
-    S.intro ? h('div', {class: 'prose', html: S.intro}) : null,
-    stats, filters,
+    h('h1', {}, W.review),
+    stats,
+    S.open_feedback.length ? h('section', {class: 'open-feedback'}, h('h2', {}, `${W.openFeedback} ${S.open_feedback.length}`),
+      h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `#/lesson/${c.lesson}?c=${c.id}`}, `${S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body))))) : null,
+    filters,
     h('p', {class: 'dim shown'}, W.shown(shown.length, all.length)),
     groups.length ? groups.map(([title, note, ids]) => h('section', {class: 'cgroup'},
       title ? h('h2', {}, title, note ? h('small', {}, note) : null) : null,
       h('div', {class: 'cards'}, withFilm(ids).map(card)))) : h('p', {class: 'dim'}, W.none)));
 }
 
-function topicPage(id) {
-  const t = S.topics.find(x => x.id === id);
-  if (!t) return home();
-  drawToc(null);
-  document.title = `${t.title} · ${S.title}`;
-  app.replaceChildren(h('article', {class: 'page'},
-    h('p', {class: 'crumb'}, h('a', {href: '#/'}, W.home), ' / ', W.topic),
-    h('h1', {}, t.title, t.title_en ? h('small', {lang: 'en'}, t.title_en) : null),
-    t.intro ? h('div', {class: 'prose', html: t.intro}) : null,
-    lessonRows(t.lessons)));
-  window.scrollTo(0, 0);
-}
-
-function catalog() {
-  drawToc(null);
-  document.title = `${W.catalog} · ${S.title}`;
-  const rows = [];
-  S.topics.forEach((t, n) => t.lessons.forEach((id, k) => {
-    const L = S.lessons[id];
-    const fb = L.feedback || {total: 0, open: 0};
-    rows.push(h('tr', {class: L.video ? '' : 'stub'},
-      h('td', {class: 'dim'}, k ? '' : `${n + 1} ${t.title}`),
-      h('td', {}, lessonLink(id, L.title), L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
-      S.tags.map(g => h('td', {class: 'tagcell'}, (L.tags[g.id] || []).map((v, i) => h('a', {class: `chip t-${g.id}${g.primary && i === 0 ? ' main' : ''}`, href: hrefFor({[g.id]: [v]}, 'topic')}, tagLabel(g.id, v))))),
-      h('td', {}, status(L.status)), h('td', {class: 'num'}, L.duration ? clock(L.duration) : '—'),
-      h('td', {class: 'num'}, fb.total ? [String(fb.total), fb.open ? h('b', {class: 'open-n'}, `（${fb.open}）`) : null] : ''),
-      h('td', {class: 'num'}, L.comments || ''),
-      h('td', {}, L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`, title: L.verdict.note || ''}, W.verdicts[L.verdict.result]) : ''),
-      h('td', {class: 'dim'}, L.date || '')));
-  }));
-  const counts = Object.entries(S.statuses).map(([k, label]) => `${label} ${Object.values(S.lessons).filter(L => L.status === k).length}`).join(' · ');
-  app.replaceChildren(h('article', {class: 'page wide'},
-    h('h1', {}, W.catalog), h('p', {class: 'dim'}, counts),
-    h('div', {class: 'table-wrap'}, h('table', {class: 'catalog'}, h('thead', {}, h('tr', {}, [W.topic, W.lesson, ...S.tags.map(g => g.label), W.status, W.length, W.feedbackCount, W.commentCount, W.verdict, W.date].map(x => h('th', {}, x)))), h('tbody', {}, rows)))));
-  window.scrollTo(0, 0);
-}
-
 // ---------------------------------------------------------------- one lesson
 async function lesson(id) {
-  if (!S.lessons[id]) return home();
+  if (!S.lessons[id]) return course(null);
   drawToc(id);
   const L = await api(`/api/lessons/${id}`);
-  // previous / next follow the order of the card page the reader came from (its filters and grouping)
-  try {
-    const o = JSON.parse(sessionStorage.getItem('chattutorial-order') || 'null');
-    const k = o?.ids?.indexOf(id) ?? -1;
-    if (k >= 0) { L.prev = o.ids[k - 1] || null; L.next = o.ids[k + 1] || null; }
-  } catch {}
+  L.number = S.lessons[id].number;
+  if (reviewing()) {
+    try {
+      const order = JSON.parse(sessionStorage.getItem(ORDER) || 'null'), k = order?.indexOf(id) ?? -1;
+      if (k >= 0) { L.prev = order[k - 1] || null; L.next = order[k + 1] || null; L.ordered = true; }
+    } catch {}
+  }
   document.title = `${L.title} · ${S.title}`;
   window.scrollTo(0, 0);
-  const topic = S.topics.find(t => L.topics.includes(t.id));
+  const unit = units().find(u => u.ids.includes(id)) || S.topics.find(t => L.topics.includes(t.id));
   const head = h('header', {class: 'lesson-head'},
-    h('p', {class: 'crumb'}, h('a', {href: '#/'}, W.home), ' / ', topic ? h('a', {href: `#/topic/${topic.id}`}, topic.title) : W.lesson),
-    h('h1', {}, L.title, L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
-    h('p', {class: 'lesson-meta'}, status(L.status), L.duration ? h('span', {}, clock(L.duration)) : null, L.date ? h('span', {class: 'dim'}, L.date) : null,
-      L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`}, `${W.verdict}：${W.verdicts[L.verdict.result]}`) : null),
-    tagChips(L),
-    L.summary ? h('p', {class: 'summary'}, L.summary) : null);
-  const pager = h('nav', {class: 'pager'},
-    L.prev ? h('a', {href: `#/lesson/${L.prev}`}, h('small', {}, `← ${W.prev}`), S.lessons[L.prev].title) : h('span'),
-    L.next ? h('a', {class: 'next', href: `#/lesson/${L.next}`}, h('small', {}, `${W.next} →`), S.lessons[L.next].title) : h('span'));
+    unit ? h('p', {class: 'crumb'}, h('a', {href: `#/topic/${unit.id}`}, unit.n ? `${W.unit(unit.n)} · ${unit.title}` : unit.title)) : null,
+    h('h1', {}, numbered(id), L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
+    h('p', {class: 'lesson-meta'}, L.duration ? h('span', {}, clock(L.duration)) : null, advanced(L),
+      reviewing() ? [status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null,
+        L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`}, `${W.verdict}：${W.verdicts[L.verdict.result]}`) : null] : null),
+    reviewing() ? tagChips(L) : null,
+    L.summary ? h('p', {class: 'summary'}, L.summary) : null,
+    L.needs.length ? h('p', {class: 'needs'}, h('span', {class: 'dim'}, W.needs),
+      L.needs.map(x => (S.lessons[x].video ? h('a', {href: `#/lesson/${x}`}, numbered(x), tick(x)) : h('span', {}, S.lessons[x].title)))) : null);
+  const section = (title, ...kids) => h('section', {}, h('h2', {class: 'section-title'}, title), ...kids);
   const text = [
-    L.body ? h('section', {class: 'lesson-text'}, h('h2', {class: 'section-title'}, W.text), h('div', {class: 'prose', html: L.body})) : null,
-    L.links.length ? h('section', {class: 'links'}, h('h2', {class: 'section-title'}, W.links), h('ul', {}, L.links.map(x => h('li', {}, h('a', {href: x.url, target: '_blank', rel: 'noopener'}, x.title))))) : null];
+    L.body ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.body})) : null,
+    L.exercises.length ? section(W.exercises, h('ol', {class: 'exercises'}, L.exercises.map(e => h('li', {}, h('h3', {}, e.title), h('div', {class: 'prose', html: e.question}),
+      h('details', {}, h('summary', {'aria-label': W.answerOf(e.title)}, W.showAnswer), h('div', {class: 'prose', html: e.answer})))))) : null,
+    L.lab.length ? section(W.lab, linkList(L.lab)) : L.links.length ? section(W.links, linkList(L.links)) : null,
+    L.sources ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.sources})) : null];
   const discussion = h('section', {class: 'discussion', hidden: true});
   if (!L.video) {
-    app.replaceChildren(h('article', {class: 'page lesson'}, head, h('p', {class: 'dim'}, W.noVideo), text, discussion, pager));
+    app.replaceChildren(h('article', {class: 'page lesson'}, head, h('p', {class: 'dim'}, W.noVideo), text, discussion));
     mountComments(discussion, L);
     return;
   }
-  playerPage(L, head, [verdictBox(L), ...text], discussion, pager);
+  progress.visit(id);
+  playerPage(L, head, [reviewing() ? verdictBox(L) : null, ...text], discussion, pager(L));
   mountComments(discussion, L);
+}
+
+// “done” and the way on: the next lesson, and after it the next one of the main line if that skips advanced lessons
+function pager(L) {
+  const box = h('section', {class: 'onward'});
+  const go = (id, label) => h('a', {class: 'next-card', href: `#/lesson/${id}`}, h('small', {}, label), h('strong', {}, numbered(id), advanced(S.lessons[id])),
+    S.lessons[id].summary ? h('span', {class: 'dim'}, S.lessons[id].summary) : null);
+  const rest = S.sequence.slice(S.sequence.indexOf(L.id) + 1);
+  const core = !L.ordered && L.next && S.lessons[L.next].level === 'advanced' ? rest.find(id => S.lessons[id].level === 'core') : null;
+  box.draw = () => {
+    const on = progress.has(L.id);
+    const set = v => { progress.set(L.id, v); redrawTicks(); box.draw(); };
+    box.replaceChildren(
+      h('p', {class: 'finish'}, on ? [h('span', {class: 'done'}, `✓ ${W.finished}`), h('button', {class: 'link', type: 'button', onclick: () => set(false)}, W.unfinish)]
+        : h('button', {class: 'primary', type: 'button', onclick: () => set(true)}, W.finish)),
+      L.next ? h('div', {class: 'next-cards'}, go(L.next, W.nextLesson), core ? go(core, W.nextCore) : null)
+        : h('p', {}, W.courseEnd, ' ', h('a', {href: '#/'}, W.backHome)),
+      L.prev ? h('p', {class: 'prev'}, h('a', {href: `#/lesson/${L.prev}`}, `← ${W.prev}：`, numbered(L.prev))) : null);
+  };
+  box.draw();
+  return box;
 }
 
 function tagChips(L) {
@@ -327,8 +411,9 @@ function verdictBox(L) {
   draw(); return box;
 }
 
-function playerPage(L, head, text, discussion, pager) {
+function playerPage(L, head, text, discussion, onward) {
   const id = L.id, C = L.cues;
+  const asked = reviewing() && location.hash.match(/[?&]c=([\w-]+)/)?.[1];
   const st = {tab: 'transcript', filter: 'open', follow: true, extra: false, compose: null, editing: null, cur: -1, flash: null};
   const video = h('video', {controls: true, preload: 'metadata', playsinline: true, src: `/media/${id}?v=${encodeURIComponent(L.media || '')}`,
     poster: L.cover ? `/media/${id}/cover?v=${encodeURIComponent(L.cover)}` : null});
@@ -337,19 +422,19 @@ function playerPage(L, head, text, discussion, pager) {
   const composerBox = h('div');
   const tabs = h('div', {class: 'tabs'});
   const pane = h('div', {class: 'pane'});
-  const total = () => video.duration || L.duration || C.at(-1)?.end || 1;
-  const seek = t => { video.currentTime = Math.max(0, Math.min(total() - 0.05, t)); };
+  const length = () => video.duration || L.duration || C.at(-1)?.end || 1;
+  const seek = t => { video.currentTime = Math.max(0, Math.min(length() - 0.05, t)); };
   const at = t => { let k = -1; for (let i = 0; i < C.length && C[i].start <= t + 0.05; i++) k = i; return k; };
   const where = c => (c.place?.at ?? c.at);
 
   const left = h('section', {class: 'stage'}, video, bar, chapters,
-    S.feedback ? h('div', {class: 'stage-tools'}, h('button', {class: 'primary', onclick: () => mark()}, W.addHere), h('span', {class: 'dim keys'}, W.keys)) : h('p', {class: 'dim keys'}, W.keys),
+    S.feedback ? h('div', {class: 'stage-tools'}, h('button', {class: 'primary', onclick: () => mark()}, W.addHere), h('span', {class: 'dim keys'}, W.keys, W.keysM)) : h('p', {class: 'dim keys'}, W.keys),
     composerBox);
   const right = h('aside', {class: 'side'}, tabs, pane);
-  app.replaceChildren(h('article', {class: 'page lesson'}, head, h('div', {class: 'lesson-grid'}, left, right), text, discussion, pager));
+  app.replaceChildren(h('article', {class: 'page lesson'}, head, h('div', {class: 'lesson-grid'}, left, right), text, onward, discussion));
 
   function drawChapters() {
-    const T = total();
+    const T = length();
     const cur = L.chapters.reduce((k, ch, i) => (ch.at <= video.currentTime + 0.05 ? i : k), -1);
     chapters.replaceChildren(...L.chapters.map((ch, i) => h('button', {class: i === cur ? 'on' : '', onclick: () => { seek(ch.at); if (video.paused) video.play().catch(() => {}); }},
       h('span', {class: 'dim'}, clock(ch.at)), ' ', ch.title)));
@@ -359,7 +444,7 @@ function playerPage(L, head, text, discussion, pager) {
         onclick: e => { e.stopPropagation(); seek(where(c)); st.flash = c.id; st.tab = 'feedback'; st.filter = c.status; draw(); }})),
       h('div', {class: 'head', style: `left:${video.currentTime / T * 100}%`}));
   }
-  bar.addEventListener('click', e => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * total()); });
+  bar.addEventListener('click', e => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * length()); });
 
   function mark(cue) {
     if (!S.feedback) return;
@@ -429,10 +514,10 @@ function playerPage(L, head, text, discussion, pager) {
   function drawTabs() {
     const open = L.comments.filter(c => c.status === 'open').length;
     const opt = (label, key) => { const cb = h('input', {type: 'checkbox'}); cb.checked = st[key]; cb.addEventListener('change', () => { st[key] = cb.checked; draw(); }); return h('label', {}, cb, ' ', label); };
-    tabs.replaceChildren(
+    tabs.replaceChildren(...[
       h('button', {class: st.tab === 'transcript' ? 'on' : '', onclick: () => { st.tab = 'transcript'; draw(); }}, W.transcript),
-      h('button', {class: st.tab === 'feedback' ? 'on' : '', onclick: () => { st.tab = 'feedback'; draw(); }}, `${W.feedback} ${open}/${L.comments.length}`),
-      h('span', {class: 'opts'}, opt(W.follow, 'follow'), C.some(c => c.extra) ? opt(W.extra, 'extra') : null));
+      !reviewing() ? null : h('button', {class: st.tab === 'feedback' ? 'on' : '', onclick: () => { st.tab = 'feedback'; draw(); }}, `${W.feedback} ${open}/${L.comments.length}`),
+      h('span', {class: 'opts'}, opt(W.follow, 'follow'), C.some(c => c.extra) ? opt(W.extra, 'extra') : null)].filter(Boolean));
   }
 
   function drawTranscript() {
@@ -466,15 +551,16 @@ function playerPage(L, head, text, discussion, pager) {
   function draw() {
     const top = pane.scrollTop;
     drawTabs();
-    pane.replaceChildren(...(st.tab === 'transcript' ? drawTranscript() : drawFeedback()));
+    pane.replaceChildren(...(st.tab === 'transcript' ? drawTranscript() : drawFeedback()).filter(Boolean));
     pane.scrollTop = top;
     drawChapters();
     if (st.flash) { pane.querySelector(`[data-id="${st.flash}"]`)?.scrollIntoView({block: 'center'}); st.flash = null; }
   }
 
-  function tick() {
+  function advance() {
+    if (!seen && !video.paused && video.currentTime >= 0.9 * length()) { seen = true; if (!progress.has(id)) { progress.set(id, true); redrawTicks(); onward.draw(); } }
     const k = at(video.currentTime);
-    bar.querySelector('.head')?.style.setProperty('left', `${video.currentTime / total() * 100}%`);
+    bar.querySelector('.head')?.style.setProperty('left', `${video.currentTime / length() * 100}%`);
     if (k !== st.cur) {
       pane.querySelector('.s.cur')?.classList.remove('cur');
       st.cur = k;
@@ -483,12 +569,12 @@ function playerPage(L, head, text, discussion, pager) {
       drawChapters();
     }
   }
-  let raf = 0;
-  const loop = () => { tick(); raf = requestAnimationFrame(loop); };
+  let raf = 0, seen = false;
+  const loop = () => { advance(); raf = requestAnimationFrame(loop); };
   video.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); });
-  video.addEventListener('pause', () => { cancelAnimationFrame(raf); tick(); });
-  video.addEventListener('seeked', tick);
-  video.addEventListener('loadedmetadata', () => { drawChapters(); tick(); });
+  video.addEventListener('pause', () => { cancelAnimationFrame(raf); advance(); });
+  video.addEventListener('seeked', advance);
+  video.addEventListener('loadedmetadata', () => { drawChapters(); advance(); });
   const onKey = e => {
     if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === ' ') { e.preventDefault(); video.paused ? video.play() : video.pause(); }
@@ -498,6 +584,7 @@ function playerPage(L, head, text, discussion, pager) {
   };
   document.addEventListener('keydown', onKey);
   stop = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); video.pause(); };
+  if (asked && L.comments.some(c => c.id === asked)) { st.tab = 'feedback'; st.filter = 'open'; st.flash = asked; }
   draw();
 }
 
@@ -519,6 +606,7 @@ async function mountComments(host, L) {
 
 function localComments(host, L) {
   const list = L.discussion || (L.discussion = []);
+  if (!list.length && !S.feedback) return (host.hidden = true);
   const items = list.map(c => h('div', {class: 'mcomment'},
     h('div', {class: 'who'}, h('b', {}, c.who), h('span', {class: 'dim'}, `　${when(c.at)}`),
       S.feedback ? h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`/api/lessons/${L.id}/comments/${c.id}`, 'DELETE'); L.discussion = list.filter(x => x !== c); localComments(host, L); }}, W.remove) : null),
@@ -531,7 +619,7 @@ function localComments(host, L) {
     form = h('div', {class: 'composer'}, ta, h('div', {class: 'row'}, h('button', {class: 'primary', onclick: post}, W.post)));
   }
   host.replaceChildren(h('h2', {class: 'section-title'}, `${W.comments}${list.length ? ` ${list.length}` : ''}`),
-    items.length ? h('div', {}, items) : h('p', {class: 'dim'}, W.none), form || h('p', {class: 'dim'}, W.localNote));
+    items.length ? h('div', {}, items) : h('p', {class: 'dim'}, W.none), form || '');
 }
 
 boot().catch(e => { app.replaceChildren(h('p', {class: 'error'}, String(e.message || e))); });
