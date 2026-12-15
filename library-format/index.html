@@ -749,7 +749,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="no">课程首页课名下面的一两句话，Markdown。</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zh</span><span class="w">                 </span><span class="c1"># zh 或 en，界面文字的语言</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">welcome</span><span class="w">           </span><span class="c1"># “开始第 1 课”按钮打开的课；默认是第一支有视频的课</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">guide</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guide.mp4</span><span class="w">         </span><span class="c1"># 可选，导引片，在媒体目录里找；文件在才显示，封面是它旁边同名的图片</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">guide</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="nv">guide.mp4</span><span class="p p-Indicator">,</span><span class="nt"> title</span><span class="p">:</span><span class="w"> </span><span class="nv">先看这支</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># 可选，导引片和它的标题；也可以只写文件名。在媒体目录里找，文件在才显示，封面是它旁边同名的图片</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">sections</span><span class="p">:</span><span class="w">                </span><span class="c1"># 可选，课程首页大纲之前的几段文字</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">需要什么基础</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">text</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Markdown 文字，可以有列表。</span>
@@ -810,6 +810,7 @@
 <ul>
 <li>逐句文字取自和视频同名的 <code>.srt</code>：每条字幕的第一行是正文，其余行是副行（比如英文）。</li>
 <li><code>needs</code> 里的课要存在，并且排在这一课前面。主线的课只能依赖主线的课，这样跳过“进阶”也能顺着看完。<code>check</code> 会查这几条。</li>
+<li>正文除了常用的 Markdown，还可以写上标 <code>x^2^</code> 和下标 <code>a~i~</code>（Pandoc 的写法，中间不能有空格）。</li>
 <li>写了 <code>lab</code> 的课显示“动手”，没写的显示 <code>links</code>（“相关页面”）。</li>
 <li>正文里标题是“出处”“参考”“参考文献”或“参考资料”的 <code>##</code> 小节放到练习和动手后面，其余小节在视频下面。</li>
 <li>没有 <code>video</code>，或视频文件找不到的课，只在单元末尾列出课名。状态为 <code>accepted</code>、<code>review</code> 的课必须有视频，否则 <code>check</code> 报错。</li>
