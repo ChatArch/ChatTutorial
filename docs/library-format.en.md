@@ -153,7 +153,7 @@ Comments and replies record the logged-in name (`who`).
 
 ## Feedback data
 
-Press M during playback or click + beside a subtitle. Use “Review introduction” on the home page for the introduction video. Notes and replies can contain text, images or both. Pick files or paste screenshots into the text box. The browser resizes or compresses PNG, JPEG and WebP images to at most 1 MiB each, up to four per entry. Click thumbnails to enlarge. Edit a note to add or remove images. The separate public discussion shows “Editor” for email accounts.
+Press M during playback or click + beside a subtitle. After signing in, open the introduction from the top of Review, the course contents or the home page, even before the first note. Notes and replies can contain text, images or both. Pick files or paste screenshots into the text box. The browser resizes or compresses PNG, JPEG and WebP images to at most 1 MiB each, up to four per entry. Click thumbnails to enlarge. Edit a note to add or remove images. The separate public discussion shows “Editor” for email accounts.
 
 With default login settings, notes and their images require a session. The `images` field lists generated filenames in `.chattutorial/feedback/<lesson id>/`. Deleting a note removes its files. The introduction uses `_guide` and does not count as a lesson. Preserve the whole data folder across deployments. Large submissions use 60 KiB parts. Route all parts and the final request to the same process and allow PUT, POST and PATCH.
 

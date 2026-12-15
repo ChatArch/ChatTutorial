@@ -72,7 +72,7 @@ const WORDS = {
     nextLesson: '下一课', nextCore: '跳过进阶，接着主线', courseEnd: '这是最后一课。', backHome: '回到课程大纲', indexNote: labels => `按${labels.join('、')}找课。`, openFeedback: '没处理的意见', answerOf: t => `${t} 的答案`, topic: '专题', status: '状态',
     chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
-    reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
+    guideLabel: '课程导引片', reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
     uploading: '正在上传', preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
     emptyNote: '写下意见或加一张图片。', saveError: '未保存，请重试。', expired: '请在新标签页重新登录，再回来保存。',
     placeholder: '这一句哪里不清楚、怎么改……', save: '保存（⌘↵）', cancel: '取消（Esc）', reply: '回复', edit: '编辑', remove: '删除',
@@ -90,7 +90,7 @@ const WORDS = {
     nextLesson: 'Next lesson', nextCore: 'Skip the advanced lessons', courseEnd: 'This is the last lesson.', backHome: 'Back to the syllabus', indexNote: labels => `Find lessons by ${labels.join(', ')}.`, openFeedback: 'Open feedback', answerOf: t => `Answer: ${t}`, topic: 'Topic', status: 'Status',
     chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
-    reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
+    guideLabel: 'Course introduction', reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
     uploading: 'Uploading', preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
     emptyNote: 'Add text or an image.', saveError: 'Not saved. Please retry.', expired: 'Sign in in a new tab, then retry here.',
     placeholder: 'What is unclear here, what to change…', save: 'Save (⌘↵)', cancel: 'Cancel (Esc)', reply: 'Reply', edit: 'Edit', remove: 'Delete',
@@ -195,6 +195,10 @@ function drawToc(current) {
     h('ol', {}, u.ids.map(id => h('li', {class: current === id ? 'current' : ''},
       h('a', {href: `#/lesson/${id}`, 'aria-current': current === id ? 'page' : null, onclick: () => openToc(false)},
         h('span', {class: 'no'}, S.lessons[id].number), h('span', {class: 'name'}, S.lessons[id].title), tick(id)))))))));
+  if (reviewing() && S.guide) {
+    toc.prepend(h('a', {class: 'toc-guide', href: '#/lesson/_guide', onclick: () => openToc(false),
+      'aria-current': current === '_guide' ? 'page' : null}, W.guideLabel));
+  }
   toc.querySelector('.current')?.scrollIntoView({block: 'nearest'});
 }
 
@@ -359,6 +363,10 @@ function review() {
   const withFilm = ids => [...ids.filter(id => S.lessons[id].video), ...ids.filter(id => !S.lessons[id].video)];
   app.replaceChildren(h('article', {class: 'page home wide'},
     h('h1', {}, W.review),
+    S.guide ? h('a', {class: 'guide-review', href: '#/lesson/_guide'},
+      S.guide.cover ? h('img', {src: '/guide/cover?v=' + encodeURIComponent(S.guide.cover), alt: ''}) : null,
+      h('span', {}, h('small', {}, W.guideLabel), h('strong', {}, S.guide.title || W.guide)),
+      h('span', {class: 'go'}, W.reviewGuide)) : null,
     stats,
     S.open_feedback.length ? h('section', {class: 'open-feedback'}, h('h2', {}, `${W.openFeedback} ${S.open_feedback.length}`),
       h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `#/lesson/${c.lesson}?c=${c.id}`}, `${c.lesson === '_guide' ? W.reviewGuide : S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body || W.picture))))) : null,
@@ -372,7 +380,7 @@ function review() {
 // ---------------------------------------------------------------- one lesson
 async function lesson(id) {
   if (id === '_guide' && reviewing() && S.guide) {
-    drawToc(null);
+    drawToc(id);
     const L = await api('/api/lessons/_guide');
     const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), h('a', {href: '#/'}, W.backHome));
     window.scrollTo(0, 0);

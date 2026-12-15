@@ -46,6 +46,7 @@ A library is a folder. `tutorial.yml` sets the site title, topic order, tags and
 
 - **Course**: the home page introduces the course and lists the syllabus by unit. Lessons have numbers, lengths, an advanced mark and prerequisites, and finished ones are ticked.
 - **Watch**: a lesson page has a player, chapters and a clickable transcript, then the text, exercises and the next lesson.
+- **Introduction**: sign in and open the introduction from the top of Review or the course contents.
 - **Feedback**: sign in and press M during playback or click + beside a sentence. Add text, choose images or paste screenshots. Edit, reply or mark the comment done. They are found again by that line after the video is re-cut.
 - **Verdicts and comments**: each lesson can be marked as passed or needing changes, and can take comments. A ChatComment service can handle the comments instead.
 - **Login**: the site is read-only until someone logs in. Create accounts with `chattutorial user add`, or use a login gateway.
