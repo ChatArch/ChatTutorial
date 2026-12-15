@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- 登录账号支持邮箱。公开留言隐藏邮箱署名。
+- 课页和导引片可逐句校对。意见和回复可选图或粘贴截图，仅审片者可见。`feedback list` 列出图片位置。
+
 新增教程网站：用 `tutorial.yml` 建一个可以看片、逐句提意见的网站。代码在子包 `chattutorial.site`；0.0.2 的 `new`、`list` 和 `chattutorial.library` 不变。
 
 - 教程库格式：`tutorial.yml`、`topics/*.md`、`lessons/*.md`（YAML front matter），可选的 `tutorial.local.yml` 和 `CHATTUTORIAL_MEDIA` 指定本机媒体目录。

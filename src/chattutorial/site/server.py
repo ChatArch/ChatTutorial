@@ -6,8 +6,9 @@ Routes::
     GET  /static/<file>                      the site's scripts, styles and the comment widget
     GET  /api/site                           title, home page text, units, every lesson
     GET  /api/lessons/<id>                   one lesson: text, exercises, chapters, links, sentences, neighbours
-    POST /api/lessons/<id>/feedback          {at, cue, body} -> new comment
-    PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?}
+    GET  /api/lessons/<id>/images/<name>    private feedback image
+    POST /api/lessons/<id>/feedback          {at, cue, body, images?} -> new comment
+    PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?, images?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
     GET  /media/<id>/cover                   the lesson's cover image
     GET  /guide, /guide/cover                the course's introduction film (``guide`` in the config) and its cover
@@ -26,8 +27,9 @@ from __future__ import annotations
 
 import json
 import mimetypes
-import traceback
 import re
+import threading
+import traceback
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,6 +39,7 @@ from urllib.parse import unquote, urlparse
 
 from .. import __version__
 from . import auth
+from .attachments import IMAGE_NAME, image_names
 from .feedback import FeedbackStore, place
 from .library import Library, load, split_sources
 from .markdown import render
@@ -45,6 +48,8 @@ from .media import read_srt
 
 STATIC = Path(__file__).resolve().parent / "static"
 MAX_BODY = 64 * 1024
+MAX_FEEDBACK = 6 * 1024 * 1024  # four 1 MiB images in base64 plus text
+_feedback_lock = threading.Lock()
 
 
 def _mtime(path: Path | None) -> str | None:
@@ -72,8 +77,9 @@ def review_summary(lib: Library, lid: str, store: FeedbackStore, verdicts: dict[
 
 
 def open_feedback(lib: Library, store: FeedbackStore) -> list[dict[str, Any]]:
+    ids = (["_guide"] if lib.guide else []) + lib.reading_order()
     return [{"lesson": lid, **{k: c.get(k) for k in ("id", "at", "quote", "body", "who", "created")}}
-            for lid in lib.reading_order() for c in store.load(lid)["comments"] if c.get("status") == "open"]
+            for lid in ids for c in store.load(lid)["comments"] if c.get("status") == "open"]
 
 
 def site_data(lib: Library, read_only: bool = False, user: str | None = None) -> dict[str, Any]:
@@ -126,7 +132,9 @@ def feedback_enabled(lib: Library, read_only: bool) -> bool:
 
 
 def lesson_data(lib: Library, lid: str, user: str | None = None) -> dict[str, Any]:
-    ls = lib.lessons[lid]
+    ls = lib.review_target(lid)
+    if ls is None:
+        raise KeyError(lid)
     video = lib.find_media(ls.video)
     cues = read_srt(lib.subtitles_of(ls)) if video else []
     seq = lib.sequence()
@@ -137,6 +145,17 @@ def lesson_data(lib: Library, lid: str, user: str | None = None) -> dict[str, An
     for c in store.load(lid)["comments"] if user is not None else []:
         pos = place(c, cues)
         comments.append({**c, "place": pos, "old": bool(c.get("media")) and c.get("media") != media_version})
+    review = {
+        "cues": [{"i": c.index, "start": c.start, "end": c.end, "text": c.text, "extra": c.extra} for c in cues],
+        "media": media_version,
+        "comments": comments,
+    }
+    if lid == "_guide":
+        return {"id": lid, "chapters": [], "cover": _mtime(lib.image_beside(video)), **review}
+    discussion = Comments(lib.data_dir).load(lid)
+    for entry in discussion:
+        if "@" in entry.get("who", ""):
+            entry["who"] = "Editor" if lib.lang == "en" else "编辑"
     text, sources = split_sources(ls.body)
     return {
         **lesson_summary(lib, lid),
@@ -147,10 +166,8 @@ def lesson_data(lib: Library, lid: str, user: str | None = None) -> dict[str, An
         "lab": ls.lab,
         "chapters": [{"at": ch.at, "title": ch.title} for ch in ls.chapters],
         "links": ls.links,
-        "cues": [{"i": c.index, "start": c.start, "end": c.end, "text": c.text, "extra": c.extra} for c in cues],
-        "media": media_version,
-        "comments": comments,            # sentence feedback (the summary's count of local comments is replaced)
-        "discussion": Comments(lib.data_dir).load(lid),
+        **review,  # replaces the summary's count of local comments
+        "discussion": discussion,
         "prev": seq[k - 1] if k > 0 else None,
         "next": seq[k + 1] if 0 <= k < len(seq) - 1 else None,
     }
@@ -197,9 +214,9 @@ class Handler(BaseHTTPRequestHandler):
             return name or None
         return self.sessions.user(auth.cookie_value(self.headers.get("Cookie")))
 
-    def body(self) -> dict[str, Any]:
+    def body(self, limit: int = MAX_BODY) -> dict[str, Any]:
         n = int(self.headers.get("Content-Length") or 0)
-        if n > MAX_BODY:
+        if not 0 <= n <= limit:
             raise ValueError("body too large")
         raw = self.rfile.read(n) if n else b"{}"
         data = json.loads(raw or b"{}")
@@ -224,9 +241,25 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)", path)
             if m:
                 lib = self.lib()
-                if m.group(1) not in lib.lessons:
+                lid, user = m.group(1), self.user(lib)
+                if not lib.review_target(lid) or (lid == "_guide" and user is None):
                     return self.error(404, "no such lesson")
-                return self.send(200, lesson_data(lib, m.group(1), self.user(lib)))
+                return self.send(200, lesson_data(lib, lid, user))
+            m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)/images/([^/]+)", path)
+            if m:
+                lib = self.lib()
+                if self.user(lib) is None:
+                    return self.error(401, "log in to view images")
+                lid, name = m.groups()
+                store = FeedbackStore(lib.data_dir)
+                if (not lib.review_target(lid) or not IMAGE_NAME.fullmatch(name)
+                        or not any(name in image_names(c) for c in store.load(lid)["comments"])):
+                    return self.error(404, "no such image")
+                try:
+                    image = (store.attachments(lid).folder / name).read_bytes()
+                except FileNotFoundError:
+                    return self.error(404, "no such image")
+                return self.send(200, image, "image/" + name.rsplit(".", 1)[1])
             if path in ("/guide", "/guide/cover"):
                 lib = self.lib()
                 file = lib.guide if path == "/guide" else lib.image_beside(lib.guide)
@@ -312,7 +345,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(403, "missing request header")
         lib = self.lib()
         lid, cid = m.groups()
-        if lid not in lib.lessons:
+        ls = lib.review_target(lid)
+        if ls is None:
             return self.error(404, "no such lesson")
         if not feedback_enabled(lib, self.read_only):
             return self.error(403, "feedback is read-only here")
@@ -321,22 +355,28 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(401, "log in to edit")
         store = FeedbackStore(lib.data_dir)
         try:
-            data = self.body()
+            data = self.body(MAX_FEEDBACK if method in ("POST", "PATCH") else MAX_BODY)
+            images = data.pop("images", None)
+            if len(json.dumps(data, ensure_ascii=False).encode()) > MAX_BODY:
+                raise ValueError("body too large")
             if method == "POST" and not cid:
-                ls = lib.lessons[lid]
                 video = lib.find_media(ls.video)
                 cues = read_srt(lib.subtitles_of(ls)) if video else []
                 cue = data.get("cue")
                 cue = int(cue) if isinstance(cue, int) and 0 <= cue < len(cues) else None
                 quote = cues[cue].text if cue is not None else ""
-                c = store.add(lid, body=str(data.get("body") or ""), at=float(data.get("at") or 0), cue=cue,
-                              quote=quote, media=_mtime(video), who=who)
+                with _feedback_lock:
+                    c = store.add(lid, body=str(data.get("body") or ""), at=float(data.get("at") or 0), cue=cue,
+                                  quote=quote, media=_mtime(video), who=who, images=images)
                 return self.send(200, c)
             if method == "PATCH" and cid:
-                c = store.update(lid, cid, body=data.get("body"), status=data.get("status"), reply=data.get("reply"), who=who)
+                with _feedback_lock:
+                    c = store.update(lid, cid, body=data.get("body"), status=data.get("status"),
+                                     reply=data.get("reply"), who=who, images=images)
                 return self.send(200, c)
             if method == "DELETE" and cid:
-                store.delete(lid, cid)
+                with _feedback_lock:
+                    store.delete(lid, cid)
                 return self.send(200, {"ok": True})
             return self.error(405, "method not allowed")
         except KeyError:

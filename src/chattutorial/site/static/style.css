@@ -305,3 +305,17 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .mcomment .who { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
 .mcomment .who .link { margin-left: auto; }
 .mcomment .body { white-space: pre-wrap; margin-top: 3px; }
+
+/* Images on private review notes */
+.feedback-editor .row { flex-wrap: wrap; }
+.feedback-editor small { display: block; margin-top: 4px; font-size: 12px; }
+.feedback-editor button:disabled { opacity: .55; cursor: default; }
+.shot-message { color: var(--accent-2); }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; }
+.shots:not(:empty) { margin: 8px 0; }
+.shots span { position: relative; }
+.shots img { display: block; width: 90px; height: 64px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
+.shots a { cursor: zoom-in; }
+.shots button { position: absolute; top: -5px; right: -5px; width: 23px; height: 23px; color: white; background: #242729; border-radius: 50%; border: 1px solid white; padding: 0; line-height: 1; cursor: pointer; }
+.account .who { max-width: 15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 840px) { .account .who { display: none; } }

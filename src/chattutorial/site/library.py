@@ -266,6 +266,13 @@ class Library:
         name = self.guide_config.get("file")
         return self.find_media(str(name)) if name else None
 
+    def review_target(self, lid: str) -> Lesson | None:
+        """The guide is reviewable, but is not a lesson in the course sequence."""
+        if lid == "_guide" and self.guide:
+            return Lesson(lid, self.guide_config.get("title") or "Guide", self.root / "tutorial.yml",
+                          video=str(self.guide_config["file"]))
+        return self.lessons.get(lid)
+
     def find_media(self, name: str | None) -> Path | None:
         """A file by name in the media folders (the folder itself first, then its sub-folders; first folder wins)."""
         if not name:

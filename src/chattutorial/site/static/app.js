@@ -19,7 +19,7 @@ const api = async (url, method, body) => {
   const init = method ? {method, headers: {'Content-Type': 'application/json', 'X-ChatTutorial-Request': '1'}, body: JSON.stringify(body || {})} : undefined;
   const r = await fetch(url, init);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || r.statusText);
+  if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), {status: r.status});
   return j;
 };
 const clock = t => { t = Math.max(0, Math.floor(t || 0)); const hh = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
@@ -35,9 +35,12 @@ const WORDS = {
     nextLesson: '下一课', nextCore: '跳过进阶，接着主线', courseEnd: '这是最后一课。', backHome: '回到课程大纲', indexNote: labels => `按${labels.join('、')}找课。`, openFeedback: '没处理的意见', answerOf: t => `${t} 的答案`, topic: '专题', status: '状态',
     chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
+    reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
+    preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
+    emptyNote: '写下意见或加一张图片。', saveError: '未保存，请重试。', expired: '请在新标签页重新登录，再回来保存。',
     placeholder: '这一句哪里不清楚、怎么改……', save: '保存（⌘↵）', cancel: '取消（Esc）', reply: '回复', edit: '编辑', remove: '删除',
     done: '标为已处理', reopen: '重新打开', open: '未处理', closed: '已处理', all: '全部', oldMedia: '旧版视频上写的', moved: '原句已改，按原来的时间放', edited: '写意见时的原句',
-    confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒', keysM: '　M 在当前位置提意见',
+    confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginRetry: '登录暂时不可用，请稍后重试。', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒', keysM: '　M 在当前位置提意见',
     comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', post: '发表', commentPh: '写一条留言…',
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
@@ -50,9 +53,12 @@ const WORDS = {
     nextLesson: 'Next lesson', nextCore: 'Skip the advanced lessons', courseEnd: 'This is the last lesson.', backHome: 'Back to the syllabus', indexNote: labels => `Find lessons by ${labels.join(', ')}.`, openFeedback: 'Open feedback', answerOf: t => `Answer: ${t}`, topic: 'Topic', status: 'Status',
     chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
+    reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
+    preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
+    emptyNote: 'Add text or an image.', saveError: 'Not saved. Please retry.', expired: 'Sign in in a new tab, then retry here.',
     placeholder: 'What is unclear here, what to change…', save: 'Save (⌘↵)', cancel: 'Cancel (Esc)', reply: 'Reply', edit: 'Edit', remove: 'Delete',
     done: 'Mark done', reopen: 'Reopen', open: 'Open', closed: 'Done', all: 'All', oldMedia: 'Written on an earlier video', moved: 'Line rewritten; placed at the old time', edited: 'The line when this was written',
-    confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s', keysM: ' · M comment here',
+    confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginRetry: 'Please try signing in again later.', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s', keysM: ' · M comment here',
     comments: 'Comments', commentsNote: 'One public discussion per lesson.', post: 'Post', commentPh: 'Write a comment…',
     verdict: 'Review verdict', verdicts: {pass: 'Pass', change: 'Needs changes'}, verdictNote: 'One line (optional)', undo: 'Undo', noVerdict: 'No verdict yet.', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: 'Log in to record a verdict.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
     who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, noText: '(no subtitles here)',
@@ -129,7 +135,7 @@ function loginForm() {
   const form = h('form', {class: 'login-panel', onsubmit: async e => {
     e.preventDefault();
     try { await api('/api/login', 'POST', {name: name.value.trim(), password: pass.value}); form.remove(); route(); }
-    catch { msg.textContent = W.loginFailed; pass.value = ''; pass.focus(); }
+    catch (err) { msg.textContent = err.status === 401 ? W.loginFailed : W.loginRetry; pass.value = ''; pass.focus(); }
   }}, h('strong', {}, W.login), msg, name, pass, h('button', {class: 'primary', type: 'submit'}, W.login));
   document.body.append(form);
   name.focus();
@@ -194,7 +200,10 @@ function course(unit) {
       h('p', {class: 'dim facts'}, [W.count(seq.length), W.span(total(seq)), done ? W.learned(done) : null].filter(Boolean).join(' · ')),
       go),
     S.guide ? h('section', {class: 'guide'}, h('h2', {}, S.guide.title || W.guide), h('video', {controls: true, preload: 'metadata', playsinline: true, src: `/guide?v=${encodeURIComponent(S.guide.media)}`,
-      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null})) : null,
+      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null}),
+      reviewing() ? h('button', {class: 'link', onclick: () => {
+        location.hash = '#/lesson/_guide?t=' + document.querySelector('.guide video').currentTime;
+      }}, W.reviewGuide) : null) : null,
     S.sections.length ? h('div', {class: 'about'}, S.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))) : null,
     h('section', {class: 'syllabus'}, h('h2', {class: 'section-title'}, W.syllabus),
       h('p', {class: 'dim note'}, W.progressNote, started ? [' ', h('button', {class: 'link', type: 'button', onclick: () => { if (confirm(W.confirmClear)) { progress.clear(); course(null); } }}, W.clearProgress)] : null),
@@ -315,7 +324,7 @@ function review() {
     h('h1', {}, W.review),
     stats,
     S.open_feedback.length ? h('section', {class: 'open-feedback'}, h('h2', {}, `${W.openFeedback} ${S.open_feedback.length}`),
-      h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `#/lesson/${c.lesson}?c=${c.id}`}, `${S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body))))) : null,
+      h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `#/lesson/${c.lesson}?c=${c.id}`}, `${c.lesson === '_guide' ? W.reviewGuide : S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body || W.picture))))) : null,
     filters,
     h('p', {class: 'dim shown'}, W.shown(shown.length, all.length)),
     groups.length ? groups.map(([title, note, ids]) => h('section', {class: 'cgroup'},
@@ -325,6 +334,13 @@ function review() {
 
 // ---------------------------------------------------------------- one lesson
 async function lesson(id) {
+  if (id === '_guide' && reviewing() && S.guide) {
+    drawToc(null);
+    const L = await api('/api/lessons/_guide');
+    const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), h('a', {href: '#/'}, W.backHome));
+    window.scrollTo(0, 0);
+    return playerPage(L, head, [], null, null);
+  }
   if (!S.lessons[id]) return course(null);
   drawToc(id);
   const L = await api(`/api/lessons/${id}`);
@@ -411,12 +427,103 @@ function verdictBox(L) {
   draw(); return box;
 }
 
+// Re-encode locally so EXIF, filenames and clipboard metadata stay on this device.
+async function screenshot(file) {
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) throw Error(W.imageError);
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    for (const size of [2560, 1920, 1440, 1080]) {
+      const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const format = file.type === 'image/png' && file.size <= 1024 ** 2 && scale === 1 ? 'image/png' : 'image/webp';
+      for (const mime of [format, 'image/jpeg']) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, .9));
+        if (!blob || blob.size > 1024 ** 2) continue;
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+    throw Error(W.imageError);
+  } finally { bitmap.close(); }
+}
+
+function imageView(id, name) {
+  const url = name.startsWith('data:image/') ? name : '/api/lessons/' + id + '/images/' + encodeURIComponent(name);
+  const img = h('img', {src: url, loading: 'lazy', alt: W.picture});
+  return url.startsWith('data:') ? img : h('a', {href: url, target: '_blank', rel: 'noopener', title: W.viewPicture}, img);
+}
+
+function feedbackEditor(id, draft, submit, cancel, reply = false) {
+  const ta = h('textarea', {rows: reply ? 2 : 3, placeholder: reply ? W.reply : W.placeholder});
+  ta.value = draft.text;
+  ta.oninput = () => { draft.text = ta.value; };
+  const picker = h('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp', multiple: true, hidden: true});
+  const add = h('button', {type: 'button', onclick: () => picker.click()}, W.addPicture);
+  const thumbs = h('div', {class: 'shots'});
+  const msg = h('small', {class: 'shot-message', role: 'status'});
+  const save = h('button', {class: 'primary', onclick: send}, reply ? W.reply : W.save);
+  const close = h('button', {onclick: cancel}, W.cancel);
+  function update() {
+    save.disabled = close.disabled = ta.readOnly = !!draft.busy;
+    add.disabled = draft.busy || draft.images.length >= 4;
+    thumbs.replaceChildren(...draft.images.map((name, i) => h('span', {}, imageView(id, name),
+      h('button', {title: W.removePicture, 'aria-label': W.removePicture, disabled: draft.busy,
+        onclick: () => { draft.images.splice(i, 1); msg.textContent = ''; update(); }}, '×'))));
+  }
+  async function attach(files) {
+    if (draft.busy || !files.length) return;
+    if (files.length + draft.images.length > 4) { msg.textContent = W.maxPictures; return; }
+    draft.busy = true;
+    update();
+    msg.textContent = W.preparing;
+    try {
+      for (const file of files) draft.images.push(await screenshot(file));
+      msg.textContent = '';
+    } catch { msg.textContent = W.imageError; }
+    finally { draft.busy = false; update(); ta.focus(); }
+  }
+  picker.onchange = () => { attach([...picker.files]); picker.value = ''; };
+  ta.onpaste = e => {
+    const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+    if (files.length) { e.preventDefault(); attach(files); }
+  };
+  async function send() {
+    if (draft.busy) return;
+    if (!draft.text.trim() && !draft.images.length) { msg.textContent = W.emptyNote; return; }
+    draft.busy = true;
+    update();
+    msg.textContent = W.saving;
+    try { await submit(draft.text, draft.images); }
+    catch (err) {
+      draft.busy = false;
+      update();
+      msg.textContent = err.status === 401 ? W.expired : W.saveError;
+    }
+  }
+  ta.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); }
+    if (e.key === 'Escape' && !draft.busy) cancel();
+  };
+  update();
+  return h('div', {class: 'feedback-editor'}, ta, thumbs, picker,
+    h('div', {class: 'row'}, add, save, close), h('small', {class: 'dim'}, W.pasteHint), msg);
+}
+
 function playerPage(L, head, text, discussion, onward) {
   const id = L.id, C = L.cues;
   const asked = reviewing() && location.hash.match(/[?&]c=([\w-]+)/)?.[1];
   const st = {tab: 'transcript', filter: 'open', follow: true, extra: false, compose: null, editing: null, cur: -1, flash: null};
-  const video = h('video', {controls: true, preload: 'metadata', playsinline: true, src: `/media/${id}?v=${encodeURIComponent(L.media || '')}`,
-    poster: L.cover ? `/media/${id}/cover?v=${encodeURIComponent(L.cover)}` : null});
+  const media = id === '_guide' ? '/guide' : '/media/' + id;
+  const video = h('video', {controls: true, preload: 'metadata', playsinline: true, src: `${media}?v=${encodeURIComponent(L.media || '')}`,
+    poster: L.cover ? `${media}/cover?v=${encodeURIComponent(L.cover)}` : null});
   const bar = h('div', {class: 'bar', title: W.chapters});
   const chapters = h('div', {class: 'chapters'});
   const composerBox = h('div');
@@ -447,10 +554,10 @@ function playerPage(L, head, text, discussion, onward) {
   bar.addEventListener('click', e => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * length()); });
 
   function mark(cue) {
-    if (!S.feedback) return;
+    if (!S.feedback || st.compose?.busy) return;
     video.pause();
     const k = cue ?? at(video.currentTime);
-    st.compose = {at: k >= 0 && cue !== undefined ? C[k].start : video.currentTime, cue: k >= 0 ? k : null, text: st.compose?.text || ''};
+    st.compose = {at: k >= 0 && cue !== undefined ? C[k].start : video.currentTime, cue: k >= 0 ? k : null, text: st.compose?.text || '', images: st.compose?.images || []};
     drawComposer();
     composerBox.querySelector('textarea')?.focus();
   }
@@ -459,25 +566,30 @@ function playerPage(L, head, text, discussion, onward) {
     const c = st.compose;
     if (!c) return composerBox.replaceChildren();
     const cue = c.cue != null ? C[c.cue] : null;
-    const ta = h('textarea', {rows: 3, placeholder: W.placeholder});
-    ta.value = c.text;
-    ta.addEventListener('input', () => (c.text = ta.value));
-    const save = async () => {
-      if (!c.text.trim()) return;
-      const cm = await api(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body: c.text});
+    const editor = feedbackEditor(id, c, async (body, images) => {
+      const cm = await api(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images});
       L.comments.push({...cm, place: {cue: cm.cue, at: cm.cue != null ? C[cm.cue].start : cm.at, found: true, exact: true}, old: false});
+      if (st.tab === 'feedback') st.filter = 'open';
       st.compose = null; st.flash = cm.id; drawComposer(); draw();
-    };
-    ta.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); }
-      if (e.key === 'Escape') { st.compose = null; drawComposer(); }
-    });
+    }, () => { st.compose = null; drawComposer(); });
     composerBox.replaceChildren(h('div', {class: 'composer'},
-      h('div', {class: 'where'}, h('b', {}, clock(c.at)), '　', cue ? cue.text : h('span', {class: 'dim'}, W.noText)),
-      ta, h('div', {class: 'row'}, h('button', {class: 'primary', onclick: save}, W.save), h('button', {onclick: () => { st.compose = null; drawComposer(); }}, W.cancel))));
+      h('div', {class: 'where'}, h('b', {}, clock(c.at)), '　', cue ? cue.text : h('span', {class: 'dim'}, W.noText)), editor));
   }
 
-  const patch = async (c, body) => { Object.assign(c, await api(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body)); draw(); };
+  const patch = async (c, body) => {
+    Object.assign(c, await api(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body));
+    if (st.editing?.id === c.id) st.editing = null;
+    if ('reply' in body && st.filter === 'done') st.filter = 'open';
+    draw();
+  };
+
+  function edit(c, reply) {
+    st.editing = {id: c.id, reply, text: reply ? '' : c.body, images: reply ? [] : [...(c.images || [])]};
+    draw();
+    pane.querySelector('.feedback-editor textarea')?.focus();
+  }
+
+  const shots = entry => h('div', {class: 'shots'}, (entry.images || []).map(name => imageView(id, name)));
 
   function card(c) {
     const cue = c.place?.cue != null ? C[c.place.cue] : null;
@@ -490,21 +602,19 @@ function playerPage(L, head, text, discussion, onward) {
       c.old ? h('span', {class: 'tag', title: when(c.media)}, W.oldMedia) : null,
       h('span', {class: 'dim'}, when(c.created))));
     if (st.tab === 'feedback' || moved || changed) el.append(h('div', {class: 'quote'}, moved ? [h('b', {}, `${W.moved}：`), c.quote] : changed ? [h('b', {}, `${W.edited}：`), c.quote] : c.quote));
-    if (st.editing === c.id) {
-      const ta = h('textarea', {rows: 3}); ta.value = c.body;
-      el.append(ta, h('div', {class: 'acts'}, h('button', {class: 'primary', onclick: async () => { st.editing = null; await patch(c, {body: ta.value}); }}, W.save), h('button', {onclick: () => { st.editing = null; draw(); }}, W.cancel)));
-      setTimeout(() => ta.focus());
-    } else el.append(h('div', {class: 'body'}, c.body));
-    for (const r of c.replies || []) el.append(h('div', {class: 'reply'}, h('div', {class: 'who'}, `${W.who[r.who] || r.who} · ${when(r.at)}`), r.body));
+    const draft = st.editing?.id === c.id ? st.editing : null;
+    const editor = draft && feedbackEditor(id, draft, (text, images) =>
+      patch(c, draft.reply ? {reply: text, images, status: 'open'} : {body: text, images}),
+      () => { st.editing = null; draw(); }, draft.reply);
+    if (draft && !draft.reply) el.append(editor);
+    else el.append(h('div', {class: 'body'}, c.body), shots(c));
+    for (const r of c.replies || []) el.append(h('div', {class: 'reply'}, h('div', {class: 'who'}, `${W.who[r.who] || r.who} · ${when(r.at)}`), r.body, shots(r)));
     if (!S.feedback) return el;
-    if (st.editing === 'r' + c.id) {
-      const ta = h('textarea', {rows: 2, placeholder: W.reply});
-      el.append(ta, h('div', {class: 'acts'}, h('button', {class: 'primary', onclick: async () => { if (!ta.value.trim()) return; st.editing = null; await patch(c, {reply: ta.value, status: 'open'}); }}, W.reply), h('button', {onclick: () => { st.editing = null; draw(); }}, W.cancel)));
-      setTimeout(() => ta.focus());
-    } else if (st.editing !== c.id) {
+    if (draft?.reply) el.append(editor);
+    if (!draft) {
       el.append(h('div', {class: 'acts'},
-        h('button', {class: 'link', onclick: () => { st.editing = 'r' + c.id; draw(); }}, W.reply),
-        h('button', {class: 'link', onclick: () => { st.editing = c.id; draw(); }}, W.edit),
+        h('button', {class: 'link', onclick: () => edit(c, true)}, W.reply),
+        h('button', {class: 'link', onclick: () => edit(c, false)}, W.edit),
         h('button', {class: 'link', onclick: () => patch(c, {status: c.status === 'open' ? 'done' : 'open'})}, c.status === 'open' ? W.done : W.reopen),
         h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`/api/lessons/${id}/feedback/${c.id}`, 'DELETE'); L.comments = L.comments.filter(x => x !== c); draw(); }}, W.remove)));
     }
@@ -528,7 +638,7 @@ function playerPage(L, head, text, discussion, onward) {
     for (const c of C) {
       while (ch + 1 < L.chapters.length && L.chapters[ch + 1].at <= c.start + 0.05) { ch++; out.push(h('div', {class: 'chapter-head'}, h('span', {}, L.chapters[ch].title), h('span', {class: 'dim'}, clock(L.chapters[ch].at)))); }
       const cs = byCue[c.i] || [];
-      out.push(h('div', {class: `s${c.i === st.cur ? ' cur' : ''}`, 'data-i': c.i, onclick: () => (st.compose ? (st.compose.cue = c.i, st.compose.at = c.start, drawComposer()) : seek(c.start))},
+      out.push(h('div', {class: `s${c.i === st.cur ? ' cur' : ''}`, 'data-i': c.i, onclick: () => (st.compose?.busy ? undefined : st.compose ? (st.compose.cue = c.i, st.compose.at = c.start, drawComposer()) : seek(c.start))},
         h('span', {class: 't'}, clock(c.start)),
         h('span', {class: 'x'}, c.text, st.extra && c.extra ? h('span', {class: 'extra', lang: 'en'}, c.extra) : null),
         h('span', {class: 'side-tools'}, cs.length ? h('span', {class: 'n'}, cs.length) : null,
@@ -558,7 +668,7 @@ function playerPage(L, head, text, discussion, onward) {
   }
 
   function advance() {
-    if (!seen && !video.paused && video.currentTime >= 0.9 * length()) { seen = true; if (!progress.has(id)) { progress.set(id, true); redrawTicks(); onward.draw(); } }
+    if (onward && !seen && !video.paused && video.currentTime >= 0.9 * length()) { seen = true; if (!progress.has(id)) { progress.set(id, true); redrawTicks(); onward.draw(); } }
     const k = at(video.currentTime);
     bar.querySelector('.head')?.style.setProperty('left', `${video.currentTime / length() * 100}%`);
     if (k !== st.cur) {
@@ -584,7 +694,10 @@ function playerPage(L, head, text, discussion, onward) {
   };
   document.addEventListener('keydown', onKey);
   stop = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); video.pause(); };
-  if (asked && L.comments.some(c => c.id === asked)) { st.tab = 'feedback'; st.filter = 'open'; st.flash = asked; }
+  const target = L.comments.find(c => c.id === asked);
+  if (target) { st.tab = 'feedback'; st.filter = target.status; st.flash = asked; }
+  const start = target ? where(target) : Number(location.hash.match(/[?&]t=([0-9.]+)/)?.[1]);
+  if (Number.isFinite(start)) video.addEventListener('loadedmetadata', () => seek(start), {once: true});
   draw();
 }
 

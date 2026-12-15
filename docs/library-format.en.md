@@ -133,7 +133,7 @@ only after a login: the Review page (status counts, filters, open feedback), and
 verdict and sentence feedback. Without a login the server does not send this data either. Commenting, replying, marking
 and deleting need a login through the icon at the top right. `login` chooses how:
 
-- absent: the library's own accounts, made with `chattutorial user add <name>` (in the data folder's `users.json`,
+- absent: the library's own accounts, made with `chattutorial user add <name>` (email addresses accepted) (in the data folder's `users.json`,
   PBKDF2 hashes only). A login sets an HttpOnly, SameSite=Strict session cookie; sessions live in the server's memory
   and end on logout or restart.
 - `{header: X-Remote-User, url: …, logout_url: …}`: behind a login gateway that puts the user name in that header; the
@@ -152,6 +152,10 @@ Comments and replies record the logged-in name (`who`).
 - Both need a login to write, like sentence feedback.
 
 ## Feedback data
+
+Press M during playback or click + beside a subtitle. Use “Review introduction” on the home page for the introduction video. Notes and replies can contain text, images or both. Pick files or paste screenshots into the text box. The browser resizes or compresses PNG, JPEG and WebP images to at most 1 MiB each, up to four per entry. Click thumbnails to enlarge. Edit a note to add or remove images. The separate public discussion shows “Editor” for email accounts.
+
+With default login settings, notes and their images require a session. The `images` field lists generated filenames in `.chattutorial/feedback/<lesson id>/`. Deleting a note removes its files. The introduction uses `_guide` and does not count as a lesson. Preserve the whole data folder across deployments. Allow 6 MiB requests to `/api/lessons/<lesson id>/feedback` and its subpaths on reverse proxies.
 
 One `.chattutorial/feedback/<lesson id>.json` per lesson: comments with `id`, `at`, `cue`, `quote` (the subtitle line
 when the comment was written), `body`, `status` (`open` / `done`), `created`, `media` (the video's modification time

@@ -101,9 +101,9 @@ def feedback_list(lesson: str | None, library: str, media: tuple[str, ...], show
     ids = [lesson] if lesson else store.lessons()
     shown = 0
     for lid in ids:
-        if lid not in lib.lessons:
+        ls = lib.review_target(lid)
+        if ls is None:
             raise click.ClickException(f"no such lesson: {lid}")
-        ls = lib.lessons[lid]
         cues = read_srt(lib.subtitles_of(ls))
         for c in store.load(lid)["comments"]:
             if c["status"] == "done" and not show_all:
@@ -116,8 +116,12 @@ def feedback_list(lesson: str | None, library: str, media: tuple[str, ...], show
                 click.echo(f"    ({note}; was: {c['quote']})")
             for text in c["body"].splitlines():
                 click.echo(f"    {text}")
+            for name in c.get("images", []):
+                click.echo(f"    [image] {store.attachments(lid).folder / name}")
             for r in c.get("replies") or []:
                 click.echo(f"    ↳ {r.get('who')}: {r.get('body')}")
+                for name in r.get("images", []):
+                    click.echo(f"      [image] {store.attachments(lid).folder / name}")
             shown += 1
     click.echo(f"{shown} comments")
 
