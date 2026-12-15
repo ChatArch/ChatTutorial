@@ -263,12 +263,16 @@ def test_email_and_private_images(site):
 
 
 def test_reject_bad_attachments(site):
+    from chattutorial.site.attachments import decode_image
+
+    with pytest.raises(ValueError):
+        decode_image("data:image/png;base64," + "a" * 1400000)
     base, root = site
     auth = {"X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
     url = base + "/api/lessons/welcome/feedback"
     c = json.loads(call(url, "POST", {"images": [PNG]}, auth)[2])
     for images in ([PNG] * 5, [PNG, "x"], ["data:image/png;base64,YWJj"], ["data:image/svg+xml;base64,YWJj"],
-                   ["data:image/png;base64," + "a" * 1400000], c["images"], [1], "bad"):
+                   c["images"], [1], "bad"):
         with pytest.raises(urllib.error.HTTPError) as e:
             call(url, "POST", {"body": "bad", "images": images}, auth)
         assert e.value.code == 400
@@ -294,3 +298,51 @@ def test_guide_review_is_private_and_not_a_lesson(site):
     assert json.loads(call(url, headers=auth)[2])["comments"][0]["id"] == c["id"]
     data = json.loads(call(base + "/api/site", headers=auth)[2])
     assert "_guide" not in data["lessons"] and data["open_feedback"][0]["lesson"] == "_guide"
+
+
+def test_feedback_parts(site):
+    base, root = site
+    url = base + "/api/lessons/welcome/feedback"
+    h = {"X-ChatTutorial-Request": "1", "X-Review-Upload": "a" * 32, "X-Review-Count": "2"}
+    auth = {**h, "Cookie": login(base, root)}
+    body = json.dumps({"body": "图", "images": [PNG]}, ensure_ascii=False).encode()
+    cut = body.index("图".encode()) + 1
+
+    def put(i, headers):
+        req = urllib.request.Request(url, data=body[cut:] if i else body[:cut], method="PUT",
+                                     headers={**headers, "X-Review-Part": str(i)})
+        with urllib.request.urlopen(req) as res:
+            assert res.status == 200
+
+    with pytest.raises(urllib.error.HTTPError) as e:
+        put(0, h)
+    assert e.value.code == 401
+    put(1, auth)
+    put(1, auth)
+    assert not (root / ".chattutorial" / "feedback").exists()
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url, "POST", headers={**h, "Cookie": login(base, root, name="other")})
+    assert e.value.code == 400
+    put(0, auth)
+    c = json.loads(call(url, "POST", headers=auth)[2])
+    assert c["body"] == "图" and len(c["images"]) == 1
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url, "POST", headers=auth)
+    assert e.value.code == 400
+
+
+def test_incomplete_and_expired_parts(monkeypatch):
+    from chattutorial.site import parts
+
+    buffer = parts.ReviewParts()
+    key = ("review", "lesson", "", "id")
+    buffer.put(key, 0, b"first")
+    with pytest.raises(ValueError):
+        buffer.take(key, 2)
+    with pytest.raises(ValueError):
+        buffer.put(key, 0, b"x" * (parts.MAX_PART + 1))
+    buffer.put(key, 0, b"first")
+    later = parts.time.monotonic() + 181
+    monkeypatch.setattr(parts.time, "monotonic", lambda: later)
+    with pytest.raises(ValueError):
+        buffer.take(key, 1)

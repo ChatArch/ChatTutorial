@@ -8,6 +8,7 @@ Routes::
     GET  /api/lessons/<id>                   one lesson: text, exercises, chapters, links, sentences, neighbours
     GET  /api/lessons/<id>/images/<name>    private feedback image
     POST /api/lessons/<id>/feedback          {at, cue, body, images?} -> new comment
+    PUT  /api/lessons/<id>/feedback[/<comment id>]  buffer a part of a large submission
     PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?, images?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
     GET  /media/<id>/cover                   the lesson's cover image
@@ -44,11 +45,11 @@ from .feedback import FeedbackStore, place
 from .library import Library, load, split_sources
 from .markdown import render
 from .notes import Comments, Verdicts
+from .parts import MAX_PART, ReviewParts
 from .media import read_srt
 
 STATIC = Path(__file__).resolve().parent / "static"
-MAX_BODY = 64 * 1024
-MAX_FEEDBACK = 6 * 1024 * 1024  # four 1 MiB images in base64 plus text
+MAX_BODY = MAX_PART
 _feedback_lock = threading.Lock()
 
 
@@ -181,6 +182,7 @@ class Handler(BaseHTTPRequestHandler):
     quiet = False
     secure_cookie = False
     sessions: auth.Sessions
+    parts: ReviewParts
 
     def log_message(self, fmt: str, *args: Any) -> None:   # noqa: D401 - keep the console readable
         if not self.quiet:
@@ -214,11 +216,15 @@ class Handler(BaseHTTPRequestHandler):
             return name or None
         return self.sessions.user(auth.cookie_value(self.headers.get("Cookie")))
 
-    def body(self, limit: int = MAX_BODY) -> dict[str, Any]:
+    def raw_body(self) -> bytes:
         n = int(self.headers.get("Content-Length") or 0)
-        if not 0 <= n <= limit:
+        if not 0 <= n <= MAX_BODY:
             raise ValueError("body too large")
-        raw = self.rfile.read(n) if n else b"{}"
+        return self.rfile.read(n)
+
+    def body(self, raw: bytes | None = None) -> dict[str, Any]:
+        if raw is None:
+            raw = self.raw_body()
         data = json.loads(raw or b"{}")
         if not isinstance(data, dict):
             raise ValueError("body must be an object")
@@ -355,7 +361,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(401, "log in to edit")
         store = FeedbackStore(lib.data_dir)
         try:
-            data = self.body(MAX_FEEDBACK if method in ("POST", "PATCH") else MAX_BODY)
+            upload = self.headers.get("X-Review-Upload")
+            if upload is not None:
+                if not re.fullmatch(r"[0-9a-f]{32}", upload):
+                    raise ValueError("invalid upload id")
+                key = (who, lid, cid or "", upload)
+                if method == "PUT":
+                    self.parts.put(key, int(self.headers.get("X-Review-Part", "-1")), self.raw_body())
+                    return self.send(200, {"ok": True})
+                if method != ("PATCH" if cid else "POST"):
+                    return self.error(405, "method not allowed")
+                data = self.body(self.parts.take(key, int(self.headers.get("X-Review-Count", "0"))))
+            else:
+                data = self.body()
             images = data.pop("images", None)
             if len(json.dumps(data, ensure_ascii=False).encode()) > MAX_BODY:
                 raise ValueError("body too large")
@@ -471,7 +489,7 @@ def make_server(root: str | Path, host: str = "127.0.0.1", port: int = 10387, me
     load(root, media=media)   # fail early on a missing or broken config
     handler = type("TutorialHandler", (Handler,), {"library_root": Path(root).resolve(), "media": list(media or []),
                                                    "read_only": read_only, "quiet": quiet,
-                                                   "sessions": auth.Sessions()})
+                                                   "sessions": auth.Sessions(), "parts": ReviewParts()})
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     return server

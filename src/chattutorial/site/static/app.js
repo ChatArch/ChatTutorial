@@ -17,11 +17,35 @@ const h = (tag, props = {}, ...kids) => {
 };
 const api = async (url, method, body) => {
   const init = method ? {method, headers: {'Content-Type': 'application/json', 'X-ChatTutorial-Request': '1'}, body: JSON.stringify(body || {})} : undefined;
+  return request(url, init);
+};
+async function request(url, init) {
   const r = await fetch(url, init);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), {status: r.status});
   return j;
-};
+}
+
+// Proxies may cap each request at 64 KiB. Keep small notes on the normal JSON path.
+// Larger submissions are published only after all parts reach the same signed-in reviewer.
+async function submitFeedback(url, method, body) {
+  const bytes = new TextEncoder().encode(JSON.stringify(body));
+  const step = 60 * 1024;
+  if (bytes.length <= step) return api(url, method, body);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+  const headers = {'X-ChatTutorial-Request': '1', 'X-Review-Upload': id};
+  const count = Math.ceil(bytes.length / step);
+  let next = 0;
+  async function upload() {
+    while (next < count) {
+      const i = next++;
+      await request(url, {method: 'PUT', headers: {...headers, 'X-Review-Part': String(i)},
+        body: bytes.subarray(i * step, (i + 1) * step)});
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(count, 4)}, upload));
+  return request(url, {method, headers: {...headers, 'X-Review-Count': String(count)}});
+}
 const clock = t => { t = Math.max(0, Math.floor(t || 0)); const hh = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
 const when = iso => (iso ? new Date(iso).toLocaleString(S.lang === 'en' ? 'en' : 'zh-CN', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '');
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
@@ -567,7 +591,7 @@ function playerPage(L, head, text, discussion, onward) {
     if (!c) return composerBox.replaceChildren();
     const cue = c.cue != null ? C[c.cue] : null;
     const editor = feedbackEditor(id, c, async (body, images) => {
-      const cm = await api(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images});
+      const cm = await submitFeedback(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images});
       L.comments.push({...cm, place: {cue: cm.cue, at: cm.cue != null ? C[cm.cue].start : cm.at, found: true, exact: true}, old: false});
       if (st.tab === 'feedback') st.filter = 'open';
       st.compose = null; st.flash = cm.id; drawComposer(); draw();
@@ -577,7 +601,7 @@ function playerPage(L, head, text, discussion, onward) {
   }
 
   const patch = async (c, body) => {
-    Object.assign(c, await api(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body));
+    Object.assign(c, await submitFeedback(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body));
     if (st.editing?.id === c.id) st.editing = null;
     if ('reply' in body && st.filter === 'done') st.filter = 'open';
     draw();
