@@ -4,18 +4,20 @@ Routes::
 
     GET  /                                   the site (a single page; routes after #)
     GET  /static/<file>                      the site's scripts, styles and the comment widget
-    GET  /api/site                           title, topics, every lesson (catalog data)
-    GET  /api/lessons/<id>                   one lesson: text, chapters, links, sentences, feedback, neighbours
+    GET  /api/site                           title, home page text, units, every lesson
+    GET  /api/lessons/<id>                   one lesson: text, exercises, chapters, links, sentences, neighbours
     POST /api/lessons/<id>/feedback          {at, cue, body} -> new comment
     PATCH/DELETE /api/lessons/<id>/feedback/<comment id>   {body?, status?, reply?}
     GET  /media/<id>                         the lesson's video (HTTP range requests)
     GET  /media/<id>/cover                   the lesson's cover image
+    GET  /guide, /guide/cover                the course's introduction film (``guide`` in the config) and its cover
     PUT/DELETE /api/lessons/<id>/verdict     {result: pass | change, note} -> the review verdict
     POST /api/lessons/<id>/comments {body}, DELETE /api/lessons/<id>/comments/<comment id>   local comments
     POST /api/login {name, password}, POST /api/logout
 
 The library is read again on every request, so edited or imported lessons appear on reload. The site is read-only
-until someone logs in (see ``chattutorial.site.auth``); feedback writes are refused without a login, when the config sets
+until someone logs in (see ``chattutorial.site.auth``), and review data (status, date, sentence feedback, verdicts) is sent
+only to logged-in users; feedback writes are refused without a login, when the config sets
 ``feedback: false`` or when the server runs with ``read_only``. Every write needs the header
 ``X-ChatTutorial-Request: 1``, which a page on another site cannot send.
 """
@@ -36,7 +38,7 @@ from urllib.parse import unquote, urlparse
 from .. import __version__
 from . import auth
 from .feedback import FeedbackStore, place
-from .library import Library, load
+from .library import Library, load, split_sources
 from .markdown import render
 from .notes import Comments, Verdicts
 from .media import read_srt
@@ -51,32 +53,52 @@ def _mtime(path: Path | None) -> str | None:
     return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def lesson_summary(lib: Library, lid: str, store: FeedbackStore | None = None,
-                   verdicts: dict[str, Any] | None = None) -> dict[str, Any]:
+def lesson_summary(lib: Library, lid: str) -> dict[str, Any]:
+    """What every visitor sees of a lesson in lists."""
     ls = lib.lessons[lid]
-    if verdicts is None:
-        verdicts = Verdicts(lib.data_dir).all()
-    comments = (store or FeedbackStore(lib.data_dir)).load(lid)["comments"]
-    cover = lib.cover_of(ls)
-    return {"id": ls.id, "title": ls.title, "title_en": ls.title_en, "status": ls.status, "duration": ls.duration,
-            "date": ls.date, "summary": ls.summary, "video": bool(ls.video and lib.find_media(ls.video)),
-            "cover": _mtime(cover), "tags": ls.tags,
-            "feedback": {"total": len(comments), "open": sum(1 for c in comments if c.get("status") == "open")},
-            "comments": len(Comments(lib.data_dir).load(lid)), "verdict": verdicts.get(lid),
+    return {"id": ls.id, "title": ls.title, "title_en": ls.title_en, "duration": ls.duration, "summary": ls.summary,
+            "video": bool(ls.video and lib.find_media(ls.video)), "cover": _mtime(lib.cover_of(ls)), "tags": ls.tags,
+            "level": ls.level, "needs": [x for x in ls.needs if x in lib.lessons],
             "topics": [t.id for t in lib.topics_of(lid)]}
+
+
+def review_summary(lib: Library, lid: str, store: FeedbackStore, verdicts: dict[str, Any]) -> dict[str, Any]:
+    """What only logged-in users see: status, date, feedback and comment counts, verdict."""
+    ls = lib.lessons[lid]
+    comments = store.load(lid)["comments"]
+    return {"status": ls.status, "date": ls.date,
+            "feedback": {"total": len(comments), "open": sum(1 for c in comments if c.get("status") == "open")},
+            "comments": len(Comments(lib.data_dir).load(lid)), "verdict": verdicts.get(lid)}
+
+
+def open_feedback(lib: Library, store: FeedbackStore) -> list[dict[str, Any]]:
+    return [{"lesson": lid, **{k: c.get(k) for k in ("id", "at", "quote", "body", "who", "created")}}
+            for lid in lib.reading_order() for c in store.load(lid)["comments"] if c.get("status") == "open"]
 
 
 def site_data(lib: Library, read_only: bool = False, user: str | None = None) -> dict[str, Any]:
     comments = lib.config.get("comments")
     store = FeedbackStore(lib.data_dir)
-    verdicts = Verdicts(lib.data_dir).all()
+    lessons = {lid: lesson_summary(lib, lid) for lid in lib.lessons}
+    for lid, number in lib.numbers().items():
+        lessons[lid]["number"] = number
+    review: dict[str, Any] = {}
+    if user is not None:
+        verdicts = Verdicts(lib.data_dir).all()
+        for lid in lessons:
+            lessons[lid].update(review_summary(lib, lid, store, verdicts))
+        review = {"statuses": lib.status_labels(), "open_feedback": open_feedback(lib, store)}
     return {
+        **review,
         "title": lib.title, "subtitle": str(lib.config.get("subtitle") or ""),
         "intro": render(str(lib.config.get("intro") or "")), "lang": lib.lang,
-        "statuses": lib.status_labels(), "start": lib.config.get("start") or (lib.sequence() or [None])[0],
-        "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "intro": render(t.body.strip()),
+        "sections": [{"title": str(x["title"]), "html": render(str(x["text"]))} for x in lib.config.get("sections") or []],
+        "resources": lib.config.get("resources") or [],
+        "guide": {"media": _mtime(lib.guide), "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None,
+        "start": lib.config.get("start") or (lib.sequence() or [None])[0],
+        "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "summary": t.summary, "intro": render(t.body.strip()),
                     "lessons": t.lessons} for t in lib.topic_order()],
-        "lessons": {lid: lesson_summary(lib, lid, store, verdicts) for lid in lib.lessons},
+        "lessons": lessons,
         "tags": [{"id": g.id, "label": g.label, "primary": g.primary,
                   "values": [{"id": k, "label": v, "note": g.notes.get(k, "")} for k, v in g.values.items()]}
                  for g in lib.tag_groups.values()],
@@ -103,7 +125,7 @@ def feedback_enabled(lib: Library, read_only: bool) -> bool:
     return not read_only and lib.config.get("feedback", True) is not False
 
 
-def lesson_data(lib: Library, lid: str) -> dict[str, Any]:
+def lesson_data(lib: Library, lid: str, user: str | None = None) -> dict[str, Any]:
     ls = lib.lessons[lid]
     video = lib.find_media(ls.video)
     cues = read_srt(lib.subtitles_of(ls)) if video else []
@@ -111,12 +133,18 @@ def lesson_data(lib: Library, lid: str) -> dict[str, Any]:
     k = seq.index(lid) if lid in seq else -1
     comments = []
     media_version = _mtime(video)
-    for c in FeedbackStore(lib.data_dir).load(lid)["comments"]:
+    store = FeedbackStore(lib.data_dir)
+    for c in store.load(lid)["comments"] if user is not None else []:
         pos = place(c, cues)
         comments.append({**c, "place": pos, "old": bool(c.get("media")) and c.get("media") != media_version})
+    text, sources = split_sources(ls.body)
     return {
         **lesson_summary(lib, lid),
-        "body": render(ls.body.strip()),
+        **(review_summary(lib, lid, store, Verdicts(lib.data_dir).all()) if user is not None else {}),
+        "body": render(text),
+        "sources": render(sources),
+        "exercises": [{"title": e.title, "question": render(e.question), "answer": render(e.answer)} for e in ls.exercises],
+        "lab": ls.lab,
         "chapters": [{"at": ch.at, "title": ch.title} for ch in ls.chapters],
         "links": ls.links,
         "cues": [{"i": c.index, "start": c.start, "end": c.end, "text": c.text, "extra": c.extra} for c in cues],
@@ -198,7 +226,11 @@ class Handler(BaseHTTPRequestHandler):
                 lib = self.lib()
                 if m.group(1) not in lib.lessons:
                     return self.error(404, "no such lesson")
-                return self.send(200, lesson_data(lib, m.group(1)))
+                return self.send(200, lesson_data(lib, m.group(1), self.user(lib)))
+            if path in ("/guide", "/guide/cover"):
+                lib = self.lib()
+                file = lib.guide if path == "/guide" else lib.image_beside(lib.guide)
+                return self.file_range(file) if file else self.error(404, "no guide")
             m = re.fullmatch(r"/media/([A-Za-z0-9_-]+)/cover", path)
             if m:
                 lib = self.lib()

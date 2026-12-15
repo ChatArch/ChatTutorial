@@ -46,9 +46,10 @@ ChatTutorial checks HTTP and HTTPS URL syntax locally. It never checks playback,
 | Library format: topics, lessons, config, local overrides | [Library format](library-format.md) | `chattutorial.site.library` |
 | Example library | `chattutorial init` | `chattutorial.site.scaffold` |
 | Checks for format, videos, durations, subtitles, chapters and tags | `chattutorial check` | `chattutorial.site.check` |
-| Home cards, catalog, lesson page (player, chapters, transcript) | `chattutorial serve` | `chattutorial.site.server` |
-| Tag groups and vocabularies, with filters and grouping on the home page | `tags` in `tutorial.yml` | `chattutorial.site.library` |
+| Course page (introduction, syllabus by unit, progress) and lesson page (player, transcript, exercises, next lesson) | `chattutorial serve` | `chattutorial.site.server` |
+| Tag groups and vocabularies, with an index of lessons by tag | `tags` in `tutorial.yml` | `chattutorial.site.library` |
 | Sentence feedback: comment, reply, done, re-anchoring, import | Lesson page, `chattutorial feedback …` | `chattutorial.site.feedback` |
+| Review page with status, filters and open feedback (after login) | Review on the site | `chattutorial.site.server` |
 | Verdicts and local comments | Lesson page | `chattutorial.site.notes` |
 | ChatComment instead of local comments, one thread per lesson | `comments` in `tutorial.yml` | |
 | Login before editing, with local accounts or a login gateway | `chattutorial user …`, `login` in `tutorial.yml` | `chattutorial.site.auth` |

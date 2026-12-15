@@ -37,8 +37,38 @@ def test_site_and_lesson(site):
     assert [c["text"] for c in L["cues"]][:1] == ["第一句。"]
     assert L["chapters"][1] == {"at": 45.0, "title": "小结"}
     assert "<strong>加粗</strong>" in L["body"]
-    assert s["lessons"]["welcome"]["feedback"] == {"total": 0, "open": 0} and s["lessons"]["welcome"]["cover"] is None
-    assert s["tags"] == []
+    W = s["lessons"]["welcome"]
+    assert W["cover"] is None and W["number"] == "1.1" and W["level"] == "core" and "number" not in s["lessons"]["layout"]
+    assert s["tags"] == [] and s["guide"] is None and s["sections"][0]["title"] == "需要什么基础"
+    assert s["topics"][0]["summary"] and s["lessons"]["first-video"]["needs"] == ["welcome"]
+    assert L["exercises"][0]["title"] == "第 1 题" and "<code>lessons/welcome.md</code>" in L["exercises"][0]["answer"]
+
+
+def test_review_data_only_after_login(site):
+    base, root = site
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+    call(base + "/api/lessons/welcome/feedback", "POST", {"at": 1, "cue": 0, "body": "太快"}, h)
+    call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "change"}, h)
+    s, L = (json.loads(call(base + p)[2]) for p in ("/api/site", "/api/lessons/welcome"))
+    assert not {"statuses", "open_feedback"} & set(s)
+    assert not {"status", "date", "feedback", "verdict"} & (set(s["lessons"]["welcome"]) | set(L)) and L["comments"] == []
+    s, L = (json.loads(call(base + p, headers=h)[2]) for p in ("/api/site", "/api/lessons/welcome"))
+    assert s["statuses"] and [(c["lesson"], c["body"]) for c in s["open_feedback"]] == [("welcome", "太快")]
+    assert L["status"] == "review" and L["verdict"]["result"] == "change" and L["comments"][0]["body"] == "太快"
+
+
+def test_guide_film(site):
+    base, root = site
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(base + "/guide")
+    assert e.value.code == 404
+    with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
+        f.write("guide: guide.mp4\n")
+    (root / "media" / "guide.mp4").write_bytes(b"0123456789")
+    (root / "media" / "guide.jpg").write_bytes(b"cover")
+    assert json.loads(call(base + "/api/site")[2])["guide"]["cover"]
+    status, _, raw = call(base + "/guide", headers={"Range": "bytes=2-4"})
+    assert status == 206 and raw == b"234" and call(base + "/guide/cover")[2] == b"cover"
 
 
 def test_cover_route(site):
@@ -106,12 +136,12 @@ def test_feedback_round_trip(site):
     c = json.loads(raw)
     assert c["quote"] == "第二句，讲一个例子。" and c["who"] == "ed"
     call(base + f"/api/lessons/welcome/feedback/{c['id']}", "PATCH", {"reply": "好", "status": "done"}, h)
-    L = json.loads(call(base + "/api/lessons/welcome")[2])
+    L = json.loads(call(base + "/api/lessons/welcome", headers=h)[2])
     assert L["comments"][0]["status"] == "done" and L["comments"][0]["place"]["cue"] == 1
     assert L["comments"][0]["replies"][0]["who"] == "ed"
     assert (root / ".chattutorial" / "feedback" / "welcome.json").is_file()
     call(base + f"/api/lessons/welcome/feedback/{c['id']}", "DELETE", {}, h)
-    assert json.loads(call(base + "/api/lessons/welcome")[2])["comments"] == []
+    assert json.loads(call(base + "/api/lessons/welcome", headers=h)[2])["comments"] == []
 
 
 def test_gateway_header_and_no_login(tmp_path):
@@ -167,13 +197,13 @@ def test_verdict_and_local_comments(site):
     v = json.loads(call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "change", "note": "第二段太快"}, h)[2])
     assert v["result"] == "change" and v["who"] == "ed" and v["note"] == "第二段太快" and v["at"]
     c = json.loads(call(base + "/api/lessons/welcome/comments", "POST", {"body": "讲得清楚"}, h)[2])
-    s = json.loads(call(base + "/api/site")[2])["lessons"]["welcome"]
+    s = json.loads(call(base + "/api/site", headers=h)[2])["lessons"]["welcome"]
     assert s["verdict"]["result"] == "change" and s["comments"] == 1
-    L = json.loads(call(base + "/api/lessons/welcome")[2])
+    L = json.loads(call(base + "/api/lessons/welcome", headers=h)[2])
     assert [x["body"] for x in L["discussion"]] == ["讲得清楚"] and L["verdict"]["note"] == "第二段太快"
     call(base + f"/api/lessons/welcome/comments/{c['id']}", "DELETE", {}, h)
     call(base + "/api/lessons/welcome/verdict", "DELETE", {}, h)
-    s = json.loads(call(base + "/api/site")[2])["lessons"]["welcome"]
+    s = json.loads(call(base + "/api/site", headers=h)[2])["lessons"]["welcome"]
     assert s["verdict"] is None and s["comments"] == 0
 
 

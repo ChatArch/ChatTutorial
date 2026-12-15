@@ -4,7 +4,8 @@ from helpers import SRT, fake_mp4, make_library
 
 from chattutorial.site.check import check
 from chattutorial.site.feedback import FeedbackStore, import_reviews, place
-from chattutorial.site.library import join_front_matter, load, parse_time, split_front_matter
+from chattutorial.site.library import (join_front_matter, load, parse_exercises, parse_time, split_front_matter,
+                                          split_sources)
 from chattutorial.site.markdown import render
 from chattutorial.site.media import mp4_duration, parse_srt
 
@@ -154,3 +155,35 @@ def test_media_in_sub_folders_and_covers(tmp_path):
     lib = load(root)
     assert lib.cover_of(lib.lessons["welcome"]) == root / "media" / "other.png"
     assert [i for i in check(lib) if i.level == "error"] == []
+
+
+def test_course_order_is_checked(tmp_path):
+    root = make_library(tmp_path)
+    assert load(root).numbers() == {"welcome": "1.1"}
+
+    def edit(lid, extra):
+        p = root / "lessons" / f"{lid}.md"
+        meta, body = split_front_matter(p.read_text(encoding="utf-8"))
+        p.write_text(join_front_matter({**meta, **extra}, body), encoding="utf-8")
+        return [str(i) for i in check(load(root)) if i.level == "error"]
+
+    assert edit("welcome", {"level": "advanced"}) == [
+        "error: lessons/first-video.md: is on the main line but needs the advanced lesson 'welcome'"]
+    assert edit("first-video", {"level": "advanced"}) == []
+    assert edit("welcome", {"needs": ["first-video"]}) == ["error: lessons/welcome.md: needs 'first-video', which comes later"]
+    assert edit("welcome", {"needs": ["nothing"]}) == ["error: lessons/welcome.md: needs unknown lesson 'nothing'"]
+    assert edit("welcome", {"needs": [], "level": "hard"}) == ["error: lessons/welcome.md: level must be one of core, advanced"]
+
+
+def test_exercises_and_sources(tmp_path):
+    text = "## 一\n\n题目\n\n```\n## 不是标题\n```\n\n### 答案\n\n- 步骤\n\n## Two\n\nQ\n\n### Answer\n\nA\n"
+    one, two = parse_exercises(text)
+    assert one.title == "一" and "## 不是标题" in one.question and one.answer == "- 步骤"
+    assert (two.question, two.answer) == ("Q", "A")
+    body, sources = split_sources("## 要点\n\n甲\n\n## 出处\n\n- 书\n\n## 例子\n\n乙\n")
+    assert sources == "## 出处\n\n- 书" and "乙" in body and "出处" not in body
+    root = make_library(tmp_path)
+    (root / "exercises" / "welcome.md").write_text("## 一\n\n只有题目\n", encoding="utf-8")
+    (root / "exercises" / "nobody.md").write_text(text, encoding="utf-8")
+    messages = [str(i) for i in check(load(root)) if i.level == "error"]
+    assert messages == ["error: exercises/nobody.md: unknown lesson 'nobody'", "error: exercises/welcome.md: '一' has no answer"]

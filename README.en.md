@@ -44,7 +44,8 @@ chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
 
 A library is a folder. `tutorial.yml` sets the site title, topic order, tags and media folders, `topics/*.md` holds the topics and `lessons/*.md` the lessons. Videos and their `.srt` subtitles (same name) live in a media folder outside Git. This format is separate from the `tutorials/` folders above, and neither reads the other.
 
-- **Watch**: the home page shows cards that you can filter and group by status and tags. A lesson page has a player, chapters and a clickable transcript.
+- **Course**: the home page introduces the course and lists the syllabus by unit. Lessons have numbers, lengths, an advanced mark and prerequisites, and finished ones are ticked.
+- **Watch**: a lesson page has a player, chapters and a clickable transcript, then the text, exercises and the next lesson.
 - **Feedback**: comments are pinned to a subtitle line, with replies and a done state. They are found again by that line after the video is re-cut.
 - **Verdicts and comments**: each lesson can be marked as passed or needing changes, and can take comments. A ChatComment service can handle the comments instead.
 - **Login**: the site is read-only until someone logs in. Create accounts with `chattutorial user add`, or use a login gateway.

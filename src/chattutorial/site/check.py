@@ -1,4 +1,6 @@
-"""``chattutorial check``: the library's format plus every lesson's media.
+"""``chattutorial check``: the library's format, the order of the course, and every lesson's media.
+
+The lessons a lesson ``needs`` exist and come before it; a lesson of the main line needs only lessons of the main line.
 
 For a lesson with a video: the file is in a media folder; its length matches ``duration`` (within ``tolerance``
 seconds); the subtitles next to it can be read; chapters are in order and fall inside the video.
@@ -10,8 +12,31 @@ from .library import Issue, Library, format_time
 from .media import mp4_duration, read_srt
 
 
+def check_course(lib: Library) -> list[Issue]:
+    issues = []
+    place = {lid: i for i, lid in enumerate(lib.reading_order())}
+    for lesson in lib.lessons.values():
+        where = f"lessons/{lesson.id}.md"
+        if len(set(lesson.needs)) != len(lesson.needs):
+            issues.append(Issue("error", where, "needs: repeated lesson"))
+        for lid in dict.fromkeys(lesson.needs):
+            other = lib.lessons.get(lid)
+            if other is None:
+                issues.append(Issue("error", where, f"needs unknown lesson {lid!r}"))
+                continue
+            if lid == lesson.id:
+                issues.append(Issue("error", where, "needs itself"))
+            elif lid in place and lesson.id in place and place[lid] > place[lesson.id]:
+                issues.append(Issue("error", where, f"needs {lid!r}, which comes later"))
+            if lesson.level == "core" and other.level != "core":
+                issues.append(Issue("error", where, f"is on the main line but needs the advanced lesson {lid!r}"))
+    if lib.config.get("guide") and lib.guide is None:
+        issues.append(Issue("warning", "tutorial.yml", f"guide {str(lib.config['guide'])!r} not found in the media folders"))
+    return issues
+
+
 def check(lib: Library, tolerance: float = 0.5) -> list[Issue]:
-    issues = list(lib.issues)
+    issues = list(lib.issues) + check_course(lib)
     for lesson in lib.lessons.values():
         where = f"lessons/{lesson.id}.md"
         if not lesson.video:
