@@ -370,7 +370,7 @@
         <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
-      创建一课
+      创建两节摄影课
     </span>
   </a>
   
@@ -565,7 +565,7 @@
         <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
-      创建一课
+      创建两节摄影课
     </span>
   </a>
   
@@ -610,9 +610,9 @@
 <div class="grid cards">
 <ul>
 <li>
-<p><strong>写第一课</strong></p>
-<p>从一篇图文教程开始。有视频时再加链接。</p>
-<p><a href="#start">创建一课</a></p>
+<p><strong>按主题整理课程</strong></p>
+<p>创建两节摄影课，按主题查找讲义。</p>
+<p><a href="#start">查看命令实录</a></p>
 </li>
 <li>
 <p><strong>整理视频素材</strong></p>
@@ -636,11 +636,13 @@
 </li>
 </ul>
 </div>
-<h2 id="start">创建一课<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<h2 id="start">创建两节摄影课<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <p>在准备用来存放教程的目录中，用 Python 3.10 或更新版本运行以下命令。</p>
+<p><img alt="用 ChatTutorial 新建两节摄影课，再按主题列出标题和讲义路径" src="assets/examples/photo-lessons.gif" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>ChatTutorial
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"用窗边光拍静物"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s1">'用窗边光拍静物'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">02</span>-angle<span class="w"> </span>--title<span class="w"> </span><span class="s1">'换个角度拍杯子'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo
 </code></pre></div>
 <p>打开 <code>tutorials/photo/01-light/README.md</code>，把模板里的第一步换成“把杯子放到窗边，让光从侧面照进来”。保留首行的 <code>#</code> 和课名，保存后再运行 <code>chattutorial list</code> 就能看到最新标题。</p>
 <p>想把教程放在其他目录，可以给创建和查询命令都加上 <code>--root my-lessons</code>。运行 <code>chattutorial --help</code> 查看帮助。</p>

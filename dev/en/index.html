@@ -370,7 +370,7 @@
         <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
-      Create a lesson
+      Create two photography lessons
     </span>
   </a>
   
@@ -565,7 +565,7 @@
         <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
-      Create a lesson
+      Create two photography lessons
     </span>
   </a>
   
@@ -610,9 +610,9 @@
 <div class="grid cards">
 <ul>
 <li>
-<p><strong>Write your first lesson</strong></p>
-<p>Start with a written guide and add a video later.</p>
-<p><a href="#start">Create a lesson</a></p>
+<p><strong>Group lessons by topic</strong></p>
+<p>Create two photography lessons and find their guides by topic.</p>
+<p><a href="#start">Watch the CLI demo</a></p>
 </li>
 <li>
 <p><strong>Organize video files</strong></p>
@@ -636,11 +636,13 @@
 </li>
 </ul>
 </div>
-<h2 id="start">Create a lesson<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<h2 id="start">Create two photography lessons<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <p>Use Python 3.10 or later. In the directory where you want to keep your collection, run the following commands.</p>
+<p><img alt="ChatTutorial creates two photography lessons and lists their titles and Markdown paths" src="../assets/examples/photo-lessons-en.gif" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>ChatTutorial
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Photograph a still life with window light"</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s1">'Window light'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">02</span>-angle<span class="w"> </span>--title<span class="w"> </span><span class="s1">'Camera angles'</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo
 </code></pre></div>
 <p>Open <code>tutorials/photo/01-light/README.md</code>. Replace the first step in the Chinese template with “Place a cup beside a window so the light falls on it from one side.” Keep the title on the first line after <code>#</code>. Save and run <code>chattutorial list</code> again to see the current title.</p>
 <p>To keep lessons elsewhere, pass <code>--root my-lessons</code> to both commands. Run <code>chattutorial --help</code> for help.</p>
