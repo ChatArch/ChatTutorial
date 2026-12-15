@@ -403,7 +403,7 @@
         <li class="md-nav__item">
   <a href="#topicsidmd" class="md-nav__link">
     <span class="md-ellipsis">
-      专题 topics/&lt;id&gt;.md
+      单元 topics/&lt;id&gt;.md
     </span>
   </a>
   
@@ -419,9 +419,18 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exercisesidmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      练习 exercises/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
-      登录
+      学习进度
     </span>
   </a>
   
@@ -430,7 +439,7 @@
         <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
-      看片结论和留言
+      登录
     </span>
   </a>
   
@@ -439,7 +448,7 @@
         <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
-      意见数据
+      看片结论和留言
     </span>
   </a>
   
@@ -447,6 +456,15 @@
       
         <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      意见数据
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       检查
     </span>
@@ -621,7 +639,7 @@
         <li class="md-nav__item">
   <a href="#topicsidmd" class="md-nav__link">
     <span class="md-ellipsis">
-      专题 topics/&lt;id&gt;.md
+      单元 topics/&lt;id&gt;.md
     </span>
   </a>
   
@@ -637,9 +655,18 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exercisesidmd" class="md-nav__link">
+    <span class="md-ellipsis">
+      练习 exercises/&lt;id&gt;.md
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
-      登录
+      学习进度
     </span>
   </a>
   
@@ -648,7 +675,7 @@
         <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
-      看片结论和留言
+      登录
     </span>
   </a>
   
@@ -657,7 +684,7 @@
         <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
-      意见数据
+      看片结论和留言
     </span>
   </a>
   
@@ -665,6 +692,15 @@
       
         <li class="md-nav__item">
   <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      意见数据
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       检查
     </span>
@@ -698,47 +734,56 @@
 
 <h1 id="_1">教程库格式<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>一个教程库是一个文件夹：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorial.yml          站名、导语、语言、专题顺序、媒体目录、留言服务、状态名
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorial.yml          课名、课程首页的文字、语言、单元顺序、媒体目录、留言服务、状态名
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>tutorial.local.yml    可选，本机覆盖（不进 git），按顶层键覆盖 tutorial.yml
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>topics/&lt;id&gt;.md        一个专题
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>topics/&lt;id&gt;.md        一个单元
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>lessons/&lt;id&gt;.md       一课
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>.chattutorial/        意见数据（不进 git），可用 data: 指到别处
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>exercises/&lt;id&gt;.md     可选，这一课的练习
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>.chattutorial/        意见数据（不进 git），可用 data: 指到别处
 </code></pre></div>
 <p>id 就是文件名去掉 <code>.md</code>，只用字母、数字、<code>-</code> 和 <code>_</code>。</p>
 <h2 id="tutorialyml">tutorial.yml<a class="headerlink" href="#tutorialyml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">示例教程</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">subtitle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">一行副标题</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">intro</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="no">首页的导语，Markdown。</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="no">课程首页课名下面的一两句话，Markdown。</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zh</span><span class="w">                 </span><span class="c1"># zh 或 en，界面文字的语言</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">welcome</span><span class="w">           </span><span class="c1"># 首页“从这里看起”的那一课；默认是第一支有视频的课</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">topics</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">basics</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">practice</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">media</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">media</span><span class="p p-Indicator">]</span><span class="w">           </span><span class="c1"># 媒体目录，相对库目录；也可以用 --media 或 CHATTUTORIAL_MEDIA（多个用路径分隔符）</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nt">statuses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">review</span><span class="p">:</span><span class="w"> </span><span class="nv">待审</span><span class="p p-Indicator">}</span><span class="w">  </span><span class="c1"># 可选，改状态的显示名</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nt">feedback</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">           </span><span class="c1"># false：意见只读</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nt">login</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">header</span><span class="p">:</span><span class="w"> </span><span class="nv">X-Remote-User</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/login</span><span class="p p-Indicator">,</span><span class="nt"> logout_url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/logout</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># 可选，见下</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nt">comments</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">api</span><span class="p">:</span><span class="w"> </span><span class="nv">https</span><span class="p p-Indicator">:</span><span class="nv">//comments.example.org</span><span class="p p-Indicator">,</span><span class="nt"> site</span><span class="p">:</span><span class="w"> </span><span class="nv">example-tutorials</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># 可选，ChatComment 服务</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nt">tags</span><span class="p">:</span><span class="w">                    </span><span class="c1"># 可选，自定义标签组和词表</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">类型</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># 每课至少几个值</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="nt">max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># 至多几个</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">howto</span><span class="p">:</span><span class="w"> </span><span class="nv">操作</span><span class="p p-Indicator">,</span><span class="nt"> concept</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="nv">概念</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">鼠标悬停时显示的说明</span><span class="p p-Indicator">}}</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">level</span><span class="p">:</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">难度</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">primary</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">        </span><span class="c1"># 第一个值是主值：按这一组分组时只用它</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">basic</span><span class="p">:</span><span class="w"> </span><span class="nv">入门</span><span class="p p-Indicator">,</span><span class="nt"> advanced</span><span class="p">:</span><span class="w"> </span><span class="nv">进阶</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">welcome</span><span class="w">           </span><span class="c1"># “开始第 1 课”按钮打开的课；默认是第一支有视频的课</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nt">guide</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">guide.mp4</span><span class="w">         </span><span class="c1"># 可选，导引片，在媒体目录里找；文件在才显示，封面是它旁边同名的图片</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">sections</span><span class="p">:</span><span class="w">                </span><span class="c1"># 可选，课程首页大纲之前的几段文字</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">需要什么基础</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">text</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Markdown 文字，可以有列表。</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="nt">resources</span><span class="p">:</span><span class="w">               </span><span class="c1"># 可选，课程首页最后的链接</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">配套网站</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">'https://example.org/'</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">一句说明</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nt">topics</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">basics</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">practice</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nt">media</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">media</span><span class="p p-Indicator">]</span><span class="w">           </span><span class="c1"># 媒体目录，相对库目录；也可以用 --media 或 CHATTUTORIAL_MEDIA（多个用路径分隔符）</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nt">statuses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">review</span><span class="p">:</span><span class="w"> </span><span class="nv">待审</span><span class="p p-Indicator">}</span><span class="w">  </span><span class="c1"># 可选，改状态的显示名</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nt">feedback</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">           </span><span class="c1"># false：意见只读</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nt">login</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">header</span><span class="p">:</span><span class="w"> </span><span class="nv">X-Remote-User</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/login</span><span class="p p-Indicator">,</span><span class="nt"> logout_url</span><span class="p">:</span><span class="w"> </span><span class="nv">/auth/logout</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># 可选，见下</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nt">comments</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">api</span><span class="p">:</span><span class="w"> </span><span class="nv">https</span><span class="p p-Indicator">:</span><span class="nv">//comments.example.org</span><span class="p p-Indicator">,</span><span class="nt"> site</span><span class="p">:</span><span class="w"> </span><span class="nv">example-tutorials</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># 可选，ChatComment 服务</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nt">tags</span><span class="p">:</span><span class="w">                    </span><span class="c1"># 可选，自定义标签组和词表</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">类型</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span><span class="nt">min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># 每课至少几个值</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">    </span><span class="nt">max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">               </span><span class="c1"># 至多几个</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">howto</span><span class="p">:</span><span class="w"> </span><span class="nv">操作</span><span class="p p-Indicator">,</span><span class="nt"> concept</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="nv">概念</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">鼠标悬停时显示的说明</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="nt">level</span><span class="p">:</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">难度</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span><span class="nt">primary</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">        </span><span class="c1"># 第一个值是主值：按这一组分组时只用它</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">basic</span><span class="p">:</span><span class="w"> </span><span class="nv">入门</span><span class="p p-Indicator">,</span><span class="nt"> advanced</span><span class="p">:</span><span class="w"> </span><span class="nv">进阶</span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p>媒体目录连同子文件夹一起找（按文件名，先找目录本身），所以片库可以按专题分文件夹。</p>
-<h2 id="topicsidmd">专题 topics/&lt;id&gt;.md<a class="headerlink" href="#topicsidmd" title="Permanent link">&para;</a></h2>
+<h2 id="topicsidmd">单元 topics/&lt;id&gt;.md<a class="headerlink" href="#topicsidmd" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>---
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>title: 入门
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>title_en: Basics
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="gu">lessons: [welcome, layout]</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="gu">---</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>专题的导语。
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>summary: 一两句话，写在大纲里单元标题下面。
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="gu">lessons: [welcome, layout]</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="gu">---</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>可选，更长的介绍。
 </code></pre></div>
-<p>一课可以出现在几个专题里。网站的阅读顺序是：专题按 <code>topics</code> 的顺序，课按专题里的顺序，每课只算一次。</p>
+<p>一课可以出现在几个单元里。课程的顺序是：单元按 <code>topics</code> 的顺序，课按单元里的顺序，每课只算一次。</p>
+<p>有视频的课自动编号，例如第 2 单元第 3 课是 2.3。没有视频的课不编号，在单元末尾的“以后会补”里列出课名。没有任何视频的单元不显示。</p>
 <h2 id="lessonsidmd">课 lessons/&lt;id&gt;.md<a class="headerlink" href="#lessonsidmd" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>---
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>title: 欢迎
@@ -750,45 +795,65 @@
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>summary: 一句话简介。
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>cover: welcome-cover.jpg     # 可选；默认是视频旁边同名的 .jpg/.jpeg/.png/.webp
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>tags: {kind: concept, level: [basic]}
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>chapters:
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">-</span><span class="w"> </span>{at: '0:00', title: 开头}
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">-</span><span class="w"> </span>{at: '0:45', title: 小结}
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>links:
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="gu">- {title: 参考页面, url: 'https://example.org/'}</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="gu">---</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>正文（Markdown）。
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>needs: [layout]              # 可选，先看哪几课
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>level: advanced              # 可选，标“进阶”；不写就是主线（core）
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>chapters:
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">-</span><span class="w"> </span>{at: '0:00', title: 开头}
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="k">-</span><span class="w"> </span>{at: '0:45', title: 小结}
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>links:
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="k">-</span><span class="w"> </span>{title: 参考页面, url: 'https://example.org/'}
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>lab:                         # 可选，“动手”：能自己操作的页面
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="gu">- {title: 在线实验, url: 'https://example.org/lab', note: 换一个数再试}</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="gu">---</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>正文（Markdown）。
 </code></pre></div>
 <ul>
 <li>逐句文字取自和视频同名的 <code>.srt</code>：每条字幕的第一行是正文，其余行是副行（比如英文）。</li>
-<li>没有 <code>video</code>，或视频文件找不到的课，只出现在目录、专题和片单里，不出课程页。状态为 <code>accepted</code>、<code>review</code> 的课必须有视频，否则 <code>check</code> 报错。</li>
+<li><code>needs</code> 里的课要存在，并且排在这一课前面。主线的课只能依赖主线的课，这样跳过“进阶”也能顺着看完。<code>check</code> 会查这几条。</li>
+<li>写了 <code>lab</code> 的课显示“动手”，没写的显示 <code>links</code>（“相关页面”）。</li>
+<li>正文里标题是“出处”“参考”“参考文献”或“参考资料”的 <code>##</code> 小节放到练习和动手后面，其余小节在视频下面。</li>
+<li>没有 <code>video</code>，或视频文件找不到的课，只在单元末尾列出课名。状态为 <code>accepted</code>、<code>review</code> 的课必须有视频，否则 <code>check</code> 报错。</li>
 <li>四种状态的默认显示名：已验收、待看、制作中、未开工。</li>
 <li><code>tags</code> 里每一组写一个值或一个列表，只能用词表里的 id；<code>check</code> 报告词表外的值、未知的组、个数不在 min 到 max 之间。</li>
 <li>front matter 里别的键会原样保留，可以给导入脚本记自己的东西。</li>
 </ul>
-<h2 id="_2">登录<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>网站默认只读：看片、看意见都不用登录，提意见、回复、标记、删除要先点右上角的登录图标。<code>login</code> 决定怎样登录：</p>
+<h2 id="exercisesidmd">练习 exercises/&lt;id&gt;.md<a class="headerlink" href="#exercisesidmd" title="Permanent link">&para;</a></h2>
+<p>文件名和课的 id 相同。每个 <code>##</code> 标题是一道题，<code>### 答案</code>（或 <code>### Answer</code>）后面是答案，网页上点开才显示。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gu">## 第 1 题</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>题目，Markdown。
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="gu">### 答案</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>写出步骤。
+</code></pre></div>
+<p><code>check</code> 会报告没有题目、没有答案、或课不存在的练习。</p>
+<h2 id="_2">学习进度<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>看到 90% 或点“学完了”，这一课就打勾。进度和上次看到哪一课只存在访客自己的浏览器里（<code>localStorage</code>），不发给服务器。</p>
+<h2 id="_3">登录<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>网站默认只读：看片、看已有的留言不用登录。登录后才出现校对用的内容：“校对”页（状态数字、筛选、没处理的意见），课页上的状态、日期、标签、看片结论、逐句意见。没登录时，服务器也不发送这些数据。提意见、回复、标记、删除、留言要先点右上角的登录图标。<code>login</code> 决定怎样登录：</p>
 <ul>
 <li>不写：教程库自己的账号，用 <code>chattutorial user add &lt;名字&gt;</code> 建（存在数据目录的 <code>users.json</code>，只存 PBKDF2 散列）。登录后发一个 HttpOnly、SameSite=Strict 的会话 Cookie，会话在服务器内存里，退出或重启后失效。</li>
 <li><code>{header: X-Remote-User, url: …, logout_url: …}</code>：放在登录网关后面，网关验证身份后把用户名放进这个请求头；登录图标链到 <code>url</code>。只用于只能经网关访问的服务，因为请求头按原样采信。</li>
 <li><code>false</code>：不要登录，谁都能编辑（只有自己用的机器）。</li>
 </ul>
 <p>意见和回复记下登录的名字（<code>who</code>）。</p>
-<h2 id="_3">看片结论和留言<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h2 id="_4">看片结论和留言<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ul>
-<li>看片结论：每课最新的一条，“通过”或“要改”，可带一句话，记下是谁、什么时候、当时的视频版本；存在 <code>&lt;数据目录&gt;/verdicts.json</code>，显示在卡片、片单和课页上。课文件里的状态仍由人改。</li>
+<li>看片结论：每课最新的一条，“通过”或“要改”，可带一句话，记下是谁、什么时候、当时的视频版本；存在 <code>&lt;数据目录&gt;/verdicts.json</code>，显示在校对页的卡片和课页上。课文件里的状态仍由人改。</li>
 <li>留言：没有配置 <code>comments</code>（ChatComment）时，用引擎自带的本地留言，每课一个 <code>&lt;数据目录&gt;/comments/&lt;课 id&gt;.json</code>。配置了 ChatComment 就用它。</li>
 <li>两者和逐句意见一样，要登录才能写。</li>
 </ul>
-<h2 id="_4">意见数据<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h2 id="_5">意见数据<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>每课一个 <code>.chattutorial/feedback/&lt;课 id&gt;.json</code>：</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"lesson"</span><span class="p">:</span><span class="w"> </span><span class="s2">"welcome"</span><span class="p">,</span><span class="w"> </span><span class="nt">"comments"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c1a2b3c4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"cue"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"那一句字幕"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"意见"</span><span class="p">,</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"created"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-01T00:00:00Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"media"</span><span class="p">:</span><span class="w"> </span><span class="s2">"写意见时视频文件的修改时间"</span><span class="p">,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"who"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replies"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"who"</span><span class="p">:</span><span class="w"> </span><span class="s2">"author"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"改了"</span><span class="p">,</span><span class="w"> </span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">}]}]}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"lesson"</span><span class="p">:</span><span class="w"> </span><span class="s2">"welcome"</span><span class="p">,</span><span class="w"> </span><span class="nt">"comments"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"c1a2b3c4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"cue"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"quote"</span><span class="p">:</span><span class="w"> </span><span class="s2">"那一句字幕"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"意见"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"open"</span><span class="p">,</span><span class="w"> </span><span class="nt">"created"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-01T00:00:00Z"</span><span class="p">,</span><span class="w"> </span><span class="nt">"media"</span><span class="p">:</span><span class="w"> </span><span class="s2">"写意见时视频文件的修改时间"</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"who"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replies"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"who"</span><span class="p">:</span><span class="w"> </span><span class="s2">"author"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"改了"</span><span class="p">,</span><span class="w"> </span><span class="nt">"at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">}]}]}</span>
 </code></pre></div>
 <p>视频重新剪过以后，意见按 <code>quote</code> 找回它的那一句（同一句出现几次时取离原时间最近的）；那一句改写了就放在原来的时间，并显示写意见时的原句。<code>chattutorial feedback import</code> 读入同样字段的文件（<code>filmTime</code> 视为 <code>media</code>，一条 <code>quote</code> 可以跨几句字幕）。</p>
-<h2 id="_5">检查<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p><code>chattutorial check</code> 报告：缺标题、状态不对、专题里写了不存在的课、不在任何专题里的课（警告）；视频找不到；<code>duration</code> 和视频长度差超过 0.5 秒；字幕读不出或比视频长；时间点乱序或超出视频。有错误时退出码是 1，<code>--strict</code> 把警告也当错误。</p>
+<h2 id="_6">检查<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p><code>chattutorial check</code> 报告：缺标题、状态不对、单元里写了不存在的课、不在任何单元里的课（警告）；<code>needs</code> 和练习的问题；导引片找不到（警告）；视频找不到；<code>duration</code> 和视频长度差超过 0.5 秒；字幕读不出或比视频长；时间点乱序或超出视频。有错误时退出码是 1，<code>--strict</code> 把警告也当错误。</p>
 
 
 
