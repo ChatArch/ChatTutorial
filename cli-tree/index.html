@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://arch.gh.wzhecnu.cn/ChatTutorial/cli-tree/">
       
       
-        <link rel="prev" href="..">
+        <link rel="prev" href="../library-format/">
       
       
         <link rel="next" href="../capability-map/">
@@ -231,6 +231,25 @@
   
   
   
+  
+    <li class="md-tabs__item">
+      <a href="../library-format/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  教程库格式
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
   
   
@@ -320,6 +339,28 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    教程库格式
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -341,10 +382,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -357,8 +398,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             命令与接口
           </label>
@@ -424,6 +465,15 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       创建和查找教程
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      建网站、看片和处理意见
     </span>
   </a>
   
@@ -536,6 +586,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      建网站、看片和处理意见
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       完整命令树
@@ -569,6 +628,7 @@
 
 
 <h1 id="_1">命令行<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><code>new</code> 和 <code>list</code> 管理一课一个文件夹的图文教程。<code>init</code>、<code>check</code>、<code>serve</code>、<code>feedback</code> 和 <code>user</code> 用于<a href="#site">教程网站</a>。</p>
 <h2 id="_2">创建和查找教程<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"用窗边光拍静物"</span><span class="w"> </span>--video<span class="w"> </span>https://example.org/watch/1
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo<span class="w"> </span>--json
@@ -615,15 +675,76 @@
 </tr>
 </tbody>
 </table>
+<h2 id="site">建网站、看片和处理意见<a class="headerlink" href="#site" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial<span class="w"> </span>init<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chattutorial<span class="w"> </span>check<span class="w"> </span>-L<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>chattutorial<span class="w"> </span>serve<span class="w"> </span>-L<span class="w"> </span>my-tutorials
+</code></pre></div>
+<p>这些命令读写有 <code>tutorial.yml</code> 的教程库，格式见<a href="../library-format/">教程库格式</a>。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init [TARGET]</code></td>
+<td>在 TARGET（默认当前目录）建一个示例库；已有 <code>tutorial.yml</code> 时要 <code>--force</code></td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>检查格式、视频文件、时长（<code>--tolerance</code>，默认 0.5 秒）、字幕和时间点；有错误时退出码 1，<code>--strict</code> 把警告也算上</td>
+</tr>
+<tr>
+<td><code>serve</code></td>
+<td>启动网站，默认 <code>127.0.0.1:10387</code>；网站默认只读，登录后才能编辑；<code>--read-only</code> 不提供登录</td>
+</tr>
+<tr>
+<td><code>user add/list/remove</code></td>
+<td>管理能在网站上登录编辑的账号（存在数据目录的 <code>users.json</code>，只存口令散列）</td>
+</tr>
+<tr>
+<td><code>feedback list [LESSON]</code></td>
+<td>列出未处理的意见（<code>--all</code> 含已处理），带当前对应的那一句</td>
+</tr>
+<tr>
+<td><code>feedback reply LESSON ID TEXT</code></td>
+<td>回复一条意见，<code>--done</code> 同时标为已处理，<code>--who</code> 回复人（默认 author）</td>
+</tr>
+<tr>
+<td><code>feedback done LESSON ID</code></td>
+<td>标为已处理，<code>--reopen</code> 重新打开</td>
+</tr>
+<tr>
+<td><code>feedback import LESSON FILE</code></td>
+<td>读入意见 JSON，按 id 去重</td>
+</tr>
+</tbody>
+</table>
+<p><code>-L/--library</code> 指教程库目录（默认当前目录）；<code>--media</code> 加一个媒体目录，可以写多次，排在配置的目录前面。</p>
 <h2 id="_3">完整命令树<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>用 <code>chattutorial --tree</code> 查看下列命令，<code>--tree-brief</code> 会隐藏参数。单条命令的具体用法见 <code>chattutorial new --help</code> 和 <code>chattutorial list --help</code>。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── --help  # Show this message and exit.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── --version  # Show the version and exit.
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── --tree  # Print the registered CLI tree and exit.
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+<p>用 <code>chattutorial --tree</code> 查看下列命令，<code>--tree-brief</code> 会隐藏参数。单条命令的具体用法用 <code>--help</code> 查看，例如 <code>chattutorial new --help</code>、<code>chattutorial feedback list --help</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>chattutorial
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>├── --help  # Show this message and exit.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>├── --version  # Show the version and exit.
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├── --tree  # Print the registered CLI tree and exit.
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── check [--library LIBRARY] [--media MEDIA] [--tolerance TOLERANCE] [--strict]  # Check the library's format, media files, durations and chapters.
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── feedback  # Read and answer sentence feedback.
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>│   ├── done &lt;LESSON&gt; &lt;COMMENT-ID&gt; [--library LIBRARY] [--reopen]  # Mark a comment done (or open again).
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>│   ├── import &lt;LESSON&gt; &lt;SOURCE&gt; [--library LIBRARY]  # Merge a review JSON file (comments with at, quote, body, status, replies) into LESSON.
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>│   ├── list [LESSON] [--library LIBRARY] [--media MEDIA] [--all]  # List open comments (of one LESSON, or of every lesson).
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>│   └── reply &lt;LESSON&gt; &lt;COMMENT-ID&gt; &lt;TEXT&gt; [--library LIBRARY] [--done] [--who WHO]  # Reply to a comment (and optionally mark it done).
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>├── init [TARGET] [--force]  # Create an example library in TARGET.
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>├── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>├── serve [--library LIBRARY] [--media MEDIA] [--host HOST] [--port PORT] [--read-only]  # Serve the site for a library.
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>└── user  # Accounts that may edit on the site (stored in the library's data folder).
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    ├── add &lt;NAME&gt; [--library LIBRARY] [--password-stdin]  # Add an account, or set a new password for it.
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    ├── list [--library LIBRARY]  # List the accounts.
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    └── remove &lt;NAME&gt; [--library LIBRARY]  # Remove an account.
 </code></pre></div>
 
 

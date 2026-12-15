@@ -231,6 +231,25 @@
   
   
   
+  
+    <li class="md-tabs__item">
+      <a href="../library-format/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  教程库格式
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
   
   
@@ -320,6 +339,28 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    教程库格式
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -341,10 +382,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -357,8 +398,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             命令与接口
           </label>
@@ -446,16 +487,40 @@
         <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
+      图文教程
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="图文教程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
       文件怎么放
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#video" class="md-nav__link">
     <span class="md-ellipsis">
       管理视频和原片
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      教程网站
     </span>
   </a>
   
@@ -529,16 +594,40 @@
         <li class="md-nav__item">
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
+      图文教程
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="图文教程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
       文件怎么放
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#video" class="md-nav__link">
     <span class="md-ellipsis">
       管理视频和原片
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      教程网站
     </span>
   </a>
   
@@ -569,6 +658,8 @@
 
 
 <h1 id="_1">教程与素材管理<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>先是一课一个文件夹的图文教程，后面是<a href="#site">教程网站</a>。</p>
+<h2 id="_2">图文教程<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -605,7 +696,7 @@
 </tr>
 </tbody>
 </table>
-<h2 id="_2">文件怎么放<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h3 id="_3">文件怎么放<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tutorials/
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>└── photo/
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    └── 02-angle/
@@ -613,7 +704,7 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        └── media/
 </code></pre></div>
 <p>主题和教程目录名以字母、中文或数字开头，后面还可用连字符和下划线。按目录名排序时，<code>01-light</code>、<code>02-angle</code> 这样的编号能保留授课顺序。每份讲义的第一行要用 <code># 课名</code>，否则清单会跳过这份文件。</p>
-<h2 id="video">管理视频和原片<a class="headerlink" href="#video" title="Permanent link">&para;</a></h2>
+<h3 id="video">管理视频和原片<a class="headerlink" href="#video" title="Permanent link">&para;</a></h3>
 <p>录制完成后，把原片放进该课的 <code>media/</code>。有了公开视频地址，可以在讲义标题下单独写一行观看链接。将示例地址和时间换成实际内容，保留链接文字“观看视频”，清单会读取第一条符合格式的链接。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[<span class="nt">观看视频</span>](<span class="na">https://example.org/videos/angle</span>)
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
@@ -627,6 +718,64 @@
 <p class="admonition-title">原片和公开插图</p>
 <p>新建教程时，工具会在 <code>media/</code> 中写入 <code>.gitignore</code>，防止原片被普通的 Git 操作加入提交。公开前仍要检查待提交文件。要和读者分享的插图可以保存在讲义旁的 <code>images/</code>，再用相对路径引用。</p>
 </div>
+<h2 id="site">教程网站<a class="headerlink" href="#site" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>入口</th>
+<th>Python 模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教程库格式：专题、课、总配置、本机覆盖</td>
+<td><a href="../library-format/">教程库格式</a></td>
+<td><code>chattutorial.site.library</code></td>
+</tr>
+<tr>
+<td>示例库</td>
+<td><code>chattutorial init</code></td>
+<td><code>chattutorial.site.scaffold</code></td>
+</tr>
+<tr>
+<td>检查格式、视频、时长、字幕、时间点和标签</td>
+<td><code>chattutorial check</code></td>
+<td><code>chattutorial.site.check</code></td>
+</tr>
+<tr>
+<td>首页卡片、片单、课页（播放、时间点、逐句跳转）</td>
+<td><code>chattutorial serve</code></td>
+<td><code>chattutorial.site.server</code></td>
+</tr>
+<tr>
+<td>标签组和词表，首页筛选与分组</td>
+<td><code>tutorial.yml</code> 的 <code>tags</code></td>
+<td><code>chattutorial.site.library</code></td>
+</tr>
+<tr>
+<td>逐句意见：提、回复、已处理、按原句找回位置、导入</td>
+<td>课页，<code>chattutorial feedback …</code></td>
+<td><code>chattutorial.site.feedback</code></td>
+</tr>
+<tr>
+<td>看片结论和本地留言</td>
+<td>课页</td>
+<td><code>chattutorial.site.notes</code></td>
+</tr>
+<tr>
+<td>改用 ChatComment 留言，每课一个讨论串</td>
+<td><code>tutorial.yml</code> 的 <code>comments</code></td>
+<td></td>
+</tr>
+<tr>
+<td>登录后才能编辑：自己的账号，或登录网关</td>
+<td><code>chattutorial user …</code>，<code>tutorial.yml</code> 的 <code>login</code></td>
+<td><code>chattutorial.site.auth</code></td>
+</tr>
+</tbody>
+</table>
+<p>网站不转码视频，也不读取 <code>new</code> 建的图文教程。登录后的账号权限相同，不分角色。</p>
 
 
 
