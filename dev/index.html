@@ -12,7 +12,7 @@
       
       
       
-        <link rel="next" href="cli-tree/">
+        <link rel="next" href="library-format/">
       
       
       <link rel="icon" href="assets/images/favicon.png">
@@ -232,6 +232,25 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="library-format/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  教程库格式
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -357,10 +376,41 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      建一个教程网站
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="library-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    教程库格式
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -387,10 +437,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
             
   
   
@@ -403,8 +453,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             命令与接口
           </label>
@@ -521,6 +571,15 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      建一个教程网站
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -547,6 +606,7 @@
 
 <h1 id="chattutorial">ChatTutorial<a class="headerlink" href="#chattutorial" title="Permanent link">&para;</a></h1>
 <p>把自编教程按主题放在电脑上。每课都有一个独立的文件夹，用 Markdown 写步骤、插图和练习，也可以附上公开视频链接和章节时间点。</p>
+<p>也可以用 <code>tutorial.yml</code> 建一个教程网站，在浏览器里看片、逐句提意见。两种用法的文件格式不同，可以只用其中一种。</p>
 <div class="grid cards">
 <ul>
 <li>
@@ -569,6 +629,11 @@
 <p>读取每课的标题、视频地址和文件路径。</p>
 <p><a href="interface-tree/">查看 Python 接口</a></p>
 </li>
+<li>
+<p><strong>建一个教程网站</strong></p>
+<p>看片、跳转、逐句提意见，登录后编辑。</p>
+<p><a href="#site">启动网站</a></p>
+</li>
 </ul>
 </div>
 <h2 id="start">创建一课<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
@@ -579,6 +644,14 @@
 </code></pre></div>
 <p>打开 <code>tutorials/photo/01-light/README.md</code>，把模板里的第一步换成“把杯子放到窗边，让光从侧面照进来”。保留首行的 <code>#</code> 和课名，保存后再运行 <code>chattutorial list</code> 就能看到最新标题。</p>
 <p>想把教程放在其他目录，可以给创建和查询命令都加上 <code>--root my-lessons</code>。运行 <code>chattutorial --help</code> 查看帮助。</p>
+<h2 id="site">建一个教程网站<a class="headerlink" href="#site" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial<span class="w"> </span>init<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chattutorial<span class="w"> </span>check<span class="w"> </span>-L<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>chattutorial<span class="w"> </span>serve<span class="w"> </span>-L<span class="w"> </span>my-tutorials<span class="w">      </span><span class="c1"># http://127.0.0.1:10387/</span>
+</code></pre></div>
+<p><code>init</code> 建一个示例教程库，<code>check</code> 检查格式和视频文件，<code>serve</code> 启动网站。把视频和同名的 <code>.srt</code> 字幕放进媒体目录，再在 <code>lessons/</code> 里为每课写一个 Markdown 文件。</p>
+<p>网站默认只读。要提意见或编辑，先运行 <code>chattutorial user add &lt;名字&gt; -L my-tutorials</code> 建账号，再从网页右上角登录。</p>
+<p>接着看<a href="library-format/">教程库格式</a>、<a href="capability-map/#site">网站的功能</a>和<a href="cli-tree/#site">网站命令</a>。</p>
 
 
 

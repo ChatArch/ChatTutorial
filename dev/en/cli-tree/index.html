@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://arch.gh.wzhecnu.cn/ChatTutorial/dev/en/cli-tree/">
       
       
-        <link rel="prev" href="../">
+        <link rel="prev" href="../library-format/">
       
       
         <link rel="next" href="../capability-map/">
@@ -231,6 +231,25 @@
   
   
   
+  
+    <li class="md-tabs__item">
+      <a href="../library-format/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Library format
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
   
   
@@ -320,6 +339,28 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Library format
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -341,10 +382,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -357,8 +398,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             Commands and APIs
           </label>
@@ -424,6 +465,15 @@
   <a href="#create-and-find-lessons" class="md-nav__link">
     <span class="md-ellipsis">
       Create and find lessons
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build the site and handle feedback
     </span>
   </a>
   
@@ -536,6 +586,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#site" class="md-nav__link">
+    <span class="md-ellipsis">
+      Build the site and handle feedback
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#full-command-tree" class="md-nav__link">
     <span class="md-ellipsis">
       Full command tree
@@ -569,6 +628,7 @@
 
 
 <h1 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h1>
+<p><code>new</code> and <code>list</code> manage Markdown lessons, one folder each. <code>init</code>, <code>check</code>, <code>serve</code>, <code>feedback</code> and <code>user</code> are for the <a href="#site">tutorial site</a>.</p>
 <h2 id="create-and-find-lessons">Create and find lessons<a class="headerlink" href="#create-and-find-lessons" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>chattutorial<span class="w"> </span>new<span class="w"> </span>photo<span class="w"> </span><span class="m">01</span>-light<span class="w"> </span>--title<span class="w"> </span><span class="s2">"Window light"</span><span class="w"> </span>--video<span class="w"> </span>https://example.org/watch/1
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>chattutorial<span class="w"> </span>list<span class="w"> </span>--topic<span class="w"> </span>photo<span class="w"> </span>--json
@@ -615,15 +675,76 @@
 </tr>
 </tbody>
 </table>
+<h2 id="site">Build the site and handle feedback<a class="headerlink" href="#site" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial<span class="w"> </span>init<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chattutorial<span class="w"> </span>check<span class="w"> </span>-L<span class="w"> </span>my-tutorials
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>chattutorial<span class="w"> </span>serve<span class="w"> </span>-L<span class="w"> </span>my-tutorials
+</code></pre></div>
+<p>These commands work on a library with a <code>tutorial.yml</code>. See the <a href="../library-format/">library format</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init [TARGET]</code></td>
+<td>Create an example library in TARGET (default: here); <code>--force</code> overwrites an existing <code>tutorial.yml</code></td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>Check format, video files, durations (<code>--tolerance</code>, default 0.5 s), subtitles and chapters; exit 1 on errors, <code>--strict</code> counts warnings</td>
+</tr>
+<tr>
+<td><code>serve</code></td>
+<td>Serve the site, default <code>127.0.0.1:10387</code>; read-only until someone logs in; <code>--read-only</code> offers no login</td>
+</tr>
+<tr>
+<td><code>user add/list/remove</code></td>
+<td>Accounts that may log in and edit (in the data folder's <code>users.json</code>, hashes only)</td>
+</tr>
+<tr>
+<td><code>feedback list [LESSON]</code></td>
+<td>Open comments (<code>--all</code> includes done ones) with the line each belongs to now</td>
+</tr>
+<tr>
+<td><code>feedback reply LESSON ID TEXT</code></td>
+<td>Reply; <code>--done</code> also marks it done, <code>--who</code> names the replier (default author)</td>
+</tr>
+<tr>
+<td><code>feedback done LESSON ID</code></td>
+<td>Mark done; <code>--reopen</code> opens it again</td>
+</tr>
+<tr>
+<td><code>feedback import LESSON FILE</code></td>
+<td>Merge a feedback JSON file, skipping ids already present</td>
+</tr>
+</tbody>
+</table>
+<p><code>-L/--library</code> is the library folder (default: here); <code>--media</code> adds a media folder (repeatable), searched before the configured ones.</p>
 <h2 id="full-command-tree">Full command tree<a class="headerlink" href="#full-command-tree" title="Permanent link">&para;</a></h2>
-<p>Use <code>chattutorial --tree</code> to print the tree below, or <code>--tree-brief</code> to hide parameters. See <code>chattutorial new --help</code> and <code>chattutorial list --help</code> for details.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chattutorial
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── --help  # Show this message and exit.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── --version  # Show the version and exit.
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── --tree  # Print the registered CLI tree and exit.
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>└── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+<p>Use <code>chattutorial --tree</code> to print the tree below, or <code>--tree-brief</code> to hide parameters. Add <code>--help</code> to any command for details, for example <code>chattutorial new --help</code> or <code>chattutorial feedback list --help</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>chattutorial
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>├── --help  # Show this message and exit.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>├── --version  # Show the version and exit.
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├── --tree  # Print the registered CLI tree and exit.
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── check [--library LIBRARY] [--media MEDIA] [--tolerance TOLERANCE] [--strict]  # Check the library's format, media files, durations and chapters.
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── feedback  # Read and answer sentence feedback.
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>│   ├── done &lt;LESSON&gt; &lt;COMMENT-ID&gt; [--library LIBRARY] [--reopen]  # Mark a comment done (or open again).
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>│   ├── import &lt;LESSON&gt; &lt;SOURCE&gt; [--library LIBRARY]  # Merge a review JSON file (comments with at, quote, body, status, replies) into LESSON.
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>│   ├── list [LESSON] [--library LIBRARY] [--media MEDIA] [--all]  # List open comments (of one LESSON, or of every lesson).
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>│   └── reply &lt;LESSON&gt; &lt;COMMENT-ID&gt; &lt;TEXT&gt; [--library LIBRARY] [--done] [--who WHO]  # Reply to a comment (and optionally mark it done).
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>├── init [TARGET] [--force]  # Create an example library in TARGET.
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>├── list [--topic TOPIC] [--json] [--root ROOT]  # List tutorials by topic and slug, including video links.
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>├── new [TOPIC] [SLUG] [--title TITLE] [--video VIDEO] [--root ROOT] [--interactive]  # Create a lesson with a Markdown outline and a local media folder.
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>├── serve [--library LIBRARY] [--media MEDIA] [--host HOST] [--port PORT] [--read-only]  # Serve the site for a library.
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>└── user  # Accounts that may edit on the site (stored in the library's data folder).
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    ├── add &lt;NAME&gt; [--library LIBRARY] [--password-stdin]  # Add an account, or set a new password for it.
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    ├── list [--library LIBRARY]  # List the accounts.
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    └── remove &lt;NAME&gt; [--library LIBRARY]  # Remove an account.
 </code></pre></div>
 
 
