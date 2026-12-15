@@ -1,7 +1,7 @@
 """A small Markdown subset to HTML, enough for lesson and topic text.
 
 Supported: ``#``–``####`` headings, paragraphs, ``-``/``*`` and ``1.`` lists, ``>`` quotes, fenced code, ``**bold**``,
-``*italic*``, ``` `code` ```, ``[text](url)``. Everything else is escaped text. Links are limited to http(s),
+``*italic*``, ``` `code` ```, ``[text](url)``, and Pandoc's ``x^2^`` and ``a~i~`` (no spaces inside). Everything else is escaped text. Links are limited to http(s),
 relative paths and in-page anchors.
 """
 
@@ -28,11 +28,14 @@ def _inline(text: str) -> str:
             if not _SAFE_URL.match(url):
                 return m.group(0)
             ext = ' rel="noopener" target="_blank"' if url.startswith("http") else ""
-            return f'<a href="{html.escape(url)}"{ext}>{m.group(1)}</a>'
+            href = html.escape(url).replace("^", "&#94;").replace("~", "&#126;")      # not superscript or subscript marks
+            return f'<a href="{href}"{ext}>{m.group(1)}</a>'
 
         s = _LINK.sub(link, s)
         s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
         s = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)", r"<em>\1</em>", s)
+        s = re.sub(r"\^([^\s^]+)\^", r"<sup>\1</sup>", s)
+        s = re.sub(r"(?<!~)~([^\s~]+)~(?!~)", r"<sub>\1</sub>", s)
         out.append(s)
     return "".join(out)
 

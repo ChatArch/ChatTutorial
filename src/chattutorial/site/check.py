@@ -31,7 +31,7 @@ def check_course(lib: Library) -> list[Issue]:
             if lesson.level == "core" and other.level != "core":
                 issues.append(Issue("error", where, f"is on the main line but needs the advanced lesson {lid!r}"))
     if lib.config.get("guide") and lib.guide is None:
-        issues.append(Issue("warning", "tutorial.yml", f"guide {str(lib.config['guide'])!r} not found in the media folders"))
+        issues.append(Issue("warning", "tutorial.yml", f"guide {str(lib.guide_config.get('file'))!r} not found in the media folders"))
     return issues
 
 

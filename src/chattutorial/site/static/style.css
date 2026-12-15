@@ -66,6 +66,7 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 .page h1 { margin: 0 0 6px; font-size: 27px; }
 .crumb { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
 .prose { max-width: 720px; }
+sup, sub { font-size: 0.75em; line-height: 0; }
 .prose p { margin: .5em 0; }
 
 /* course page: what it is about, then the syllabus */
@@ -75,7 +76,9 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 .facts { margin: 8px 0 16px; }
 .go { display: inline-block; max-width: 100%; padding: 8px 18px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; }
 .go:hover { text-decoration: none; opacity: .92; }
-.guide { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0 0 26px; background: #000; border-radius: var(--radius); }
+.guide { margin: 26px 0; }
+.guide h2 { margin: 0 0 10px; font-size: 18px; }
+.guide video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); }
 .about section { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
 .about h2 { margin: 0; font-size: 17px; line-height: 1.55; }
 .about .prose > :first-child { margin-top: 0; }
@@ -117,7 +120,7 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 /* lesson page */
 .lesson-head { margin-bottom: 14px; }
 .lesson-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 4px 0 0; font-size: 14px; }
-.lesson-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: start; }
+.lesson-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; }
 .stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); }
 .bar { position: relative; height: 14px; margin: 8px 0 6px; background: var(--surface-2); border-radius: 4px; cursor: pointer; }
 .bar .seg { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--surface); }
@@ -132,6 +135,7 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 button.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--bg) !important; }
 .stage-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .keys { font-size: 12.5px; }
+@media (pointer: coarse) { .keys { display: none; } }
 .summary { font-size: 16px; margin: 14px 0 6px; }
 .composer { border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px; background: var(--surface); margin-bottom: 12px; }
 .composer .where { font-size: 13.5px; margin-bottom: 6px; }
@@ -139,7 +143,8 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; paddi
 .row, .acts { display: flex; gap: 8px; margin-top: 6px; }
 button.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; }
 
-.side { position: sticky; top: calc(var(--topbar-h) + 14px); display: flex; flex-direction: column; max-height: calc(100vh - var(--topbar-h) - 28px);
+/* As tall as the player beside it: its own content does not count, the pane scrolls. */
+.side { contain: size; display: flex; flex-direction: column;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px; border-bottom: 1px solid var(--line); }
 .tabs .opts { margin-left: auto; display: flex; gap: 10px; font-size: 12.5px; color: var(--muted); }
@@ -200,7 +205,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 
 @media (max-width: 1100px) {
   .lesson-grid { grid-template-columns: minmax(0, 1fr); }
-  .side { position: static; max-height: 520px; }
+  .side { contain: none; max-height: 520px; }
 }
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 14px; }

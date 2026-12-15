@@ -22,7 +22,7 @@ intro: |
   A sentence or two under the course title, in Markdown.
 lang: en                 # zh or en: the interface language
 start: welcome           # the lesson behind the "Start lesson 1" button; default: the first lesson with a video
-guide: guide.mp4         # optional introduction film, looked up in the media folders; shown once the file is there
+guide: {file: guide.mp4, title: Watch this first}   # optional introduction film and its heading (a plain file name works too); looked up in the media folders, shown once the file is there
 sections:                # optional text on the course page, before the syllabus
 - title: What you need
   text: Markdown text, lists included.
@@ -95,6 +95,7 @@ The text, in Markdown.
   second line (a translation, say).
 - Lessons in `needs` must exist and come earlier. A lesson of the main line may need only lessons of the main line, so
   the course still works without the advanced lessons. `check` tests this.
+- Besides the usual Markdown, the text may use Pandoc's superscripts `x^2^` and subscripts `a~i~` (no spaces inside).
 - A lesson with `lab` shows "Try it"; one without shows its `links` as "Related pages".
 - `## ` sections of the text titled "Sources", "References" or "Further reading" go after the exercises and the lab; the
   other sections stay under the video.

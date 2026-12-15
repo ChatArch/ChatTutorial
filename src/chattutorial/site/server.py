@@ -94,7 +94,7 @@ def site_data(lib: Library, read_only: bool = False, user: str | None = None) ->
         "intro": render(str(lib.config.get("intro") or "")), "lang": lib.lang,
         "sections": [{"title": str(x["title"]), "html": render(str(x["text"]))} for x in lib.config.get("sections") or []],
         "resources": lib.config.get("resources") or [],
-        "guide": {"media": _mtime(lib.guide), "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None,
+        "guide": {"title": lib.guide_config.get("title"), "media": _mtime(lib.guide), "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None,
         "start": lib.config.get("start") or (lib.sequence() or [None])[0],
         "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "summary": t.summary, "intro": render(t.body.strip()),
                     "lessons": t.lessons} for t in lib.topic_order()],

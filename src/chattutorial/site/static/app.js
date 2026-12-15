@@ -28,7 +28,7 @@ const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeEle
 
 const WORDS = {
   zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录',
-    begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
+    begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
     span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} 小时${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分钟`; }, learned: n => `学过 ${n} 课`,
     progressNote: '看到 90% 或点“学完了”就会打勾。进度只存在你自己的浏览器里，换一台设备看不到。', clearProgress: '清除进度', confirmClear: '清除这个浏览器里的学习进度？',
     resources: '配套的网站', needs: '先看过：', exercises: '练习', showAnswer: '看答案', lab: '动手', finish: '学完了', finished: '已学完', unfinish: '撤销',
@@ -43,7 +43,7 @@ const WORDS = {
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
   en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents',
-    begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
+    begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
     span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; }, learned: n => `${n} done`,
     progressNote: 'A lesson is ticked when you have watched 90% of it or press “Mark as done”. Progress is kept in this browser only.', clearProgress: 'Clear progress', confirmClear: 'Clear the progress kept in this browser?',
     resources: 'Companion sites', needs: 'Watch first: ', exercises: 'Exercises', showAnswer: 'Show answer', lab: 'Try it', finish: 'Mark as done', finished: 'Done', unfinish: 'Undo',
@@ -193,8 +193,8 @@ function course(unit) {
       S.intro ? h('div', {class: 'prose lead', html: S.intro}) : null,
       h('p', {class: 'dim facts'}, [W.count(seq.length), W.span(total(seq)), done ? W.learned(done) : null].filter(Boolean).join(' · ')),
       go),
-    S.guide ? h('video', {class: 'guide', controls: true, preload: 'metadata', playsinline: true, src: `/guide?v=${encodeURIComponent(S.guide.media)}`,
-      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null}) : null,
+    S.guide ? h('section', {class: 'guide'}, h('h2', {}, S.guide.title || W.guide), h('video', {controls: true, preload: 'metadata', playsinline: true, src: `/guide?v=${encodeURIComponent(S.guide.media)}`,
+      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null})) : null,
     S.sections.length ? h('div', {class: 'about'}, S.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))) : null,
     h('section', {class: 'syllabus'}, h('h2', {class: 'section-title'}, W.syllabus),
       h('p', {class: 'dim note'}, W.progressNote, started ? [' ', h('button', {class: 'link', type: 'button', onclick: () => { if (confirm(W.confirmClear)) { progress.clear(); course(null); } }}, W.clearProgress)] : null),

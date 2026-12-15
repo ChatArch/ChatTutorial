@@ -187,3 +187,11 @@ def test_exercises_and_sources(tmp_path):
     (root / "exercises" / "nobody.md").write_text(text, encoding="utf-8")
     messages = [str(i) for i in check(load(root)) if i.level == "error"]
     assert messages == ["error: exercises/nobody.md: unknown lesson 'nobody'", "error: exercises/welcome.md: '一' has no answer"]
+
+
+def test_superscripts_and_subscripts():
+    assert render("a^(p−1)/2^ 和 L~N~[1/2]，**2^10^**") == (
+        "<p>a<sup>(p−1)/2</sup> 和 L<sub>N</sub>[1/2]，<strong>2<sup>10</sup></strong></p>")
+    assert render("`a^2^`，2 ^ 3 ^ 4，~~x~~，~ y ~") == "<p><code>a^2^</code>，2 ^ 3 ^ 4，~~x~~，~ y ~</p>"
+    assert render("[书](https://example.org/~a/~b)") == (
+        '<p><a href="https://example.org/&#126;a/&#126;b" rel="noopener" target="_blank">书</a></p>')
