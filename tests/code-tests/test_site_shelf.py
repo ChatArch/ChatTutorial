@@ -88,6 +88,10 @@ def test_shelf_and_courses(site):
     assert shelf["title"] == "教材" and shelf["single"] is False and shelf["default"] == "films" and shelf["langs"] == ["zh", "en"]
     films, book = shelf["courses"]
     assert shelf["github"] == "https://github.com/example/site"
+    # another site beside the courses: a card that leads out; a cover that is not in assets/ is left out
+    assert shelf["sites"] == [{"kind": "site", "form": "reading", "url": "https://example.org/kb", "cover": None, "title": "知识库",
+                               "subtitle": "", "summary": "", "label": "知识库", "audience": "", "size": ""}]
+    assert status(base + "/site-assets/../site.yml") == 404 and status(base + "/site-assets/none.png") == 404
     assert (films["id"], films["kind"], films["lessons"], films["langs"]) == ("films", "lessons", 1, ["zh"])
     assert (book["id"], book["kind"], book["parts"], book["chapters"], book["title"]) == ("book", "book", 2, 2, "示例书")
     assert data(base + "/api/shelf?lang=en")["courses"][1]["title"] == "Sample book"

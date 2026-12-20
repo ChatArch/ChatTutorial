@@ -180,6 +180,7 @@ login: …                 # 可选，整个站的登录方式，写法同上；
 - 账号归站点，存在站点文件夹的 `.chattutorial/`；意见、结论、留言仍存在各门课自己的数据目录里。学习进度按课分开存在浏览器里。
 - `check`、`serve`、`user` 的 `-L` 给站点文件夹；`feedback` 的 `-L` 给那门课的文件夹。
 - `site.local.yml` 是本机覆盖，不进 git。课的 `title`、`subtitle`、`intro` 也可以分语言写；站点首页是多出来的一个地址，课程页的版式和只有一门课时一样，导航里多一项“全部课程”。首页不展开各课的目录：每门课一张卡片，写定位、适合谁（课的 `audience`）、规模和入口；读过的课在卡片上方有“接着上次”；`site.yml` 的 `updates`（每项 `date` 和 `text`）是“最近更新”；课有封面就放在卡片顶上（影片课取导引片的封面，书取 `cover: assets/<文件>`）。`site.yml` 里的 `sections`（每项 `title` 和 `text`，Markdown）排在卡片下面，`resources`（`title`、`url`、`note`）是页尾的链接。卡片上的一句话取 `summary`，没有就取 `intro`；卡片顶上的小字取课的 `label`（例如“专题”“教材”），没有就写课的种类。
+- 首页分两部分：图文（书稿课）和视频（影片课）。`site.yml` 的 `sites` 可以把别的网站也列成卡片（`title`、`url` 必填，可写 `label`、`subtitle`、`summary`、`audience`、`size`、`cover`，`form: films` 时归到视频），点了在新标签页打开；`cover` 是站点文件夹 `assets/` 里的图片。
 - `site.yml`（只有一门课时是 `tutorial.yml`）里写 `github: https://github.com/<组织>/<仓库>`，顶栏就多一个 GitHub 标志，链接到那里。
 
 ## 书稿课

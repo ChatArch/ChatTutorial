@@ -66,7 +66,7 @@ const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : '
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程', openCourse: '进入课程', openBook: '打开这本书', pickUp: '接着上次', audience: '适合', size: '规模', updates: '最近更新', statCourses: '门课', statFilms: '支讲解影片', statChapters: '章教材正文',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程', openCourse: '进入课程', openBook: '打开这本书', pickUp: '接着上次', audience: '适合', size: '规模', updates: '最近更新', statReading: '份图文教材', reading: '图文', readingNote: '教材和知识库，按章节读', films: '视频', filmsNote: '配套的讲解影片，一课一支', openSite: '打开网站', statFilms: '支讲解影片', statChapters: '章教材正文',
     kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
     startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
@@ -86,7 +86,7 @@ const WORDS = {
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses', openCourse: 'Open the course', openBook: 'Open the book', pickUp: 'Pick up where you left off', audience: 'For', size: 'Size', updates: 'What is new', statCourses: 'courses', statFilms: 'films', statChapters: 'textbook chapters',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses', openCourse: 'Open the course', openBook: 'Open the book', pickUp: 'Pick up where you left off', audience: 'For', size: 'Size', updates: 'What is new', statReading: 'texts to read', reading: 'To read', readingNote: 'Textbooks and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The films that go with them, one a lesson', openSite: 'Open the site', statFilms: 'films', statChapters: 'textbook chapters',
     kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
     startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
@@ -294,26 +294,38 @@ function catalogue(shelf) {
   const page = (c, id) => `#/c/${c.id}/${c.kind === 'book' ? 'read' : 'lesson'}/${id}`;
   openToc(false);
   toc.replaceChildren();
-  const card = c => h('li', {}, h('article', {class: 'course-card'},
-    c.cover ? h('a', {class: 'course-cover', href: `#/c/${c.id}`, tabindex: -1, 'aria-hidden': true}, h('img', {src: c.cover, alt: '', loading: 'lazy'})) : null,
-    h('div', {class: 'course-body'},
-      h('span', {class: 'course-label'}, c.label || W.kinds[c.kind]),
-      h('h2', {}, h('a', {href: `#/c/${c.id}`}, c.title)),
-      c.subtitle ? h('p', {class: 'course-sub'}, c.subtitle) : null,
-      c.summary ? h('p', {class: 'course-sum'}, c.summary) : null,
-      h('dl', {class: 'course-facts'},
-        c.audience ? [h('dt', {}, W.audience), h('dd', {}, c.audience)] : null,
-        h('dt', {}, W.size), h('dd', {}, `${facts(c)}${c.langs.includes(LANG) ? '' : ` · ${W.onlyIn[c.langs[0]]}`}`)),
-      h('p', {class: 'course-go'}, h('a', {class: 'go', href: `#/c/${c.id}`}, c.kind === 'book' ? W.openBook : W.openCourse),
-        c.start ? h('a', {href: page(c, c.start)}, `${c.kind === 'book' ? W.startReading : W.begin} →`) : null))));
+  // a card: a course of this site, or another site that belongs beside the courses (it leads out)
+  const card = c => {
+    const out = c.kind === 'site', href = out ? c.url : `#/c/${c.id}`, far = out ? {target: '_blank', rel: 'noopener'} : {};
+    const size = out ? c.size : `${facts(c)}${c.langs.includes(LANG) ? '' : ` · ${W.onlyIn[c.langs[0]]}`}`;
+    return h('li', {}, h('article', {class: 'course-card'},
+      c.cover ? h('a', {class: 'course-cover', href, ...far, tabindex: -1, 'aria-hidden': true}, h('img', {src: c.cover, alt: '', loading: 'lazy'})) : null,
+      h('div', {class: 'course-body'},
+        h('span', {class: 'course-label'}, c.label || W.kinds[c.kind]),
+        h('h2', {}, h('a', {href, ...far}, c.title)),
+        c.subtitle ? h('p', {class: 'course-sub'}, c.subtitle) : null,
+        c.summary ? h('p', {class: 'course-sum'}, c.summary) : null,
+        h('dl', {class: 'course-facts'},
+          c.audience ? [h('dt', {}, W.audience), h('dd', {}, c.audience)] : null,
+          size ? [h('dt', {}, W.size), h('dd', {}, size)] : null),
+        h('p', {class: 'course-go'}, h('a', {class: 'go', href, ...far}, out ? `${W.openSite} ↗` : c.kind === 'book' ? W.openBook : W.openCourse),
+          !out && c.start ? h('a', {href: page(c, c.start)}, `${c.kind === 'book' ? W.startReading : W.begin} →`) : null))));
+  };
+  // two shelves: what is read (books and sites) and what is watched (films)
+  const every = [...C, ...shelf.sites];
+  const reading = every.filter(c => (c.kind === 'site' ? c.form === 'reading' : c.kind === 'book'));
+  const films = every.filter(c => !reading.includes(c));
+  const shelfOf = (title, note, list) => (list.length ? h('section', {class: 'shelf-part'},
+    h('h2', {class: 'shelf-title'}, title, h('small', {}, note)), h('ol', {class: 'course-cards'}, list.map(card))) : null);
   const resume = h('section', {class: 'resume', hidden: true}, h('h2', {class: 'section-title'}, W.pickUp), h('ul', {}));
   app.replaceChildren(h('article', {class: 'page shelf'},
     h('header', {class: 'hero'}, h('h1', {}, SH.title, SH.subtitle ? h('small', {}, SH.subtitle) : null),
       shelf.intro ? h('div', {class: 'prose lead', html: shelf.intro}) : null,
-      h('dl', {class: 'site-stats'}, [[C.length, W.statCourses], [C.reduce((n, c) => n + (c.lessons || 0), 0), W.statFilms], [C.reduce((n, c) => n + (c.chapters || 0), 0), W.statChapters]]
+      h('dl', {class: 'site-stats'}, [[reading.length, W.statReading], [C.reduce((n, c) => n + (c.lessons || 0), 0), W.statFilms], [C.reduce((n, c) => n + (c.chapters || 0), 0), W.statChapters]]
         .filter(([n]) => n).map(([n, label]) => h('div', {}, h('dd', {}, n), h('dt', {}, label))))),
     resume,
-    h('ol', {class: 'course-cards'}, C.map(card)),
+    shelfOf(W.reading, W.readingNote, reading),
+    shelfOf(W.films, W.filmsNote, films),
     h('div', {class: 'about'},
       shelf.updates.length ? h('section', {}, h('h2', {}, W.updates), h('ul', {class: 'updates'}, shelf.updates.map(u => h('li', {}, h('time', {}, u.date), h('span', {html: u.html}))))) : null,
       shelf.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))),
