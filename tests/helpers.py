@@ -73,5 +73,7 @@ def make_site(root: Path) -> Path:
     make_book(root / "courses" / "book")
     (root / "site.yml").write_text(
         "title: {zh: 教材, en: Textbooks}\nlang: zh\nlangs: [zh, en]\ndefault: films\n"
-        "courses:\n  - {id: films, path: .}\n  - {id: book, path: courses/book}\n", encoding="utf-8")
+        "courses:\n  - {id: films, path: .}\n  - {id: book, path: courses/book}\n"
+        "sections:\n  - {title: {zh: 怎么用, en: How to use}, text: {zh: 选一门课。, en: Pick a course.}}\n"
+        "resources:\n  - {title: 配套站, url: 'https://example.org/', note: {zh: 图解, en: Diagrams}}\n", encoding="utf-8")
     return root

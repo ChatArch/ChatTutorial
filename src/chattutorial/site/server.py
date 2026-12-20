@@ -108,15 +108,32 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
         c = shelf.course(cid, media)
         entry = {"id": cid, "kind": c.kind, "title": text(c.config.get("title"), lang, cid),
                  "subtitle": text(c.config.get("subtitle"), lang),
-                 "summary": text(c.config.get("summary") or c.config.get("intro"), lang)}
+                 "summary": text(c.config.get("summary") or c.config.get("intro"), lang),
+                 "label": text(c.config.get("label"), lang), "cover": None}
         if isinstance(c, Book):
-            entry.update(langs=c.langs, parts=len(c.parts[c.language(lang)]), chapters=len(c.chapters(c.language(lang))))
+            shown = c.language(lang)
+            chapters = c.chapters(shown)
+            cover = str(c.config.get("cover") or "")
+            if cover.startswith("assets/") and c.asset(cover[len("assets/"):]):
+                entry["cover"] = f"/c/{cid}/{cover}?v={_mtime(c.asset(cover[len('assets/'):]))}"
+            entry.update(langs=c.langs, parts=len(c.parts[shown]), chapters=len(chapters),
+                         start=str(c.config.get("start") or (chapters[0].id if chapters else "")) or None,
+                         outline=[{"title": f"{p.label}　{p.title}" if p.label else p.title, "short": p.title} for p in c.parts[shown]])
         else:
             seq = c.sequence()
-            entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq))
+            playable = set(seq)
+            if c.image_beside(c.guide):
+                entry["cover"] = f"/c/{cid}/guide/cover?v={_mtime(c.image_beside(c.guide))}"
+            entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq),
+                         start=c.config.get("start") or (seq or [None])[0],
+                         outline=[{"id": t.id, "title": t.title} for t in c.topic_order() if playable & set(t.lessons)])
         courses.append(entry)
+    sections = [x for x in shelf.config.get("sections") or [] if isinstance(x, dict) and x.get("title") and x.get("text")]
+    resources = [{"title": text(x.get("title"), lang) or str(x["url"]), "url": str(x["url"]), "note": text(x.get("note"), lang)}
+                 for x in shelf.config.get("resources") or [] if isinstance(x, dict) and x.get("url")]
     return {**shelf_brief(shelf, lang), "intro": render(text(shelf.config.get("intro"), lang)), "courses": courses,
-            "user": user, "login": login_info(shelf, read_only), "version": __version__}
+            "sections": [{"title": text(x["title"], lang), "html": render(text(x["text"], lang))} for x in sections],
+            "resources": resources, "user": user, "login": login_info(shelf, read_only), "version": __version__}
 
 
 def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user: str | None = None,

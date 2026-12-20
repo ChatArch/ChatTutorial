@@ -66,7 +66,7 @@ const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : '
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程', openCourse: '进入课程', openBook: '打开这本书', pickUp: '接着上次', courseCount: n => `${n} 门课`, filmCount: n => `${n} 支影片`, chapterCount: n => `${n} 章`,
     kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
     startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
@@ -86,7 +86,7 @@ const WORDS = {
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses', openCourse: 'Open the course', openBook: 'Open the book', pickUp: 'Pick up where you left off', courseCount: n => `${n} courses`, filmCount: n => `${n} films`, chapterCount: n => `${n} chapters`,
     kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
     startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
@@ -275,17 +275,40 @@ function catalogue(shelf) {
   shownChapter = null;
   chrome('');
   document.title = SH.title;
+  const C = shelf.courses;
   const facts = c => (c.kind === 'book' ? W.bookFacts(c.parts, c.chapters) : `${W.count(c.lessons)} · ${W.span(c.seconds)}`);
+  // where this reader left a course, from what the browser keeps (see progress and READ)
+  const left = c => { try {
+    if (c.kind === 'book') return localStorage.getItem(`chattutorial-read:${c.id}`);
+    return JSON.parse(localStorage.getItem(c.id === SH.default ? 'chattutorial-progress' : `chattutorial-progress:${c.id}`) || '{}').last || null;
+  } catch { return null; } };
+  const page = (c, id) => `#/c/${c.id}/${c.kind === 'book' ? 'read' : 'lesson'}/${id}`;
+  const films = C.reduce((n, c) => n + (c.lessons || 0), 0), chapters = C.reduce((n, c) => n + (c.chapters || 0), 0);
   openToc(false);
-  toc.replaceChildren(h('ol', {class: 'toc-list toc-courses'}, shelf.courses.map((c, i) => h('li', {},
-    h('a', {href: `#/c/${c.id}`}, h('span', {class: 'no'}, i + 1), h('span', {class: 'name'}, c.title))))));
-  app.replaceChildren(h('article', {class: 'page course shelf'},
-    h('header', {class: 'hero'}, h('h1', {}, SH.title), shelf.intro ? h('div', {class: 'prose lead', html: shelf.intro}) : null),
-    h('ol', {class: 'course-list'}, shelf.courses.map((c, i) => h('li', {}, h('a', {class: 'course-row', href: `#/c/${c.id}`},
-      h('span', {class: 'no'}, i + 1),
-      h('span', {class: 'course-name'}, h('strong', {}, c.title), c.subtitle ? h('span', {class: 'dim'}, c.subtitle) : null),
-      c.summary ? h('span', {class: 'course-sum'}, c.summary) : null,
-      h('span', {class: 'course-facts dim'}, `${W.kinds[c.kind]} · ${facts(c)}${c.langs.includes(LANG) ? '' : ` · ${W.onlyIn[c.langs[0]]}`}`)))))));
+  toc.replaceChildren(h('ol', {class: 'toc-list'}, C.map((c, i) => h('li', {class: 'toc-topic'},
+    h('a', {class: 'toc-topic-title', href: `#/c/${c.id}`}, h('span', {class: 'num'}, i + 1), c.title),
+    h('ol', {class: 'toc-outline'}, c.outline.map(o => h('li', {}, h('a', {href: o.id ? `#/c/${c.id}/topic/${o.id}` : `#/c/${c.id}`, onclick: () => openToc(false)}, h('span', {class: 'name'}, o.title)))))))));
+  const card = c => {
+    const last = left(c);
+    return h('li', {}, h('article', {class: 'course-card'},
+      c.cover ? h('a', {class: 'course-cover', href: `#/c/${c.id}`, tabindex: -1, 'aria-hidden': true}, h('img', {src: c.cover, alt: '', loading: 'lazy'})) : null,
+      h('div', {class: 'course-body'},
+        h('span', {class: 'course-label'}, c.label || W.kinds[c.kind]),
+        h('h2', {}, h('a', {href: `#/c/${c.id}`}, c.title)),
+        c.subtitle ? h('p', {class: 'course-sub'}, c.subtitle) : null,
+        c.summary ? h('p', {class: 'course-sum'}, c.summary) : null,
+        c.outline.length ? h('ol', {class: `course-outline${c.kind === 'book' ? ' plain' : ''}`}, c.outline.map(o => h('li', {}, o.short || o.title))) : null,
+        h('p', {class: 'course-facts dim'}, `${facts(c)}${c.langs.includes(LANG) ? '' : ` · ${W.onlyIn[c.langs[0]]}`}`),
+        h('p', {class: 'course-go'}, h('a', {class: 'go', href: `#/c/${c.id}`}, c.kind === 'book' ? W.openBook : W.openCourse),
+          last ? h('a', {href: page(c, last)}, `${W.pickUp} →`) : c.start ? h('a', {href: page(c, c.start)}, `${c.kind === 'book' ? W.startReading : W.begin} →`) : null))));
+  };
+  app.replaceChildren(h('article', {class: 'page shelf'},
+    h('header', {class: 'hero'}, h('h1', {}, SH.title, SH.subtitle ? h('small', {}, SH.subtitle) : null),
+      shelf.intro ? h('div', {class: 'prose lead', html: shelf.intro}) : null,
+      h('p', {class: 'dim facts'}, [W.courseCount(C.length), films ? W.filmCount(films) : null, chapters ? W.chapterCount(chapters) : null].filter(Boolean).join(' · '))),
+    h('ol', {class: 'course-cards'}, C.map(card)),
+    shelf.sections.length ? h('div', {class: 'about'}, shelf.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))) : null,
+    shelf.resources.length ? h('section', {}, h('h2', {class: 'section-title'}, W.resources), linkList(shelf.resources)) : null));
   window.scrollTo(0, 0);
 }
 

@@ -191,7 +191,7 @@ login: …                 # optional, for the whole site, as above; default: th
 - A library without `site.yml` is a site with one course; its home page is the course page.
 - Accounts belong to the site and are kept in the site folder's `.chattutorial/`; feedback, verdicts and comments stay in each course's own data folder. Progress is kept per course in the browser.
 - Give `check`, `serve` and `user` the site folder with `-L`; give `feedback` the course's folder.
-- `site.local.yml` holds local overrides and stays out of git. A course's `title`, `subtitle` and `intro` can also be written per language; the line shown for a course in the list is its `summary`, or else its `intro`.
+- `site.local.yml` holds local overrides and stays out of git. A course's `title`, `subtitle` and `intro` can also be written per language; on the home page each course is a card with its outline (the units of a film course, the parts of a book) and its entries; a course with a cover shows it at the top of the card (a film course uses the cover of its guide film, a book `cover: assets/<file>`). `sections` in `site.yml` (each with `title` and `text`, Markdown) come below the cards, and `resources` (`title`, `url`, `note`) are the links at the end. On a card, its line is the course's `summary`, or else its `intro`, and the small word at the top is the course's `label` (say “Topic” or “Textbook”), or else its kind.
 
 ## Book courses
 

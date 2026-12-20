@@ -179,7 +179,7 @@ login: …                 # 可选，整个站的登录方式，写法同上；
 - 没有 `site.yml` 的教程库就是只有一门课的站，首页直接是课程页。
 - 账号归站点，存在站点文件夹的 `.chattutorial/`；意见、结论、留言仍存在各门课自己的数据目录里。学习进度按课分开存在浏览器里。
 - `check`、`serve`、`user` 的 `-L` 给站点文件夹；`feedback` 的 `-L` 给那门课的文件夹。
-- `site.local.yml` 是本机覆盖，不进 git。课的 `title`、`subtitle`、`intro` 也可以分语言写；目录里每门课的一句话取 `summary`，没有就取 `intro`。
+- `site.local.yml` 是本机覆盖，不进 git。课的 `title`、`subtitle`、`intro` 也可以分语言写；首页每门课一张卡片，带课的大纲（影片课是单元，书是各部分）和入口；课有封面就放在卡片顶上（影片课取导引片的封面，书取 `cover: assets/<文件>`）。`site.yml` 里的 `sections`（每项 `title` 和 `text`，Markdown）排在卡片下面，`resources`（`title`、`url`、`note`）是页尾的链接。卡片上的一句话取 `summary`，没有就取 `intro`；卡片顶上的小字取课的 `label`（例如“专题”“教材”），没有就写课的种类。
 
 ## 书稿课
 
