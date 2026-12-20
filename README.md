@@ -11,13 +11,16 @@ ChatTutorial 有两种用法，可以只用其中一种。
 | 一课一个文件夹的图文教程 | `new`、`list` | `tutorials/<主题>/<课>/README.md` |
 | 一个可以看片、逐句提意见的网站 | `init`、`check`、`serve`、`feedback`、`user` | 有 `tutorial.yml` 的教程库 |
 
-## 写第一课
+## 写两节摄影课
 
 需要 Python 3.10 或更新版本。在准备保存教程的目录中运行以下命令。
 
+![用 ChatTutorial 新建两节摄影课，再按主题列出标题和讲义路径](docs/assets/examples/photo-lessons.gif)
+
 ```bash
 python -m pip install ChatTutorial
-chattutorial new photo 01-light --title "用窗边光拍静物"
+chattutorial new photo 01-light --title '用窗边光拍静物'
+chattutorial new photo 02-angle --title '换个角度拍杯子'
 chattutorial list --topic photo
 ```
 
@@ -28,7 +31,7 @@ chattutorial list --topic photo
 新建时加上 `--video` 就会生成观看链接和章节模板。下面使用示例地址，写作时请换成自己的公开视频链接。
 
 ```bash
-chattutorial new photo 02-angle --title "换个角度拍杯子" --video https://example.org/watch/angle
+chattutorial new photo 03-color --title "给画面配色" --video https://example.org/watch/color
 chattutorial list --json
 ```
 

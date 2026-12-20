@@ -11,13 +11,16 @@ ChatTutorial works in two ways. You can use either one on its own.
 | Markdown lessons, one folder each | `new`, `list` | `tutorials/<topic>/<lesson>/README.md` |
 | A site for watching videos and commenting on single sentences | `init`, `check`, `serve`, `feedback`, `user` | A library with a `tutorial.yml` |
 
-## Write a lesson
+## Write two photography lessons
 
 Use Python 3.10 or newer. Run these commands in the directory where you want to store your collection.
 
+![ChatTutorial creates two photography lessons and lists their titles and Markdown paths](docs/assets/examples/photo-lessons-en.gif)
+
 ```bash
 python -m pip install ChatTutorial
-chattutorial new photo 01-light --title "Window light"
+chattutorial new photo 01-light --title 'Window light'
+chattutorial new photo 02-angle --title 'Camera angles'
 chattutorial list --topic photo
 ```
 
@@ -28,7 +31,7 @@ Edit `tutorials/photo/01-light/README.md`. The Chinese template can be rewritten
 Replace the example URL with a public video link. The new guide includes a link and space for chapter timestamps.
 
 ```bash
-chattutorial new photo 02-angle --title "Try another angle" --video https://example.org/watch/angle
+chattutorial new photo 03-color --title "Working with color" --video https://example.org/watch/color
 chattutorial list --json
 ```
 
