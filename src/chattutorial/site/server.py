@@ -114,13 +114,13 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
     """The home page of a site with several courses: one entry per course."""
     lang = lang if lang in shelf.langs else shelf.lang
     courses = []
+    covers = {str(x.get("id")): x.get("cover") for x in shelf.config.get("courses") or [] if isinstance(x, dict)}
     for cid in shelf.courses:
         c = shelf.course(cid, media)
         entry = {"id": cid, "kind": c.kind, "title": text(c.config.get("title"), lang, cid),
                  "subtitle": text(c.config.get("subtitle"), lang),
                  "summary": text(c.config.get("summary") or c.config.get("intro"), lang),
-                 "label": text(c.config.get("label"), lang),
-                 "audience": text(c.config.get("audience"), lang), "cover": None}
+                 "label": text(c.config.get("label"), lang), "cover": None}
         if isinstance(c, Book):
             shown = c.language(lang)
             chapters = c.chapters(shown)
@@ -135,6 +135,9 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
                 entry["cover"] = f"/c/{cid}/guide/cover?v={_mtime(c.image_beside(c.guide))}"
             entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq),
                          start=c.config.get("start") or (seq or [None])[0])
+        named = _site_asset(shelf, str(covers.get(cid) or ""))
+        if named:
+            entry["cover"] = f"/site-assets/{covers[cid]}?v={_mtime(named)}"
         courses.append(entry)
     # other sites shown beside the courses on the home page: cards that lead out
     sites = []
@@ -144,7 +147,7 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
         cover = _site_asset(shelf, str(x.get("cover") or ""))
         sites.append({"kind": "site", "form": "films" if x.get("form") == "films" else "reading", "url": str(x["url"]),
                       "cover": f"/site-assets/{x['cover']}?v={_mtime(cover)}" if cover else None,
-                      **{k: text(x.get(k), lang) for k in ("title", "subtitle", "summary", "label", "audience", "size")}})
+                      **{k: text(x.get(k), lang) for k in ("title", "summary", "label", "size")}})
     sections = [x for x in shelf.config.get("sections") or [] if isinstance(x, dict) and x.get("title") and x.get("text")]
     resources = [{"title": text(x.get("title"), lang) or str(x["url"]), "url": str(x["url"]), "note": text(x.get("note"), lang)}
                  for x in shelf.config.get("resources") or [] if isinstance(x, dict) and x.get("url")]
