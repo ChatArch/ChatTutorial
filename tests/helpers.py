@@ -75,6 +75,7 @@ def make_site(root: Path) -> Path:
         "title: {zh: 教材, en: Textbooks}\ngithub: https://github.com/example/site\nlang: zh\nlangs: [zh, en]\ndefault: films\n"
         "courses:\n  - {id: films, path: .}\n  - {id: book, path: courses/book}\n"
         "sections:\n  - {title: {zh: 怎么用, en: How to use}, text: {zh: 选一门课。, en: Pick a course.}}\n"
+        "sites:\n  - {title: 知识库, url: 'https://example.org/kb', label: {zh: 知识库, en: Knowledge base}, cover: kb.png}\n"
         "updates:\n  - {date: 2026-01-02, text: {zh: 加了一本书。, en: A book was added.}}\n"
         "resources:\n  - {title: 配套站, url: 'https://example.org/', note: {zh: 图解, en: Diagrams}}\n", encoding="utf-8")
     return root

@@ -8,6 +8,7 @@ Routes::
     GET  /api/courses/<course>/site          one course: a library's home page text, units and lessons, or a book's contents
     GET  /api/courses/<course>/chapters/<id> one chapter of a book (``?lang=``): text, sections, neighbours
     GET  /c/<course>/assets/<file>           a book's own styles, scripts and images
+    GET  /site-assets/<file>                 the site's own images (covers on the home page), from its assets/ folder
 
 The routes below are those of the site's default course. Every one of them also exists for a named course:
 ``/api/courses/<course>/lessons/…`` and ``/c/<course>/media/…``, ``/c/<course>/guide``.
@@ -101,18 +102,25 @@ def shelf_brief(shelf: Shelf, lang: str) -> dict[str, Any]:
             "github": github if github.startswith("https://") else None}
 
 
+def _site_asset(shelf: Shelf, rel: str) -> Path | None:
+    """A file in the site's assets/ folder, or None: never a path that leaves it."""
+    base = (shelf.root / "assets").resolve()
+    target = (base / rel).resolve()
+    return target if rel and target.is_relative_to(base) and target.is_file() else None
+
+
 def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = False, user: str | None = None,
                lang: str | None = None) -> dict[str, Any]:
     """The home page of a site with several courses: one entry per course."""
     lang = lang if lang in shelf.langs else shelf.lang
     courses = []
+    covers = {str(x.get("id")): x.get("cover") for x in shelf.config.get("courses") or [] if isinstance(x, dict)}
     for cid in shelf.courses:
         c = shelf.course(cid, media)
         entry = {"id": cid, "kind": c.kind, "title": text(c.config.get("title"), lang, cid),
                  "subtitle": text(c.config.get("subtitle"), lang),
                  "summary": text(c.config.get("summary") or c.config.get("intro"), lang),
-                 "label": text(c.config.get("label"), lang),
-                 "audience": text(c.config.get("audience"), lang), "cover": None}
+                 "label": text(c.config.get("label"), lang), "cover": None}
         if isinstance(c, Book):
             shown = c.language(lang)
             chapters = c.chapters(shown)
@@ -127,14 +135,26 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
                 entry["cover"] = f"/c/{cid}/guide/cover?v={_mtime(c.image_beside(c.guide))}"
             entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq),
                          start=c.config.get("start") or (seq or [None])[0])
+        named = _site_asset(shelf, str(covers.get(cid) or ""))
+        if named:
+            entry["cover"] = f"/site-assets/{covers[cid]}?v={_mtime(named)}"
         courses.append(entry)
+    # other sites shown beside the courses on the home page: cards that lead out
+    sites = []
+    for x in shelf.config.get("sites") or []:
+        if not (isinstance(x, dict) and str(x.get("url") or "").startswith("https://") and x.get("title")):
+            continue
+        cover = _site_asset(shelf, str(x.get("cover") or ""))
+        sites.append({"kind": "site", "form": "films" if x.get("form") == "films" else "reading", "url": str(x["url"]),
+                      "cover": f"/site-assets/{x['cover']}?v={_mtime(cover)}" if cover else None,
+                      **{k: text(x.get(k), lang) for k in ("title", "summary", "label", "size")}})
     sections = [x for x in shelf.config.get("sections") or [] if isinstance(x, dict) and x.get("title") and x.get("text")]
     resources = [{"title": text(x.get("title"), lang) or str(x["url"]), "url": str(x["url"]), "note": text(x.get("note"), lang)}
                  for x in shelf.config.get("resources") or [] if isinstance(x, dict) and x.get("url")]
     updates = [{"date": str(x["date"]), "html": render(text(x["text"], lang))}
                for x in shelf.config.get("updates") or [] if isinstance(x, dict) and x.get("date") and x.get("text")]
     return {**shelf_brief(shelf, lang), "intro": render(text(shelf.config.get("intro"), lang)), "courses": courses,
-            "updates": updates,
+            "updates": updates, "sites": sites,
             "sections": [{"title": text(x["title"], lang), "html": render(text(x["text"], lang))} for x in sections],
             "resources": resources, "user": user, "login": login_info(shelf, read_only), "version": __version__}
 
@@ -381,6 +401,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.static(path[len("/static/"):])
             if path == "/api/shelf":
                 return self.send(200, shelf_data(self.shelf(), self.media, self.read_only, self.user(), lang))
+            if path.startswith("/site-assets/"):
+                asset = _site_asset(self.shelf(), path[len("/site-assets/"):])
+                return self.file_range(asset) if asset else self.error(404, "not found")
             path = self.split(path)
             shelf, course = self.shelf(), self.course()
             if course is None:
