@@ -209,10 +209,14 @@ class Library:
     media_dirs: list[Path]
     tag_groups: dict[str, TagGroup] = field(default_factory=dict)
     _media_index: dict[str, Path] | None = field(default=None, repr=False)
+    kind = "lessons"
 
     @property
     def title(self) -> str:
-        return str(self.config.get("title") or self.root.name)
+        t = self.config.get("title")
+        if isinstance(t, dict):                       # {zh: …, en: …}
+            t = t.get(self.lang) or next(iter(t.values()), None)
+        return str(t or self.root.name)
 
     @property
     def lang(self) -> str:

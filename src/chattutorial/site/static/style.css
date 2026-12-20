@@ -334,3 +334,58 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
   .guide-review span:first-of-type { flex: 1; }
   .guide-review .go { width: 100%; text-align: center; }
 }
+
+/* a site with several courses: the language switch, the list of courses */
+#lang { font-size: 13px; }
+#lang:not([hidden]) + #account { margin-left: 0; }
+.course-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.course-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 16px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
+.course-row:hover { background: var(--surface); text-decoration: none; }
+.course-row:hover strong { color: var(--accent); }
+.course-row > .no { grid-row: 1 / 4; font-size: 17px; line-height: 1.75; }
+.course-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.course-name strong { font-family: var(--serif); font-size: 19px; font-weight: 650; }
+.course-sum, .course-facts { grid-column: 2; }
+.course-facts { font-size: 13px; }
+.toc-courses a { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px; padding: 4px 6px 4px 8px; border-radius: 6px; color: var(--text); }
+.toc-courses a:hover { background: var(--surface-2); text-decoration: none; }
+
+/* a book: contents, chapter, the chapter's sections beside it */
+.brow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
+.brow:hover { background: var(--surface); text-decoration: none; }
+.brow:hover .sname { color: var(--accent); }
+.brow .sname { font-weight: 600; }
+.book-home .unit h3 { font-size: 17px; }
+.source-note { margin-top: 26px; font-size: 13px; }
+.page.book-chapter { display: grid; grid-template-columns: minmax(0, 780px) 210px; gap: 40px; max-width: 1040px; }
+.chapter-main { min-width: 0; }
+.chapter-side { position: sticky; top: calc(var(--topbar-h) + 24px); align-self: start; max-height: calc(100vh - var(--topbar-h) - 48px); overflow-y: auto; font-size: 13px; line-height: 1.5; }
+.chapter-side h4 { margin: 0 0 6px; color: var(--muted); font: 600 12.5px var(--sans); }
+.section-links { margin: 0; padding: 0; list-style: none; }
+.section-links a { display: block; padding: 3px 0; color: var(--text); }
+.section-links a:hover { color: var(--accent); text-decoration: none; }
+.chapter-sections { display: none; margin: 0 0 16px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
+.chapter-sections summary { cursor: pointer; color: var(--muted); }
+.book-prose { max-width: 780px; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.book-prose h2 { margin: 1.7em 0 .5em; font-size: 21px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.book-prose h3 { margin: 1.4em 0 .4em; font-size: 17.5px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.book-prose p { margin: .75em 0; }
+.book-prose table { border-collapse: collapse; margin: 1em 0; font-size: 14.5px; line-height: 1.6; }
+.book-prose th, .book-prose td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.book-prose th { background: var(--surface-2); font-weight: 600; }
+.book-prose blockquote { margin: 1em 0; padding: 2px 16px; border-left: 3px solid var(--line); color: var(--muted); }
+.book-prose pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); font-size: 13.5px; line-height: 1.55; }
+.book-prose pre code { padding: 0; background: none; }
+.book-prose img, .book-prose svg { max-width: 100%; height: auto; }
+.chapter-pager { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.chapter-pager .next { text-align: right; }
+@media (max-width: 1100px) {
+  .page.book-chapter { grid-template-columns: minmax(0, 1fr); }
+  .chapter-side { display: none; }
+  .chapter-sections { display: block; }
+}
+@media (max-width: 760px) {
+  .book-prose { font-size: 15.5px; }
+  .book-prose table { display: block; max-width: 100%; overflow-x: auto; }
+  .nav a { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; }
+}

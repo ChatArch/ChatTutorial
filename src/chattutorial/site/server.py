@@ -4,6 +4,14 @@ Routes::
 
     GET  /                                   the site (a single page; routes after #)
     GET  /static/<file>                      the site's scripts, styles and the comment widget
+    GET  /api/shelf                          the site's title and its courses
+    GET  /api/courses/<course>/site          one course: a library's home page text, units and lessons, or a book's contents
+    GET  /api/courses/<course>/chapters/<id> one chapter of a book (``?lang=``): text, sections, neighbours
+    GET  /c/<course>/assets/<file>           a book's own styles, scripts and images
+
+The routes below are those of the site's default course. Every one of them also exists for a named course:
+``/api/courses/<course>/lessons/…`` and ``/c/<course>/media/…``, ``/c/<course>/guide``.
+
     GET  /api/site                           title, home page text, units, every lesson
     GET  /api/lessons/<id>                   one lesson: text, exercises, chapters, links, sentences, neighbours
     GET  /api/lessons/<id>/images/<name>    private feedback image
@@ -36,14 +44,16 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import __version__
 from . import auth
 from .attachments import IMAGE_NAME, image_names
 from .feedback import FeedbackStore, place
-from .library import Library, load, split_sources
+from .book import Book, outline
+from .library import Library, split_sources
 from .markdown import render
+from .shelf import Shelf, load_shelf, text
 from .notes import Comments, Verdicts
 from .parts import MAX_PART, ReviewParts
 from .media import read_srt
@@ -83,8 +93,76 @@ def open_feedback(lib: Library, store: FeedbackStore) -> list[dict[str, Any]]:
             for lid in ids for c in store.load(lid)["comments"] if c.get("status") == "open"]
 
 
-def site_data(lib: Library, read_only: bool = False, user: str | None = None) -> dict[str, Any]:
+def shelf_brief(shelf: Shelf, lang: str) -> dict[str, Any]:
+    """What every page needs of the site: its name, languages and whether it has more than one course."""
+    return {"title": shelf.title(lang), "subtitle": text(shelf.config.get("subtitle"), lang), "lang": shelf.lang,
+            "langs": shelf.langs, "single": len(shelf.courses) == 1, "default": shelf.default}
+
+
+def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = False, user: str | None = None,
+               lang: str | None = None) -> dict[str, Any]:
+    """The home page of a site with several courses: one entry per course."""
+    lang = lang if lang in shelf.langs else shelf.lang
+    courses = []
+    for cid in shelf.courses:
+        c = shelf.course(cid, media)
+        entry = {"id": cid, "kind": c.kind, "title": text(c.config.get("title"), lang, cid),
+                 "subtitle": text(c.config.get("subtitle"), lang),
+                 "summary": text(c.config.get("summary") or c.config.get("intro"), lang)}
+        if isinstance(c, Book):
+            entry.update(langs=c.langs, parts=len(c.parts[c.language(lang)]), chapters=len(c.chapters(c.language(lang))))
+        else:
+            seq = c.sequence()
+            entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq))
+        courses.append(entry)
+    return {**shelf_brief(shelf, lang), "intro": render(text(shelf.config.get("intro"), lang)), "courses": courses,
+            "user": user, "login": login_info(shelf, read_only), "version": __version__}
+
+
+def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user: str | None = None,
+              lang: str | None = None) -> dict[str, Any]:
+    """A book course: its text for the course page and its contents in one language."""
+    asked = lang if lang in shelf.langs else shelf.lang
+    lang = book.language(asked)
+    links = [{"title": text(x["title"], asked), "url": x["url"], "note": text(x["note"], asked)} for x in book.config.get("links") or []]
+    source = book.config.get("source")
+    chapters = book.chapters(lang)
+    styles = book.config.get("styles") or []
+    return {
+        "id": cid, "kind": "book", "shelf": shelf_brief(shelf, asked),
+        "title": text(book.config.get("title"), asked, cid), "subtitle": text(book.config.get("subtitle"), asked),
+        "intro": render(text(book.config.get("intro"), asked)), "lang": lang, "langs": book.langs,
+        "parts": [{"id": p.id, "title": p.title, "label": p.label, "intro": p.intro,
+                   "chapters": [{"id": ch.id, "title": ch.title, "number": ch.number, "label": ch.label, "url": ch.url}
+                                for ch in p.chapters]} for p in book.parts[lang]],
+        "start": str(book.config.get("start") or (chapters[0].id if chapters else "")) or None,
+        "links": links,
+        "source": {"title": text(source.get("title"), asked), "url": source.get("url"), "note": text(source.get("note"), asked)}
+        if isinstance(source, dict) else None,
+        "styles": [f"/c/{cid}/{rel}" for rel in ([styles] if isinstance(styles, str) else styles)],
+        "script": f"/c/{cid}/{book.config['script']}" if book.config.get("script") else None,
+        "user": user, "login": login_info(shelf, read_only), "version": __version__,
+    }
+
+
+def chapter_data(book: Book, cid: str, chapter: str, lang: str | None = None) -> dict[str, Any]:
+    lang = book.language(lang)
+    seq = book.chapters(lang)
+    k = next((i for i, ch in enumerate(seq) if ch.id == chapter), -1)
+    body = book.chapter_html(lang, chapter) if k >= 0 else None
+    if body is None:
+        raise KeyError(chapter)
+    part = next(p for p in book.parts[lang] if seq[k] in p.chapters)
+    return {"id": chapter, "lang": lang, "title": seq[k].title, "number": seq[k].number, "label": seq[k].label,
+            "part": {"id": part.id, "title": part.title, "label": part.label},
+            "html": body.replace('href="#/read/', f'href="#/c/{cid}/read/'), "sections": outline(body),
+            "prev": seq[k - 1].id if k > 0 else None, "next": seq[k + 1].id if k < len(seq) - 1 else None}
+
+
+def site_data(lib: Library, read_only: bool = False, user: str | None = None, shelf: Shelf | None = None,
+              cid: str | None = None, lang: str | None = None) -> dict[str, Any]:
     comments = lib.config.get("comments")
+    lang = lang or lib.lang
     store = FeedbackStore(lib.data_dir)
     lessons = {lid: lesson_summary(lib, lid) for lid in lib.lessons}
     for lid, number in lib.numbers().items():
@@ -97,8 +175,9 @@ def site_data(lib: Library, read_only: bool = False, user: str | None = None) ->
         review = {"statuses": lib.status_labels(), "open_feedback": open_feedback(lib, store)}
     return {
         **review,
-        "title": lib.title, "subtitle": str(lib.config.get("subtitle") or ""),
-        "intro": render(str(lib.config.get("intro") or "")), "lang": lib.lang,
+        "id": cid, "kind": "lessons", "shelf": shelf_brief(shelf, lang) if shelf else None,
+        "title": text(lib.config.get("title"), lang, lib.root.name), "subtitle": text(lib.config.get("subtitle"), lang),
+        "intro": render(text(lib.config.get("intro"), lang)), "lang": lib.lang,
         "sections": [{"title": str(x["title"]), "html": render(str(x["text"]))} for x in lib.config.get("sections") or []],
         "resources": lib.config.get("resources") or [],
         "guide": {"title": lib.guide_config.get("title"), "media": _mtime(lib.guide), "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None,
@@ -112,20 +191,20 @@ def site_data(lib: Library, read_only: bool = False, user: str | None = None) ->
         "sequence": lib.sequence(),
         "feedback": feedback_enabled(lib, read_only) and user is not None,
         "user": user,
-        "login": login_info(lib, read_only),
+        "login": login_info(shelf or lib, read_only),
         "comments": {"api": str(comments["api"]), "site": str(comments["site"])} if isinstance(comments, dict) and comments.get("api") and comments.get("site") else None,
         "version": __version__,
     }
 
 
-def login_info(lib: Library, read_only: bool) -> dict[str, Any] | None:
+def login_info(lib: Library | Shelf, read_only: bool) -> dict[str, Any] | None:
     """What the page's login button does: None (no button), accounts (a form) or a gateway's links."""
-    m = auth.mode(lib.config)
+    m = auth.mode(lib.auth_config if isinstance(lib, Shelf) else lib.config)
     if read_only or m["kind"] == "none":
         return None
     if m["kind"] == "header":
         return {"kind": "header", "url": m.get("url"), "logout_url": m.get("logout_url")}
-    return {"kind": "accounts", "ready": bool(auth.Accounts(lib.data_dir).load())}
+    return {"kind": "accounts", "ready": bool(auth.Accounts(lib.data_dir).load())}   # a site's data folder holds its accounts
 
 
 def feedback_enabled(lib: Library, read_only: bool) -> bool:
@@ -189,8 +268,44 @@ class Handler(BaseHTTPRequestHandler):
             super().log_message(fmt, *args)
 
     # -------------------------------------------------------------- helpers
+    cid: str | None = None
+    _shelf: Shelf | None = None
+    _course: tuple | None = None            # the course read for this request
+
+    def shelf(self) -> Shelf:
+        if self._shelf is None:
+            self._shelf = load_shelf(self.library_root)
+        return self._shelf
+
+    def course(self) -> Library | Book | None:
+        """The course of this request (``self.cid``, else the site's default); None when there is no such course."""
+        if self._course is None:
+            shelf = self.shelf()
+            try:
+                self._course = (shelf.course(self.cid or shelf.default, self.media),)
+            except KeyError:
+                self._course = (None,)
+        return self._course[0]
+
     def lib(self) -> Library:
-        return load(self.library_root, media=self.media)
+        """The request's course as a library of lessons; a book has no lessons, so its lesson routes answer 404."""
+        c = self.course()
+        if not isinstance(c, Library):
+            raise LookupError("no lessons here")
+        return c
+
+    def split(self, path: str) -> str:
+        """Set ``self.cid`` from ``/api/courses/<id>/…`` or ``/c/<id>/…`` and return the rest as a default-course path."""
+        self.cid = self._course = None
+        m = re.fullmatch(r"/api/courses/([A-Za-z0-9_-]+)(/.*)", path)
+        if m:
+            self.cid = m.group(1)
+            return "/api" + m.group(2)
+        m = re.fullmatch(r"/c/([A-Za-z0-9_-]+)(/.*)", path)
+        if m:
+            self.cid = m.group(1)
+            return m.group(2)
+        return path
 
     def send(self, code: int, body: Any, ctype: str = "application/json; charset=utf-8") -> None:
         data = body if isinstance(body, bytes) else (body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False).encode())
@@ -206,9 +321,9 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, code: int, message: str) -> None:
         self.send(code, {"error": message})
 
-    def user(self, lib: Library) -> str | None:
+    def user(self, lib: Any = None) -> str | None:
         """The logged-in user, or None. With ``login: false`` everyone is the user “user”."""
-        m = auth.mode(lib.config)
+        m = auth.mode(self.shelf().auth_config)
         if m["kind"] == "none":
             return "user"
         if m["kind"] == "header":
@@ -235,15 +350,35 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self) -> None:
-        path = unquote(urlparse(self.path).path)
+        self.cid = self._shelf = self._course = None
+        url = urlparse(self.path)
+        path = unquote(url.path)
+        lang = (parse_qs(url.query).get("lang") or [None])[0]
         try:
             if path in ("/", "/index.html"):
                 return self.static("index.html")
             if path.startswith("/static/"):
                 return self.static(path[len("/static/"):])
+            if path == "/api/shelf":
+                return self.send(200, shelf_data(self.shelf(), self.media, self.read_only, self.user(), lang))
+            path = self.split(path)
+            shelf, course = self.shelf(), self.course()
+            if course is None:
+                return self.error(404, "no such course")
+            cid = self.cid or shelf.default
             if path == "/api/site":
-                lib = self.lib()
-                return self.send(200, site_data(lib, self.read_only, self.user(lib)))
+                if isinstance(course, Book):
+                    return self.send(200, book_data(course, cid, shelf, self.read_only, self.user(), lang))
+                return self.send(200, site_data(course, self.read_only, self.user(), shelf, cid, lang))
+            m = re.fullmatch(r"/api/chapters/([A-Za-z0-9_-]+)", path)
+            if m and isinstance(course, Book):
+                try:
+                    return self.send(200, chapter_data(course, cid, m.group(1), lang))
+                except KeyError:
+                    return self.error(404, "no such chapter")
+            if path.startswith("/assets/") and isinstance(course, Book):
+                asset = course.asset(path[len("/assets/"):])
+                return self.file_range(asset) if asset else self.error(404, "not found")
             m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)", path)
             if m:
                 lib = self.lib()
@@ -285,6 +420,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(404, "not found")
         except (BrokenPipeError, ConnectionResetError):
             return None
+        except LookupError:
+            return self.error(404, "not found")
         except Exception:  # pragma: no cover - the details go to the log only
             self.log_error("error on %s: %s", path, traceback.format_exc())
             return self.error(500, "server error")
@@ -304,8 +441,8 @@ class Handler(BaseHTTPRequestHandler):
     def session(self, path: str) -> None:
         if self.headers.get("X-ChatTutorial-Request") != "1":
             return self.error(403, "missing request header")
-        lib = self.lib()
-        if auth.mode(lib.config)["kind"] != "accounts" or self.read_only:
+        shelf = self.shelf()
+        if auth.mode(shelf.auth_config)["kind"] != "accounts" or self.read_only:
             return self.error(404, "no accounts here")
         if path == "/api/logout":
             self.sessions.end(auth.cookie_value(self.headers.get("Cookie")))
@@ -315,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             return self.error(400, str(exc))
         name, password = str(data.get("name") or ""), str(data.get("password") or "")
-        if not auth.Accounts(lib.data_dir).verify(name, password):
+        if not auth.Accounts(shelf.data_dir).verify(name, password):
             return self.error(401, "wrong name or password")
         token = self.sessions.new(name)
         return self.send_cookie({"user": name},
@@ -338,9 +475,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def write(self, method: str) -> None:
+        self.cid = self._shelf = self._course = None
         path = unquote(urlparse(self.path).path)
         if method == "POST" and path in ("/api/login", "/api/logout"):
             return self.session(path)
+        path = self.split(path)
+        if not isinstance(self.course(), Library):
+            return self.error(404, "not found")
         m = re.fullmatch(r"/api/lessons/([A-Za-z0-9_-]+)/(verdict|comments)(?:/([A-Za-z0-9_-]+))?", path)
         if m:
             return self.note(method, *m.groups())
@@ -450,6 +591,10 @@ class Handler(BaseHTTPRequestHandler):
     def file_range(self, file: Path) -> None:
         size = file.stat().st_size
         ctype = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+        if file.suffix in (".js", ".mjs"):
+            ctype = "text/javascript; charset=utf-8"
+        elif ctype.startswith("text/"):
+            ctype += "; charset=utf-8"
         m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
         if m and (m.group(1) or m.group(2)):
             if m.group(1):
@@ -486,7 +631,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(root: str | Path, host: str = "127.0.0.1", port: int = 10387, media: list[str] | None = None,
                 read_only: bool = False, quiet: bool = False) -> ThreadingHTTPServer:
-    load(root, media=media)   # fail early on a missing or broken config
+    shelf = load_shelf(root)   # fail early on a missing or broken config
+    for cid in shelf.courses:
+        shelf.course(cid, media)
     handler = type("TutorialHandler", (Handler,), {"library_root": Path(root).resolve(), "media": list(media or []),
                                                    "read_only": read_only, "quiet": quiet,
                                                    "sessions": auth.Sessions(), "parts": ReviewParts()})

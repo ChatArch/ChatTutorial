@@ -156,3 +156,74 @@ lab:                         # 可选，“动手”：能自己操作的页面
 ## 检查
 
 `chattutorial check` 报告：缺标题、状态不对、单元里写了不存在的课、不在任何单元里的课（警告）；`needs` 和练习的问题；导引片找不到（警告）；视频找不到；`duration` 和视频长度差超过 0.5 秒；字幕读不出或比视频长；时间点乱序或超出视频。有错误时退出码是 1，`--strict` 把警告也当错误。
+
+## 几门课的站点 site.yml
+
+一个站可以放几门课。站点文件夹里写 `site.yml`，每门课是一个有 `tutorial.yml` 的文件夹：
+
+```yaml
+title: {zh: 教材, en: Textbooks}     # 文字可以只写一种，也可以分语言写
+subtitle: 一行副标题
+intro: 课程目录上面的一两句话，Markdown。
+lang: zh                 # 页面打开时的语言
+langs: [zh, en]          # 语言切换给出的语言；不写就只有 lang
+default: films           # 不带课名的旧地址属于哪门课；不写就是第一门
+courses:
+- {id: films, path: .}   # “.” 是站点文件夹本身，原来的教程库不用搬
+- {id: book, path: courses/book}
+login: …                 # 可选，整个站的登录方式，写法同上；不写就用站点文件夹里那个教程库的
+```
+
+- 首页是课程目录。每门课的页面在 `#/c/<课 id>` 下：`#/c/films/lesson/welcome`、`#/c/book/read/preface`。数据在 `/api/courses/<课 id>/…`，影片在 `/c/<课 id>/media/…`。
+- 不带课名的地址（`#/lesson/<id>`、`/api/site`、`/api/lessons/…`、`/media/<id>`、`/guide`）指向 `default` 那门课。
+- 没有 `site.yml` 的教程库就是只有一门课的站，首页直接是课程页。
+- 账号归站点，存在站点文件夹的 `.chattutorial/`；意见、结论、留言仍存在各门课自己的数据目录里。学习进度按课分开存在浏览器里。
+- `check`、`serve`、`user` 的 `-L` 给站点文件夹；`feedback` 的 `-L` 给那门课的文件夹。
+- `site.local.yml` 是本机覆盖，不进 git。课的 `title`、`subtitle`、`intro` 也可以分语言写；目录里每门课的一句话取 `summary`，没有就取 `intro`。
+
+## 书稿课
+
+`tutorial.yml` 里写 `kind: book` 的课是一本书：分部分，章有编号，一章一页，左边是目录。
+
+```text
+tutorial.yml          kind: book；title、subtitle、intro、summary；lang、langs；links；source；styles；script
+book.<语言>.yml        目录：部分和章（只有一种语言时可以叫 book.yml）
+chapters/<语言>/<id>.md 或 .html
+assets/               这门课自己的样式、脚本和图片，地址 /c/<课 id>/assets/…
+```
+
+```yaml
+# tutorial.yml
+kind: book
+title: {zh: 示例书, en: Sample book}
+lang: zh
+langs: [zh, en]
+start: preface                        # “从头读起”打开的章；默认是第一章
+links:                                # 课程页末尾的链接
+- {title: {zh: 原站, en: Its own site}, url: 'https://example.org/', note: 一句说明}
+source: {title: 正文出处, url: 'https://example.org/repo', note: 正文在哪里维护}
+styles: [assets/book.css]             # 只在这门课的页面上加载
+script: assets/book.js                # 模块；显示一章后调用它导出的 enhance(元素, {lang, course})
+```
+
+```yaml
+# book.zh.yml
+parts:
+- id: front
+  title: 前言
+  intro: 部分标题下面的一句话。
+  chapters:
+  - {id: preface, title: 前言, number: ''}     # number 写空就不编号
+- id: main
+  title: 正文
+  label: 第一部分
+  chapters:
+  - {id: first, title: 第一章, number: '1', label: 第 1 章}
+  - {id: lab, title: 实验, number: '', url: 'https://example.org/lab'}   # 有 url 的条目链到别处，没有正文文件
+```
+
+- 不写 `number` 的章全书连续编号 1、2、3……；自己编号的书（前言不编号、附录 A、B）每章写 `number`，还可以写 `label`（“第 3 章”“附录 A”）。
+- `.md` 的章用网站自带的 Markdown。`.html` 的章原样显示，给自带渲染器的书用（公式、表格、图）；它和课文件夹里别的文件一样，要是可信的内容。开头的 `<h1>` 不显示，标题由页面写。
+- 章内链接到另一章写 `#/read/<id>`，到某一节加 `?section=<小节标题的 id>`。带 `id` 的 `<h2>` 列为“本章各节”。
+- 各语言的目录要列出同样的章。`check` 查每章都有文件、各语言一致、章内链接指向存在的章、`styles` 和 `script` 在 `assets/` 下。
+- 书稿课没有影片、逐句意见和校对页。

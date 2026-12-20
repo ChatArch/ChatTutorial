@@ -1,6 +1,8 @@
-// ChatTutorial site, laid out as a course: #/ course page (what it is about, then the syllabus by unit),
-// #/lesson/<id> (video, sentences, text, exercises, lab, next lesson), #/index (lessons by tag),
-// #/review (logged in only: status, filters, open feedback).
+// ChatTutorial site. #/ lists the courses (a site with one course opens that course). Inside a course, #/c/<course>:
+// a course of lessons has the course page (what it is about, then the syllabus by unit), /lesson/<id> (video,
+// sentences, text, exercises, lab, next lesson), /index (lessons by tag) and /review (logged in only: status, filters,
+// open feedback); a book has its contents page and /read/<chapter>. Addresses without a course (the old form
+// of a lesson's address, for one) lead to the site's default course.
 const app = document.getElementById('app'), toc = document.getElementById('toc'), nav = document.getElementById('nav');
 
 const h = (tag, props = {}, ...kids) => {
@@ -60,11 +62,13 @@ async function submitFeedback(url, method, body, report) {
   return request(url, {method, headers: {...headers, 'X-Review-Count': String(count)}});
 }
 const clock = t => { t = Math.max(0, Math.floor(t || 0)); const hh = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
-const when = iso => (iso ? new Date(iso).toLocaleString(S.lang === 'en' ? 'en' : 'zh-CN', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '');
+const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : 'zh-CN', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '');
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程',
+    kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
+    startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
     span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} 小时${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分钟`; }, learned: n => `学过 ${n} 课`,
     progressNote: '看到 90% 或点“学完了”就会打勾。进度只存在你自己的浏览器里，换一台设备看不到。', clearProgress: '清除进度', confirmClear: '清除这个浏览器里的学习进度？',
@@ -82,7 +86,9 @@ const WORDS = {
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses',
+    kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
+    startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
     span: s => { const m = Math.round(s / 60), hh = Math.floor(m / 60); return hh ? `${hh} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; }, learned: n => `${n} done`,
     progressNote: 'A lesson is ticked when you have watched 90% of it or press “Mark as done”. Progress is kept in this browser only.', clearProgress: 'Clear progress', confirmClear: 'Clear the progress kept in this browser?',
@@ -102,6 +108,14 @@ const WORDS = {
     filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
 };
 let S = null, W = WORDS.zh;
+let SH = null;            // the site: title, languages, default course
+let CID = null;           // the course being shown
+let LANG = null;          // the language of the page's own words; null until the site says which it opens in
+try { LANG = localStorage.getItem('chattutorial-lang'); } catch {}
+const P = () => `#/c/${CID}`;                 // addresses of the course's pages
+const A = () => `/api/courses/${CID}`;        // its data
+const M = () => `/c/${CID}`;                  // its films and files
+const q = url => (LANG ? `${url}${url.includes('?') ? '&' : '?'}lang=${LANG}` : url);
 let stop = () => {};
 
 const status = id => h('span', {class: `status s-${id}`}, S.statuses[id] || id);
@@ -109,14 +123,15 @@ const reviewing = () => S.user !== null && S.user !== undefined;
 const numbered = id => [S.lessons[id].number ? h('span', {class: 'no'}, S.lessons[id].number) : null, S.lessons[id].title];
 
 // ---------------------------------------------------------------- progress: in this browser only
-const PROGRESS = 'chattutorial-progress';
+// The default course keeps the key the site used when it had one course.
+const PROGRESS = () => (CID && SH && CID !== SH.default ? `chattutorial-progress:${CID}` : 'chattutorial-progress');
 const progress = {
-  read() { try { const p = JSON.parse(localStorage.getItem(PROGRESS) || '{}'); return {done: p.done || {}, last: p.last || null}; } catch { return {done: {}, last: null}; } },
-  write(p) { try { localStorage.setItem(PROGRESS, JSON.stringify(p)); } catch {} },
+  read() { try { const p = JSON.parse(localStorage.getItem(PROGRESS()) || '{}'); return {done: p.done || {}, last: p.last || null}; } catch { return {done: {}, last: null}; } },
+  write(p) { try { localStorage.setItem(PROGRESS(), JSON.stringify(p)); } catch {} },
   has(id) { return !!this.read().done[id]; },
   set(id, on) { const p = this.read(); if (on) p.done[id] = new Date().toISOString(); else delete p.done[id]; this.write(p); },
   visit(id) { const p = this.read(); p.last = id; this.write(p); },
-  clear() { try { localStorage.removeItem(PROGRESS); } catch {} },
+  clear() { try { localStorage.removeItem(PROGRESS()); } catch {} },
 };
 // The lesson to go on with: the last one opened if it is not done; after a lesson of the main line the next one of the
 // main line; then whatever is left. null when everything is done.
@@ -132,21 +147,42 @@ const tick = id => h('span', {class: `tick${progress.has(id) ? ' on' : ''}`, 'da
 function redrawTicks() { for (const el of document.querySelectorAll('[data-tick]')) el.replaceWith(tick(el.dataset.tick)); }
 
 async function boot() {
-  S = await api('/api/site');
-  W = WORDS[S.lang] || WORDS.zh;
-  document.documentElement.lang = S.lang === 'en' ? 'en' : 'zh';
-  document.getElementById('site-title').textContent = S.title;
-  document.getElementById('site-subtitle').textContent = S.subtitle;
   document.getElementById('theme').addEventListener('click', () => {
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('chattutorial-theme', document.documentElement.dataset.theme); } catch {}
   });
-  const tocButton = document.getElementById('toc-button');
-  tocButton.append(W.contents);
-  tocButton.addEventListener('click', () => openToc(!document.body.classList.contains('toc-open')));
+  document.getElementById('lang').addEventListener('click', () => {
+    LANG = LANG === 'en' ? 'zh' : 'en';
+    try { localStorage.setItem('chattutorial-lang', LANG); } catch {}
+    shownChapter = null;
+    route();
+  });
+  document.getElementById('toc-button').addEventListener('click', () => openToc(!document.body.classList.contains('toc-open')));
   window.addEventListener('hashchange', route);
   route();
+}
+
+// The parts of the page that every route shares: words, the site's name, the language switch, the course's styles.
+function chrome(page) {
+  if (!SH.langs.includes(LANG)) LANG = SH.lang;
+  W = WORDS[LANG] || WORDS.zh;
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh';
+  document.getElementById('site-title').textContent = SH.title;
+  document.getElementById('site-subtitle').textContent = SH.subtitle;
+  const lang = document.getElementById('lang');
+  lang.hidden = SH.langs.length < 2;
+  lang.textContent = LANG === 'en' ? '中文' : 'EN';
+  lang.title = LANG === 'en' ? '切换到中文' : 'Switch to English';
+  document.getElementById('toc-button').replaceChildren(CID ? W.contents : W.courses);
+  drawAccount();
+  const styles = (CID && S.styles) || [];
+  for (const el of document.querySelectorAll('link[data-course-style]')) if (!styles.includes(el.getAttribute('href'))) el.remove();
+  for (const href of styles) if (!document.querySelector(`link[data-course-style][href="${href}"]`)) document.head.append(h('link', {rel: 'stylesheet', href, 'data-course-style': true}));
+  const items = !CID ? [] : [['home', P(), SH.single ? W.home : S.title],
+    S.kind === 'lessons' && S.tags.length ? ['index', `${P()}/index`, W.index] : null,
+    S.kind === 'lessons' && reviewing() ? ['review', `${P()}/review`, W.review] : null];
+  nav.replaceChildren(...items.filter(Boolean).map(([key, href, label]) => h('a', {href, class: key === page ? 'on' : ''}, label)));
 }
 
 // ---------------------------------------------------------------- login (top right): read-only until logged in
@@ -191,12 +227,12 @@ function openToc(on) {
 function drawToc(current) {
   openToc(false);
   toc.replaceChildren(h('ol', {class: 'toc-list'}, units().map(u => h('li', {class: 'toc-topic'},
-    h('a', {class: 'toc-topic-title', href: `#/topic/${u.id}`}, h('span', {class: 'num'}, u.n), u.title),
+    h('a', {class: 'toc-topic-title', href: `${P()}/topic/${u.id}`}, h('span', {class: 'num'}, u.n), u.title),
     h('ol', {}, u.ids.map(id => h('li', {class: current === id ? 'current' : ''},
-      h('a', {href: `#/lesson/${id}`, 'aria-current': current === id ? 'page' : null, onclick: () => openToc(false)},
+      h('a', {href: `${P()}/lesson/${id}`, 'aria-current': current === id ? 'page' : null, onclick: () => openToc(false)},
         h('span', {class: 'no'}, S.lessons[id].number), h('span', {class: 'name'}, S.lessons[id].title), tick(id)))))))));
   if (reviewing() && S.guide) {
-    toc.prepend(h('a', {class: 'toc-guide', href: '#/lesson/_guide', onclick: () => openToc(false),
+    toc.prepend(h('a', {class: 'toc-guide', href: `${P()}/lesson/_guide`, onclick: () => openToc(false),
       'aria-current': current === '_guide' ? 'page' : null}, W.guideLabel));
   }
   toc.querySelector('.current')?.scrollIntoView({block: 'nearest'});
@@ -204,19 +240,127 @@ function drawToc(current) {
 
 async function route() {
   stop(); stop = () => {};
-  S = await api('/api/site');
-  drawAccount();
   const hash = location.hash || '#/';
-  let m;
-  const page = hash.startsWith('#/review') ? 'review' : /^#\/(index|catalog)/.test(hash) ? 'index' : 'home';
-  nav.replaceChildren(...[['home', '#/', W.home], S.tags.length ? ['index', '#/index', W.index] : null, reviewing() ? ['review', '#/review', W.review] : null]
-    .filter(Boolean).map(([key, href, label]) => h('a', {href, class: key === page && !hash.startsWith('#/lesson') ? 'on' : ''}, label)));
-  if ((m = hash.match(/^#\/lesson\/([\w-]+)/))) return lesson(m[1]);
+  let m = hash.match(/^#\/c\/([\w-]+)(\/[^?]*)?/);
+  if (!m && /^#\/(lesson|topic|index|catalog|review)\b/.test(hash)) {      // an address from before there were courses
+    const shelf = SH || await api(q('/api/shelf'));
+    return location.replace(`#/c/${shelf.default}${hash.slice(1)}`);
+  }
+  if (!m) {
+    const shelf = await api(q('/api/shelf'));
+    if (!shelf.single) return catalogue(shelf);
+    m = [null, shelf.default, ''];
+  }
+  CID = m[1];
+  const rest = m[2] || '';
+  try { S = await api(q(`${A()}/site`)); }
+  catch (err) { if (err.status === 404) return location.replace('#/'); throw err; }
+  SH = S.shelf;
+  if (S.kind === 'book') {
+    chrome(rest.startsWith('/read/') ? '' : 'home');
+    return (m = rest.match(/^\/read\/([\w-]+)/)) ? chapter(m[1]) : bookPage();
+  }
+  const page = rest.startsWith('/review') ? 'review' : /^\/(index|catalog)/.test(rest) ? 'index' : rest.startsWith('/lesson') ? '' : 'home';
+  chrome(page);
+  if ((m = rest.match(/^\/lesson\/([\w-]+)/))) return lesson(m[1]);
   if (page === 'review' && reviewing()) return review();
   if (page === 'index') return indexPage();
-  m = hash.match(/^#\/topic\/([\w-]+)/);
+  m = rest.match(/^\/topic\/([\w-]+)/);
   return course(m ? m[1] : null);
 }
+
+// ---------------------------------------------------------------- the site's home: its courses
+function catalogue(shelf) {
+  S = shelf; SH = shelf; CID = null;
+  shownChapter = null;
+  chrome('');
+  document.title = SH.title;
+  const facts = c => (c.kind === 'book' ? W.bookFacts(c.parts, c.chapters) : `${W.count(c.lessons)} · ${W.span(c.seconds)}`);
+  openToc(false);
+  toc.replaceChildren(h('ol', {class: 'toc-list toc-courses'}, shelf.courses.map((c, i) => h('li', {},
+    h('a', {href: `#/c/${c.id}`}, h('span', {class: 'no'}, i + 1), h('span', {class: 'name'}, c.title))))));
+  app.replaceChildren(h('article', {class: 'page course shelf'},
+    h('header', {class: 'hero'}, h('h1', {}, SH.title), shelf.intro ? h('div', {class: 'prose lead', html: shelf.intro}) : null),
+    h('ol', {class: 'course-list'}, shelf.courses.map((c, i) => h('li', {}, h('a', {class: 'course-row', href: `#/c/${c.id}`},
+      h('span', {class: 'no'}, i + 1),
+      h('span', {class: 'course-name'}, h('strong', {}, c.title), c.subtitle ? h('span', {class: 'dim'}, c.subtitle) : null),
+      c.summary ? h('span', {class: 'course-sum'}, c.summary) : null,
+      h('span', {class: 'course-facts dim'}, `${W.kinds[c.kind]} · ${facts(c)}${c.langs.includes(LANG) ? '' : ` · ${W.onlyIn[c.langs[0]]}`}`)))))));
+  window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- a book: contents page and chapters
+const READ = () => `chattutorial-read:${CID}`;
+const lastRead = () => { try { return localStorage.getItem(READ()); } catch { return null; } };
+const bookChapters = () => S.parts.flatMap(p => p.chapters);
+const partTitle = p => (p.label ? `${p.label}　${p.title}` : p.title);
+const chapterLink = (ch, cls, ...kids) => (ch.url ? h('a', {class: cls, href: ch.url, target: '_blank', rel: 'noopener'}, ...kids, h('span', {class: 'dim'}, '↗'))
+  : h('a', {class: cls, href: `${P()}/read/${ch.id}`, onclick: () => openToc(false)}, ...kids));
+let shownChapter = null;      // "<course>/<chapter>/<lang>" of the chapter on the page, to move within it without loading again
+
+function bookToc(current) {
+  openToc(false);
+  toc.replaceChildren(h('ol', {class: 'toc-list'}, S.parts.map(p => h('li', {class: 'toc-topic'},
+    h('span', {class: 'toc-topic-title'}, partTitle(p)),
+    h('ol', {}, p.chapters.map(ch => h('li', {class: current === ch.id ? 'current' : ''},
+      chapterLink(ch, null, h('span', {class: 'no'}, ch.number), h('span', {class: 'name'}, ch.title)))))))));
+  toc.querySelector('.current')?.scrollIntoView({block: 'nearest'});
+}
+
+function bookPage() {
+  shownChapter = null;
+  bookToc(null);
+  document.title = SH.single ? S.title : `${S.title} · ${SH.title}`;
+  const all = bookChapters().filter(ch => !ch.url), last = all.find(ch => ch.id === lastRead());
+  const go = last ? h('a', {class: 'go', href: `${P()}/read/${last.id}`}, `${W.resume}：${last.label || last.number} ${last.title}`)
+    : S.start ? h('a', {class: 'go', href: `${P()}/read/${S.start}`}, W.startReading) : null;
+  app.replaceChildren(h('article', {class: 'page course book-home'},
+    h('header', {class: 'hero'}, h('h1', {}, S.title, S.subtitle ? h('small', {}, S.subtitle) : null),
+      S.intro ? h('div', {class: 'prose lead', html: S.intro}) : null,
+      h('p', {class: 'dim facts'}, W.bookFacts(S.parts.length, all.length), S.lang !== LANG ? ` · ${W.onlyIn[S.lang]}` : ''), go),
+    h('section', {class: 'syllabus'}, h('h2', {class: 'section-title'}, W.bookContents),
+      S.parts.map(p => h('section', {class: 'unit'}, h('h3', {}, partTitle(p)),
+        p.intro ? h('p', {class: 'unit-sum'}, p.intro) : null,
+        h('ol', {class: 'rows'}, p.chapters.map(ch => h('li', {}, chapterLink(ch, 'brow', h('span', {class: 'no'}, ch.number), h('span', {class: 'sname'}, ch.title)))))))),
+    S.links.length ? h('section', {}, h('h2', {class: 'section-title'}, W.resources), linkList(S.links)) : null,
+    S.source ? h('p', {class: 'dim source-note'}, S.source.url ? h('a', {href: S.source.url, target: '_blank', rel: 'noopener'}, S.source.title || S.source.url) : S.source.title, S.source.note ? `　${S.source.note}` : '') : null));
+  window.scrollTo(0, 0);
+}
+
+function toSection(id) {
+  const el = id && document.getElementById(id);
+  if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+}
+
+async function chapter(id) {
+  const section = decodeURIComponent(location.hash.match(/[?&]section=([^&]+)/)?.[1] || '');
+  const key = `${CID}/${id}/${LANG}`;
+  if (shownChapter === key && document.querySelector('.book-chapter')) return toSection(section);
+  let C;
+  try { C = await api(q(`${A()}/chapters/${id}`)); }
+  catch (err) { if (err.status === 404) return location.replace(P()); throw err; }
+  bookToc(id);
+  try { localStorage.setItem(READ(), id); } catch {}
+  const all = bookChapters(), by = x => all.find(ch => ch.id === x);
+  document.title = `${C.label || C.number} ${C.title} · ${S.title}`.trim();
+  const side = (x, cls, word) => (x ? h('a', {class: `next-card ${cls}`, href: `${P()}/read/${x.id}`}, h('small', {}, `${word}${x.label ? ` · ${x.label}` : ''}`), h('strong', {}, x.title)) : h('span'));
+  const text = h('div', {class: 'prose book-prose', html: C.html});
+  text.querySelector(':scope > h1:first-child')?.remove();        // the page writes the title itself
+  app.replaceChildren(h('article', {class: 'page book-chapter', 'data-course': CID},
+    h('div', {class: 'chapter-main'},
+      h('header', {class: 'lesson-head'},
+        h('p', {class: 'crumb'}, h('a', {href: P()}, S.title), ' › ', partTitle(C.part)),
+        h('h1', {}, C.number ? h('span', {class: 'no'}, C.number) : null, C.title),
+        C.lang !== LANG ? h('p', {class: 'dim'}, W.onlyIn[C.lang]) : null),
+      C.sections.length > 1 ? h('details', {class: 'chapter-sections'}, h('summary', {}, W.onThisPage), sectionList(C)) : null,
+      text,
+      h('nav', {class: 'next-cards chapter-pager'}, side(by(C.prev), 'prev', W.prevChapter), side(by(C.next), 'next', W.nextChapter))),
+    C.sections.length > 1 ? h('aside', {class: 'chapter-side'}, h('h4', {}, W.onThisPage), sectionList(C)) : null));
+  shownChapter = key;
+  toSection(section);
+  if (S.script) import(S.script).then(mod => mod.enhance?.(text, {lang: C.lang, course: CID})).catch(() => {});
+}
+const sectionList = C => h('ul', {class: 'section-links'}, C.sections.map(x => h('li', {}, h('a', {href: `${P()}/read/${C.id}?section=${encodeURIComponent(x.id)}`}, x.title))));
 
 // ---------------------------------------------------------------- the course page
 const advanced = L => (L.level === 'advanced' ? h('span', {class: 'adv'}, W.advanced) : null);
@@ -224,26 +368,26 @@ const advanced = L => (L.level === 'advanced' ? h('span', {class: 'adv'}, W.adva
 function course(unit) {
   forgetOrder();
   drawToc(null);
-  document.title = S.title;
+  document.title = SH.single ? S.title : `${S.title} · ${SH.title}`;
   const seq = S.sequence, next = resumeAt(), done = seq.filter(id => progress.has(id)).length;
   const started = !!progress.read().last || done > 0;
-  const go = !seq.length ? null : !started ? h('a', {class: 'go', href: `#/lesson/${S.start}`}, W.begin)
-    : next ? h('a', {class: 'go', href: `#/lesson/${next}`}, `${W.resume}：${S.lessons[next].number} ${S.lessons[next].title}`)
-    : h('a', {class: 'go', href: `#/lesson/${S.start}`}, W.again);
+  const go = !seq.length ? null : !started ? h('a', {class: 'go', href: `${P()}/lesson/${S.start}`}, W.begin)
+    : next ? h('a', {class: 'go', href: `${P()}/lesson/${next}`}, `${W.resume}：${S.lessons[next].number} ${S.lessons[next].title}`)
+    : h('a', {class: 'go', href: `${P()}/lesson/${S.start}`}, W.again);
   const row = id => {
     const L = S.lessons[id];
-    return h('li', {}, h('a', {class: 'srow', href: `#/lesson/${id}`}, tick(id), h('span', {class: 'no'}, L.number),
+    return h('li', {}, h('a', {class: 'srow', href: `${P()}/lesson/${id}`}, tick(id), h('span', {class: 'no'}, L.number),
       h('span', {class: 'sname'}, L.title), advanced(L), h('span', {class: 'dur'}, L.duration ? clock(L.duration) : ''), L.summary ? h('span', {class: 'ssum'}, L.summary) : null));
   };
   app.replaceChildren(h('article', {class: 'page course'},
     h('header', {class: 'hero'}, h('h1', {}, S.title),
       S.intro ? h('div', {class: 'prose lead', html: S.intro}) : null,
-      h('p', {class: 'dim facts'}, [W.count(seq.length), W.span(total(seq)), done ? W.learned(done) : null].filter(Boolean).join(' · ')),
+      h('p', {class: 'dim facts'}, [W.count(seq.length), W.span(total(seq)), done ? W.learned(done) : null, S.lang !== LANG ? W.onlyIn[S.lang] : null].filter(Boolean).join(' · ')),
       go),
-    S.guide ? h('section', {class: 'guide'}, h('h2', {}, S.guide.title || W.guide), h('video', {controls: true, preload: 'metadata', playsinline: true, src: `/guide?v=${encodeURIComponent(S.guide.media)}`,
-      poster: S.guide.cover ? `/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null}),
+    S.guide ? h('section', {class: 'guide'}, h('h2', {}, S.guide.title || W.guide), h('video', {controls: true, preload: 'metadata', playsinline: true, src: `${M()}/guide?v=${encodeURIComponent(S.guide.media)}`,
+      poster: S.guide.cover ? `${M()}/guide/cover?v=${encodeURIComponent(S.guide.cover)}` : null}),
       reviewing() ? h('button', {class: 'link', onclick: () => {
-        location.hash = '#/lesson/_guide?t=' + document.querySelector('.guide video').currentTime;
+        location.hash = `${P()}/lesson/_guide?t=` + document.querySelector('.guide video').currentTime;
       }}, W.reviewGuide) : null) : null,
     S.sections.length ? h('div', {class: 'about'}, S.sections.map(x => h('section', {}, h('h2', {}, x.title), h('div', {class: 'prose', html: x.html})))) : null,
     h('section', {class: 'syllabus'}, h('h2', {class: 'section-title'}, W.syllabus),
@@ -269,7 +413,7 @@ function indexPage() {
     S.tags.map(g => h('section', {}, h('h2', {class: 'section-title'}, g.label), h('dl', {class: 'idx'}, g.values.map(v => {
       const ids = S.sequence.filter(id => (S.lessons[id].tags[g.id] || []).includes(v.id));
       return ids.length ? [h('dt', {}, v.label, v.note ? h('small', {}, v.note) : null),
-        h('dd', {}, ids.map(id => h('a', {href: `#/lesson/${id}`}, numbered(id))))] : null;
+        h('dd', {}, ids.map(id => h('a', {href: `${P()}/lesson/${id}`}, numbered(id))))] : null;
     }))))));
   window.scrollTo(0, 0);
 }
@@ -287,10 +431,10 @@ function hrefFor(f, group) {
   for (const [k, v] of Object.entries(f)) if (v.length) q.set(k, v.join(','));
   if (group && group !== 'topic') q.set('group', group);
   const s = q.toString().replace(/%2C/g, ',');
-  return '#/review' + (s ? '?' + s : '');
+  return `${P()}/review` + (s ? '?' + s : '');
 }
 // Previous / next on a lesson page follow the review page's order until the reader goes back to the course.
-const ORDER = 'chattutorial-order';
+const ORDER = 'chattutorial-order';   // one order at a time; it names its course
 const forgetOrder = () => { try { sessionStorage.removeItem(ORDER); } catch {} };
 const valuesOf = (L, key) => (key === 'status' ? [L.status] : (L.tags[key] || []));
 const passes = (L, f) => Object.entries(f).every(([k, vs]) => !vs.length || valuesOf(L, k).some(v => vs.includes(v)));
@@ -312,8 +456,8 @@ function card(id) {
     tags.length ? h('div', {class: 'chips'}, tags) : null,
     counts.length ? h('div', {class: 'card-counts'}, counts) : null];
   if (!L.video) return h('div', {class: 'lcard stub'}, body);
-  return h('a', {class: 'lcard', href: `#/lesson/${id}`},
-    h('div', {class: 'thumb'}, L.cover ? h('img', {src: `/media/${id}/cover?v=${encodeURIComponent(L.cover)}`, alt: '', loading: 'lazy'}) : null,
+  return h('a', {class: 'lcard', href: `${P()}/lesson/${id}`},
+    h('div', {class: 'thumb'}, L.cover ? h('img', {src: `${M()}/media/${id}/cover?v=${encodeURIComponent(L.cover)}`, alt: '', loading: 'lazy'}) : null,
       L.duration ? h('span', {class: 'dur'}, clock(L.duration)) : null),
     h('div', {class: 'card-body'}, body));
 }
@@ -358,18 +502,18 @@ function review() {
   groups = groups.filter(([, , ids]) => ids.length);
   // the films in this order, for previous / next on a lesson page
   const order = []; for (const [, , ids] of groups) for (const id of ids) if (S.lessons[id].video && !order.includes(id)) order.push(id);
-  try { sessionStorage.setItem(ORDER, JSON.stringify(order)); } catch {}
+  try { sessionStorage.setItem(ORDER, JSON.stringify({course: CID, order})); } catch {}
 
   const withFilm = ids => [...ids.filter(id => S.lessons[id].video), ...ids.filter(id => !S.lessons[id].video)];
   app.replaceChildren(h('article', {class: 'page home wide'},
     h('h1', {}, W.review),
-    S.guide ? h('a', {class: 'guide-review', href: '#/lesson/_guide'},
-      S.guide.cover ? h('img', {src: '/guide/cover?v=' + encodeURIComponent(S.guide.cover), alt: ''}) : null,
+    S.guide ? h('a', {class: 'guide-review', href: `${P()}/lesson/_guide`},
+      S.guide.cover ? h('img', {src: M() + '/guide/cover?v=' + encodeURIComponent(S.guide.cover), alt: ''}) : null,
       h('span', {}, h('small', {}, W.guideLabel), h('strong', {}, S.guide.title || W.guide)),
       h('span', {class: 'go'}, W.reviewGuide)) : null,
     stats,
     S.open_feedback.length ? h('section', {class: 'open-feedback'}, h('h2', {}, `${W.openFeedback} ${S.open_feedback.length}`),
-      h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `#/lesson/${c.lesson}?c=${c.id}`}, `${c.lesson === '_guide' ? W.reviewGuide : S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body || W.picture))))) : null,
+      h('ul', {}, S.open_feedback.map(c => h('li', {}, h('a', {href: `${P()}/lesson/${c.lesson}?c=${c.id}`}, `${c.lesson === '_guide' ? W.reviewGuide : S.lessons[c.lesson].title} ${clock(c.at)}`), h('span', {}, c.body || W.picture))))) : null,
     filters,
     h('p', {class: 'dim shown'}, W.shown(shown.length, all.length)),
     groups.length ? groups.map(([title, note, ids]) => h('section', {class: 'cgroup'},
@@ -381,18 +525,18 @@ function review() {
 async function lesson(id) {
   if (id === '_guide' && reviewing() && S.guide) {
     drawToc(id);
-    const L = await api('/api/lessons/_guide');
-    const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), h('a', {href: '#/'}, W.backHome));
+    const L = await api(`${A()}/lessons/_guide`);
+    const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), h('a', {href: P()}, W.backHome));
     window.scrollTo(0, 0);
     return playerPage(L, head, [], null, null);
   }
   if (!S.lessons[id]) return course(null);
   drawToc(id);
-  const L = await api(`/api/lessons/${id}`);
+  const L = await api(`${A()}/lessons/${id}`);
   L.number = S.lessons[id].number;
   if (reviewing()) {
     try {
-      const order = JSON.parse(sessionStorage.getItem(ORDER) || 'null'), k = order?.indexOf(id) ?? -1;
+      const kept = JSON.parse(sessionStorage.getItem(ORDER) || 'null'), order = kept?.course === CID ? kept.order : null, k = order?.indexOf(id) ?? -1;
       if (k >= 0) { L.prev = order[k - 1] || null; L.next = order[k + 1] || null; L.ordered = true; }
     } catch {}
   }
@@ -400,7 +544,7 @@ async function lesson(id) {
   window.scrollTo(0, 0);
   const unit = units().find(u => u.ids.includes(id)) || S.topics.find(t => L.topics.includes(t.id));
   const head = h('header', {class: 'lesson-head'},
-    unit ? h('p', {class: 'crumb'}, h('a', {href: `#/topic/${unit.id}`}, unit.n ? `${W.unit(unit.n)} · ${unit.title}` : unit.title)) : null,
+    unit ? h('p', {class: 'crumb'}, h('a', {href: `${P()}/topic/${unit.id}`}, unit.n ? `${W.unit(unit.n)} · ${unit.title}` : unit.title)) : null,
     h('h1', {}, numbered(id), L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
     h('p', {class: 'lesson-meta'}, L.duration ? h('span', {}, clock(L.duration)) : null, advanced(L),
       reviewing() ? [status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null,
@@ -408,7 +552,7 @@ async function lesson(id) {
     reviewing() ? tagChips(L) : null,
     L.summary ? h('p', {class: 'summary'}, L.summary) : null,
     L.needs.length ? h('p', {class: 'needs'}, h('span', {class: 'dim'}, W.needs),
-      L.needs.map(x => (S.lessons[x].video ? h('a', {href: `#/lesson/${x}`}, numbered(x), tick(x)) : h('span', {}, S.lessons[x].title)))) : null);
+      L.needs.map(x => (S.lessons[x].video ? h('a', {href: `${P()}/lesson/${x}`}, numbered(x), tick(x)) : h('span', {}, S.lessons[x].title)))) : null);
   const section = (title, ...kids) => h('section', {}, h('h2', {class: 'section-title'}, title), ...kids);
   const text = [
     L.body ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.body})) : null,
@@ -430,7 +574,7 @@ async function lesson(id) {
 // “done” and the way on: the next lesson, and after it the next one of the main line if that skips advanced lessons
 function pager(L) {
   const box = h('section', {class: 'onward'});
-  const go = (id, label) => h('a', {class: 'next-card', href: `#/lesson/${id}`}, h('small', {}, label), h('strong', {}, numbered(id), advanced(S.lessons[id])),
+  const go = (id, label) => h('a', {class: 'next-card', href: `${P()}/lesson/${id}`}, h('small', {}, label), h('strong', {}, numbered(id), advanced(S.lessons[id])),
     S.lessons[id].summary ? h('span', {class: 'dim'}, S.lessons[id].summary) : null);
   const rest = S.sequence.slice(S.sequence.indexOf(L.id) + 1);
   const core = !L.ordered && L.next && S.lessons[L.next].level === 'advanced' ? rest.find(id => S.lessons[id].level === 'core') : null;
@@ -441,8 +585,8 @@ function pager(L) {
       h('p', {class: 'finish'}, on ? [h('span', {class: 'done'}, `✓ ${W.finished}`), h('button', {class: 'link', type: 'button', onclick: () => set(false)}, W.unfinish)]
         : h('button', {class: 'primary', type: 'button', onclick: () => set(true)}, W.finish)),
       L.next ? h('div', {class: 'next-cards'}, go(L.next, W.nextLesson), core ? go(core, W.nextCore) : null)
-        : h('p', {}, W.courseEnd, ' ', h('a', {href: '#/'}, W.backHome)),
-      L.prev ? h('p', {class: 'prev'}, h('a', {href: `#/lesson/${L.prev}`}, `← ${W.prev}：`, numbered(L.prev))) : null);
+        : h('p', {}, W.courseEnd, ' ', h('a', {href: P()}, W.backHome)),
+      L.prev ? h('p', {class: 'prev'}, h('a', {href: `${P()}/lesson/${L.prev}`}, `← ${W.prev}：`, numbered(L.prev))) : null);
   };
   box.draw();
   return box;
@@ -462,12 +606,12 @@ function verdictBox(L) {
       h('span', {class: 'dim'}, `　${W.verdictBy(v.who || '', when(v.at))}`)) : h('p', {class: 'dim'}, W.noVerdict);
     if (!S.feedback) return box.replaceChildren(h('h2', {class: 'section-title'}, W.verdict), shown, S.login ? h('p', {class: 'dim'}, W.loginToEdit) : null);
     const note = h('input', {placeholder: W.verdictNote, maxlength: 400});
-    const put = async result => { L.verdict = await api(`/api/lessons/${L.id}/verdict`, 'PUT', {result, note: note.value}); draw(); };
+    const put = async result => { L.verdict = await api(`${A()}/lessons/${L.id}/verdict`, 'PUT', {result, note: note.value}); draw(); };
     box.replaceChildren(h('h2', {class: 'section-title'}, W.verdict), shown,
       h('div', {class: 'verdict-form'}, note,
         h('button', {class: 'primary', onclick: () => put('pass')}, W.verdicts.pass),
         h('button', {onclick: () => put('change')}, W.verdicts.change),
-        v ? h('button', {class: 'link', onclick: async () => { await api(`/api/lessons/${L.id}/verdict`, 'DELETE'); L.verdict = null; draw(); }}, W.undo) : null));
+        v ? h('button', {class: 'link', onclick: async () => { await api(`${A()}/lessons/${L.id}/verdict`, 'DELETE'); L.verdict = null; draw(); }}, W.undo) : null));
   };
   draw(); return box;
 }
@@ -500,7 +644,7 @@ async function screenshot(file) {
 }
 
 function imageView(id, name) {
-  const url = name.startsWith('data:image/') ? name : '/api/lessons/' + id + '/images/' + encodeURIComponent(name);
+  const url = name.startsWith('data:image/') ? name : A() + '/lessons/' + id + '/images/' + encodeURIComponent(name);
   const img = h('img', {src: url, loading: 'lazy', alt: W.picture});
   return url.startsWith('data:') ? img : h('a', {href: url, target: '_blank', rel: 'noopener', title: W.viewPicture}, img);
 }
@@ -570,7 +714,7 @@ function playerPage(L, head, text, discussion, onward) {
   const id = L.id, C = L.cues;
   const asked = reviewing() && location.hash.match(/[?&]c=([\w-]+)/)?.[1];
   const st = {tab: 'transcript', filter: 'open', follow: true, extra: false, compose: null, editing: null, cur: -1, flash: null};
-  const media = id === '_guide' ? '/guide' : '/media/' + id;
+  const media = M() + (id === '_guide' ? '/guide' : '/media/' + id);
   const video = h('video', {controls: true, preload: 'metadata', playsinline: true, src: `${media}?v=${encodeURIComponent(L.media || '')}`,
     poster: L.cover ? `${media}/cover?v=${encodeURIComponent(L.cover)}` : null});
   const bar = h('div', {class: 'bar', title: W.chapters});
@@ -616,7 +760,7 @@ function playerPage(L, head, text, discussion, onward) {
     if (!c) return composerBox.replaceChildren();
     const cue = c.cue != null ? C[c.cue] : null;
     const editor = feedbackEditor(id, c, async (body, images, report) => {
-      const cm = await submitFeedback(`/api/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images}, report);
+      const cm = await submitFeedback(`${A()}/lessons/${id}/feedback`, 'POST', {at: c.at, cue: c.cue, body, images}, report);
       L.comments.push({...cm, place: {cue: cm.cue, at: cm.cue != null ? C[cm.cue].start : cm.at, found: true, exact: true}, old: false});
       if (st.tab === 'feedback') st.filter = 'open';
       st.compose = null; st.flash = cm.id; drawComposer(); draw();
@@ -626,7 +770,7 @@ function playerPage(L, head, text, discussion, onward) {
   }
 
   const patch = async (c, body, report) => {
-    Object.assign(c, await submitFeedback(`/api/lessons/${id}/feedback/${c.id}`, 'PATCH', body, report));
+    Object.assign(c, await submitFeedback(`${A()}/lessons/${id}/feedback/${c.id}`, 'PATCH', body, report));
     if (st.editing?.id === c.id) st.editing = null;
     if ('reply' in body && st.filter === 'done') st.filter = 'open';
     draw();
@@ -665,7 +809,7 @@ function playerPage(L, head, text, discussion, onward) {
         h('button', {class: 'link', onclick: () => edit(c, true)}, W.reply),
         h('button', {class: 'link', onclick: () => edit(c, false)}, W.edit),
         h('button', {class: 'link', onclick: () => patch(c, {status: c.status === 'open' ? 'done' : 'open'})}, c.status === 'open' ? W.done : W.reopen),
-        h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`/api/lessons/${id}/feedback/${c.id}`, 'DELETE'); L.comments = L.comments.filter(x => x !== c); draw(); }}, W.remove)));
+        h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`${A()}/lessons/${id}/feedback/${c.id}`, 'DELETE'); L.comments = L.comments.filter(x => x !== c); draw(); }}, W.remove)));
     }
     return el;
   }
@@ -760,7 +904,7 @@ async function mountComments(host, L) {
   host.replaceChildren(h('h2', {class: 'section-title'}, W.comments), h('p', {class: 'dim'}, W.commentsNote), target, note);
   try {
     const {mount} = await import('/static/vendor/chatcomment/widget.js');
-    await mount({target, api: S.comments.api, site: S.comments.site, page: `/lesson/${id}`, locale: S.lang === 'en' ? 'en' : 'zh'});
+    await mount({target, api: S.comments.api, site: S.comments.site, page: CID === SH.default ? `/lesson/${id}` : `/c/${CID}/lesson/${id}`, locale: LANG === 'en' ? 'en' : 'zh'});
   } catch (e) {
     note.replaceChildren(W.commentsFail, ' ', h('button', {class: 'link', onclick: () => mountComments(host, L)}, W.retry));
   }
@@ -771,12 +915,12 @@ function localComments(host, L) {
   if (!list.length && !S.feedback) return (host.hidden = true);
   const items = list.map(c => h('div', {class: 'mcomment'},
     h('div', {class: 'who'}, h('b', {}, c.who), h('span', {class: 'dim'}, `　${when(c.at)}`),
-      S.feedback ? h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`/api/lessons/${L.id}/comments/${c.id}`, 'DELETE'); L.discussion = list.filter(x => x !== c); localComments(host, L); }}, W.remove) : null),
+      S.feedback ? h('button', {class: 'link', onclick: async () => { if (!confirm(W.confirmDelete)) return; await api(`${A()}/lessons/${L.id}/comments/${c.id}`, 'DELETE'); L.discussion = list.filter(x => x !== c); localComments(host, L); }}, W.remove) : null),
     h('div', {class: 'body'}, c.body)));
   let form = null;
   if (S.feedback) {
     const ta = h('textarea', {rows: 3, placeholder: W.commentPh});
-    const post = async () => { if (!ta.value.trim()) return; list.push(await api(`/api/lessons/${L.id}/comments`, 'POST', {body: ta.value})); localComments(host, L); };
+    const post = async () => { if (!ta.value.trim()) return; list.push(await api(`${A()}/lessons/${L.id}/comments`, 'POST', {body: ta.value})); localComments(host, L); };
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); post(); } });
     form = h('div', {class: 'composer'}, ta, h('div', {class: 'row'}, h('button', {class: 'primary', onclick: post}, W.post)));
   }

@@ -44,7 +44,8 @@ chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
 
 A library is a folder. `tutorial.yml` sets the site title, topic order, tags and media folders, `topics/*.md` holds the topics and `lessons/*.md` the lessons. Videos and their `.srt` subtitles (same name) live in a media folder outside Git. This format is separate from the `tutorials/` folders above, and neither reads the other.
 
-- **Course**: the home page introduces the course and lists the syllabus by unit. Lessons have numbers, lengths, an advanced mark and prerequisites, and finished ones are ticked.
+- **Several courses**: when `site.yml` lists several courses, the home page lists them and each has its own contents and pages. A course is a set of lessons with films, or a book in chapters (`kind: book`), in one language or two.
+- **Course**: the course page introduces the course and lists the syllabus by unit. Lessons have numbers, lengths, an advanced mark and prerequisites, and finished ones are ticked.
 - **Watch**: a lesson page has a player, chapters and a clickable transcript, then the text, exercises and the next lesson.
 - **Introduction**: sign in and open the introduction from the top of Review or the course contents.
 - **Feedback**: sign in and press M during playback or click + beside a sentence. Add text, choose images or paste screenshots. Edit, reply or mark the comment done. They are found again by that line after the video is re-cut.

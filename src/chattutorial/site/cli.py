@@ -7,9 +7,21 @@ import sys
 import click
 
 LIBRARY = click.option("-L", "--library", "library", default=".", show_default=True,
-                       type=click.Path(file_okay=False), help="Tutorial library folder (contains tutorial.yml).")
+                       type=click.Path(file_okay=False), help="Tutorial library folder (contains tutorial.yml), or for check, serve and user a site folder (site.yml).")
 MEDIA = click.option("--media", multiple=True, type=click.Path(file_okay=False),
                      help="Extra media folder, searched before the configured ones (repeatable).")
+
+
+def _accounts(library: str):
+    """The accounts of the site (or of the single library) in this folder."""
+    from .auth import Accounts
+    from .library import LibraryError
+    from .shelf import load_shelf
+
+    try:
+        return Accounts(load_shelf(library).data_dir)
+    except LibraryError as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 def _load(library: str, media: tuple[str, ...] = ()):
@@ -42,16 +54,35 @@ def init_cmd(target: str, force: bool) -> None:
 @click.option("--strict", is_flag=True, help="Treat warnings as errors.")
 def check_cmd(library: str, media: tuple[str, ...], tolerance: float, strict: bool) -> None:
     """Check the library's format, media files, durations and chapters."""
+    from .book import Book, check_book
     from .check import check
+    from .library import LibraryError
+    from .shelf import load_shelf
 
-    lib = _load(library, media)
-    issues = check(lib, tolerance=tolerance)
-    for issue in issues:
+    try:
+        shelf = load_shelf(library)
+        courses = {cid: shelf.course(cid, list(media)) for cid in shelf.courses}
+    except LibraryError as exc:
+        raise click.ClickException(str(exc)) from exc
+    errors = 0
+    for issue in shelf.issues:
         click.echo(str(issue))
-    errors = sum(1 for i in issues if i.level == "error" or strict)
-    with_video = sum(1 for ls in lib.lessons.values() if ls.video and lib.find_media(ls.video))
-    click.echo(f"{len(lib.topics)} topics, {len(lib.lessons)} lessons ({with_video} with video), "
-               f"{errors} errors, {len(issues) - errors} warnings")
+        errors += 1
+    for cid, course in courses.items():
+        issues = check_book(course) if isinstance(course, Book) else check(course, tolerance=tolerance)
+        prefix = "" if shelf.single else f"{cid}: "
+        for issue in issues:
+            click.echo(prefix + str(issue))
+        bad = sum(1 for i in issues if i.level == "error" or strict)
+        errors += bad
+        if isinstance(course, Book):
+            n = len(course.chapters(course.lang))
+            click.echo(f"{prefix}{len(course.parts[course.lang])} parts, {n} chapters ({', '.join(course.langs)}), "
+                       f"{bad} errors, {len(issues) - bad} warnings")
+        else:
+            with_video = sum(1 for ls in course.lessons.values() if ls.video and course.find_media(ls.video))
+            click.echo(f"{prefix}{len(course.topics)} topics, {len(course.lessons)} lessons ({with_video} with video), "
+                       f"{bad} errors, {len(issues) - bad} warnings")
     if errors:
         sys.exit(1)
 
@@ -188,15 +219,12 @@ def user() -> None:
 @click.option("--password-stdin", is_flag=True, help="Read the password from standard input instead of asking.")
 def user_add(name: str, library: str, password_stdin: bool) -> None:
     """Add an account, or set a new password for it."""
-    from .auth import Accounts
-
-    lib = _load(library)
     if password_stdin:
         password = sys.stdin.readline().rstrip("\n")
     else:
         password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
     try:
-        Accounts(lib.data_dir).set(name, password)
+        _accounts(library).set(name, password)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(f"account {name} saved")
@@ -207,9 +235,7 @@ def user_add(name: str, library: str, password_stdin: bool) -> None:
 @LIBRARY
 def user_remove(name: str, library: str) -> None:
     """Remove an account."""
-    from .auth import Accounts
-
-    if not Accounts(_load(library).data_dir).remove(name):
+    if not _accounts(library).remove(name):
         raise click.ClickException(f"no account {name}")
     click.echo(f"account {name} removed")
 
@@ -218,9 +244,7 @@ def user_remove(name: str, library: str) -> None:
 @LIBRARY
 def user_list(library: str) -> None:
     """List the accounts."""
-    from .auth import Accounts
-
-    for name in sorted(Accounts(_load(library).data_dir).load()):
+    for name in sorted(_accounts(library).load()):
         click.echo(name)
 
 

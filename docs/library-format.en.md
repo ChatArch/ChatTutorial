@@ -168,3 +168,74 @@ reads files with the same fields (`filmTime` is read as `media`; a `quote` may s
 `chattutorial check` reports missing titles, unknown statuses, units listing unknown lessons, lessons in no unit
 (warning), problems in `needs` and exercises, a missing guide film (warning), missing videos, a `duration` more than 0.5 s off the file, unreadable subtitles or subtitles longer than
 the video, and chapters out of order or past the end. It exits with 1 on errors; `--strict` counts warnings too.
+
+## A site with several courses: site.yml
+
+A site can hold several courses. Put a `site.yml` in the site folder; each course is a folder with a `tutorial.yml`:
+
+```yaml
+title: {zh: 教材, en: Textbooks}     # a text can be one string, or one per language
+subtitle: One line
+intro: A sentence or two above the list of courses, Markdown.
+lang: zh                 # the language pages open in
+langs: [zh, en]          # the languages the switch offers; default: only lang
+default: films           # the course that addresses without a course belong to; default: the first
+courses:
+- {id: films, path: .}   # "." is the site folder itself, so an existing library stays where it is
+- {id: book, path: courses/book}
+login: …                 # optional, for the whole site, as above; default: that of the library in the site folder
+```
+
+- The home page lists the courses. A course's pages are under `#/c/<course id>`: `#/c/films/lesson/welcome`, `#/c/book/read/preface`. Its data is under `/api/courses/<course id>/…`, its films under `/c/<course id>/media/…`.
+- Addresses without a course (`#/lesson/<id>`, `/api/site`, `/api/lessons/…`, `/media/<id>`, `/guide`) lead to the `default` course.
+- A library without `site.yml` is a site with one course; its home page is the course page.
+- Accounts belong to the site and are kept in the site folder's `.chattutorial/`; feedback, verdicts and comments stay in each course's own data folder. Progress is kept per course in the browser.
+- Give `check`, `serve` and `user` the site folder with `-L`; give `feedback` the course's folder.
+- `site.local.yml` holds local overrides and stays out of git. A course's `title`, `subtitle` and `intro` can also be written per language; the line shown for a course in the list is its `summary`, or else its `intro`.
+
+## Book courses
+
+A course with `kind: book` in its `tutorial.yml` is a book: parts, numbered chapters, one chapter per page, the contents on the left.
+
+```text
+tutorial.yml          kind: book; title, subtitle, intro, summary; lang, langs; links; source; styles; script
+book.<lang>.yml       the contents: parts and chapters (book.yml for a book in one language)
+chapters/<lang>/<id>.md or .html
+assets/               the course's own styles, scripts and images, served under /c/<course id>/assets/…
+```
+
+```yaml
+# tutorial.yml
+kind: book
+title: {zh: 示例书, en: Sample book}
+lang: zh
+langs: [zh, en]
+start: preface                        # the chapter “Start reading” opens; default: the first
+links:                                # links at the end of the course page
+- {title: {zh: 原站, en: Its own site}, url: 'https://example.org/', note: One line}
+source: {title: Where the text comes from, url: 'https://example.org/repo', note: Where it is maintained}
+styles: [assets/book.css]             # loaded on this course's pages only
+script: assets/book.js                # a module; after a chapter is shown the page calls its enhance(element, {lang, course})
+```
+
+```yaml
+# book.en.yml
+parts:
+- id: front
+  title: Front matter
+  intro: One line under the part's title.
+  chapters:
+  - {id: preface, title: Preface, number: ''}   # an empty number: not numbered
+- id: main
+  title: Text
+  label: Part I
+  chapters:
+  - {id: first, title: First, number: '1', label: Chapter 1}
+  - {id: lab, title: Lab, number: '', url: 'https://example.org/lab'}   # an entry with url leads elsewhere and has no file
+```
+
+- Chapters without `number` are numbered 1, 2, 3, … through the book. A book that numbers its own way (front matter without a number, appendices A, B) writes `number` for every chapter and may write `label` (“Chapter 3”, “Appendix A”).
+- `.md` chapters use the site's Markdown. `.html` chapters are shown as they are, for books with their own renderer (formulas, tables, figures); like every file of the course folder they must be content you trust. A leading `<h1>` is dropped: the page writes the title.
+- A chapter links to another with `#/read/<id>`, and to a section with `?section=<id of the heading>`. `<h2>` headings with an `id` are listed as the chapter's sections.
+- Every language lists the same chapters. `check` reports chapters without a file, languages that differ, links to chapters that do not exist, and `styles` or `script` outside `assets/`.
+- A book course has no films, no sentence feedback and no review page.
