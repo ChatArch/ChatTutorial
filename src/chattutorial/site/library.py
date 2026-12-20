@@ -209,10 +209,14 @@ class Library:
     media_dirs: list[Path]
     tag_groups: dict[str, TagGroup] = field(default_factory=dict)
     _media_index: dict[str, Path] | None = field(default=None, repr=False)
+    kind = "lessons"
 
     @property
     def title(self) -> str:
-        return str(self.config.get("title") or self.root.name)
+        t = self.config.get("title")
+        if isinstance(t, dict):                       # {zh: …, en: …}
+            t = t.get(self.lang) or next(iter(t.values()), None)
+        return str(t or self.root.name)
 
     @property
     def lang(self) -> str:
@@ -265,6 +269,13 @@ class Library:
         """The course's introduction film (``guide``), if its file is there."""
         name = self.guide_config.get("file")
         return self.find_media(str(name)) if name else None
+
+    def review_target(self, lid: str) -> Lesson | None:
+        """The guide is reviewable, but is not a lesson in the course sequence."""
+        if lid == "_guide" and self.guide:
+            return Lesson(lid, self.guide_config.get("title") or "Guide", self.root / "tutorial.yml",
+                          video=str(self.guide_config["file"]))
+        return self.lessons.get(lid)
 
     def find_media(self, name: str | None) -> Path | None:
         """A file by name in the media folders (the folder itself first, then its sub-folders; first folder wins)."""

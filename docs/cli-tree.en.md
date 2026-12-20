@@ -28,7 +28,7 @@ chattutorial check -L my-tutorials
 chattutorial serve -L my-tutorials
 ```
 
-These commands work on a library with a `tutorial.yml`. See the [library format](library-format.md).
+These commands work on a library with a `tutorial.yml`. See the [library format](library-format.md). `check`, `serve` and `user` also take a site folder with a `site.yml` (several courses; same page).
 
 | Command | What it does |
 |---|---|

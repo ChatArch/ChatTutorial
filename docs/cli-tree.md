@@ -28,7 +28,7 @@ chattutorial check -L my-tutorials
 chattutorial serve -L my-tutorials
 ```
 
-这些命令读写有 `tutorial.yml` 的教程库，格式见[教程库格式](library-format.md)。
+这些命令读写有 `tutorial.yml` 的教程库，格式见[教程库格式](library-format.md)。`check`、`serve` 和 `user` 的 `-L` 也可以给有 `site.yml` 的站点文件夹（几门课，格式在同一页）。
 
 | 命令 | 作用 |
 |---|---|

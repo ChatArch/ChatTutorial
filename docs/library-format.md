@@ -124,7 +124,7 @@ lab:                         # 可选，“动手”：能自己操作的页面
 
 网站默认只读：看片、看已有的留言不用登录。登录后才出现校对用的内容：“校对”页（状态数字、筛选、没处理的意见），课页上的状态、日期、标签、看片结论、逐句意见。没登录时，服务器也不发送这些数据。提意见、回复、标记、删除、留言要先点右上角的登录图标。`login` 决定怎样登录：
 
-- 不写：教程库自己的账号，用 `chattutorial user add <名字>` 建（存在数据目录的 `users.json`，只存 PBKDF2 散列）。登录后发一个 HttpOnly、SameSite=Strict 的会话 Cookie，会话在服务器内存里，退出或重启后失效。
+- 不写：教程库自己的账号，用 `chattutorial user add <名字>` 建，名字可用邮箱（存在数据目录的 `users.json`，只存 PBKDF2 散列）。登录后发一个 HttpOnly、SameSite=Strict 的会话 Cookie，会话在服务器内存里，退出或重启后失效。
 - `{header: X-Remote-User, url: …, logout_url: …}`：放在登录网关后面，网关验证身份后把用户名放进这个请求头；登录图标链到 `url`。只用于只能经网关访问的服务，因为请求头按原样采信。
 - `false`：不要登录，谁都能编辑（只有自己用的机器）。
 
@@ -137,6 +137,10 @@ lab:                         # 可选，“动手”：能自己操作的页面
 - 两者和逐句意见一样，要登录才能写。
 
 ## 意见数据
+
+在课页按 M，或点字幕旁边的 ＋。登录后可从校对页顶部、课程目录或首页播放器下方打开导引片校对，尚无意见时也能打开。意见和回复可只传图片、只写文字或两者一起。选择文件或在输入框粘贴截图，每条最多 4 张，支持 PNG、JPEG、WebP。浏览器自动缩放或压缩，每张上传后不超过 1 MiB。保存后点缩略图看大图，编辑意见时可以增删图片。公开留言区和审片意见分开，公开留言的邮箱署名显示为“编辑”。
+
+在默认登录模式下，意见与图片只有登录后可见。每条的 `images` 保存随机生成的文件名。图片存在 `.chattutorial/feedback/<课 id>/`，删除意见时一起删除。导引片使用 `_guide`，不计入课数。备份或更新站点时请保留整个数据目录。较大的提交分片上传，每片 60 KiB。反向代理需允许 PUT、POST、PATCH，分片和最终请求需到达同一服务进程。
 
 每课一个 `.chattutorial/feedback/<课 id>.json`：
 
@@ -152,3 +156,75 @@ lab:                         # 可选，“动手”：能自己操作的页面
 ## 检查
 
 `chattutorial check` 报告：缺标题、状态不对、单元里写了不存在的课、不在任何单元里的课（警告）；`needs` 和练习的问题；导引片找不到（警告）；视频找不到；`duration` 和视频长度差超过 0.5 秒；字幕读不出或比视频长；时间点乱序或超出视频。有错误时退出码是 1，`--strict` 把警告也当错误。
+
+## 几门课的站点 site.yml
+
+一个站可以放几门课。站点文件夹里写 `site.yml`，每门课是一个有 `tutorial.yml` 的文件夹：
+
+```yaml
+title: {zh: 教材, en: Textbooks}     # 文字可以只写一种，也可以分语言写
+subtitle: 一行副标题
+intro: 课程目录上面的一两句话，Markdown。
+lang: zh                 # 页面打开时的语言
+langs: [zh, en]          # 语言切换给出的语言；不写就只有 lang
+default: films           # 不带课名的旧地址属于哪门课；不写就是第一门
+courses:
+- {id: films, path: .}   # “.” 是站点文件夹本身，原来的教程库不用搬
+- {id: book, path: courses/book}
+login: …                 # 可选，整个站的登录方式，写法同上；不写就用站点文件夹里那个教程库的
+```
+
+- 首页是课程目录。每门课的页面在 `#/c/<课 id>` 下：`#/c/films/lesson/welcome`、`#/c/book/read/preface`。数据在 `/api/courses/<课 id>/…`，影片在 `/c/<课 id>/media/…`。
+- 不带课名的地址（`#/lesson/<id>`、`/api/site`、`/api/lessons/…`、`/media/<id>`、`/guide`）指向 `default` 那门课。
+- 没有 `site.yml` 的教程库就是只有一门课的站，首页直接是课程页。
+- 账号归站点，存在站点文件夹的 `.chattutorial/`；意见、结论、留言仍存在各门课自己的数据目录里。学习进度按课分开存在浏览器里。
+- `check`、`serve`、`user` 的 `-L` 给站点文件夹；`feedback` 的 `-L` 给那门课的文件夹。
+- `site.local.yml` 是本机覆盖，不进 git。课的 `title`、`subtitle`、`intro` 也可以分语言写；站点首页是多出来的一个地址，课程页的版式和只有一门课时一样，导航里多一项“全部课程”。首页不展开各课的目录：每门课一张卡片，写定位、适合谁（课的 `audience`）、规模和入口；读过的课在卡片上方有“接着上次”；`site.yml` 的 `updates`（每项 `date` 和 `text`）是“最近更新”；课有封面就放在卡片顶上（影片课取导引片的封面，书取 `cover: assets/<文件>`）。`site.yml` 里的 `sections`（每项 `title` 和 `text`，Markdown）排在卡片下面，`resources`（`title`、`url`、`note`）是页尾的链接。卡片上的一句话取 `summary`，没有就取 `intro`；卡片顶上的小字取课的 `label`（例如“专题”“教材”），没有就写课的种类。
+- `site.yml`（只有一门课时是 `tutorial.yml`）里写 `github: https://github.com/<组织>/<仓库>`，顶栏就多一个 GitHub 标志，链接到那里。
+
+## 书稿课
+
+`tutorial.yml` 里写 `kind: book` 的课是一本书：分部分，章有编号，一章一页，左边是目录。
+
+```text
+tutorial.yml          kind: book；title、subtitle、intro、summary；lang、langs；links；source；styles；script
+book.<语言>.yml        目录：部分和章（只有一种语言时可以叫 book.yml）
+chapters/<语言>/<id>.md 或 .html
+assets/               这门课自己的样式、脚本和图片，地址 /c/<课 id>/assets/…
+```
+
+```yaml
+# tutorial.yml
+kind: book
+title: {zh: 示例书, en: Sample book}
+lang: zh
+langs: [zh, en]
+start: preface                        # “从头读起”打开的章；默认是第一章
+links:                                # 课程页末尾的链接
+- {title: {zh: 原站, en: Its own site}, url: 'https://example.org/', note: 一句说明}
+source: {title: 正文出处, url: 'https://example.org/repo', note: 正文在哪里维护}
+styles: [assets/book.css]             # 只在这门课的页面上加载
+script: assets/book.js                # 模块；显示一章后调用它导出的 enhance(元素, {lang, course})
+```
+
+```yaml
+# book.zh.yml
+parts:
+- id: front
+  title: 前言
+  intro: 部分标题下面的一句话。
+  chapters:
+  - {id: preface, title: 前言, number: ''}     # number 写空就不编号
+- id: main
+  title: 正文
+  label: 第一部分
+  chapters:
+  - {id: first, title: 第一章, number: '1', label: 第 1 章}
+  - {id: lab, title: 实验, number: '', url: 'https://example.org/lab'}   # 有 url 的条目链到别处，没有正文文件
+```
+
+- 不写 `number` 的章全书连续编号 1、2、3……；自己编号的书（前言不编号、附录 A、B）每章写 `number`，还可以写 `label`（“第 3 章”“附录 A”）。
+- `.md` 的章用网站自带的 Markdown。`.html` 的章原样显示，给自带渲染器的书用（公式、表格、图）；它和课文件夹里别的文件一样，要是可信的内容。开头的 `<h1>` 不显示，标题由页面写。
+- 章内链接到另一章写 `#/read/<id>`，到某一节加 `?section=<小节标题的 id>`。带 `id` 的 `<h2>` 列为“本章各节”。
+- 各语言的目录要列出同样的章。`check` 查每章都有文件、各语言一致、章内链接指向存在的章、`styles` 和 `script` 在 `assets/` 下。
+- 书稿课没有影片、逐句意见和校对页。

@@ -133,7 +133,7 @@ only after a login: the Review page (status counts, filters, open feedback), and
 verdict and sentence feedback. Without a login the server does not send this data either. Commenting, replying, marking
 and deleting need a login through the icon at the top right. `login` chooses how:
 
-- absent: the library's own accounts, made with `chattutorial user add <name>` (in the data folder's `users.json`,
+- absent: the library's own accounts, made with `chattutorial user add <name>` (email addresses accepted) (in the data folder's `users.json`,
   PBKDF2 hashes only). A login sets an HttpOnly, SameSite=Strict session cookie; sessions live in the server's memory
   and end on logout or restart.
 - `{header: X-Remote-User, url: …, logout_url: …}`: behind a login gateway that puts the user name in that header; the
@@ -153,6 +153,10 @@ Comments and replies record the logged-in name (`who`).
 
 ## Feedback data
 
+Press M during playback or click + beside a subtitle. After signing in, open the introduction from the top of Review, the course contents or the home page, even before the first note. Notes and replies can contain text, images or both. Pick files or paste screenshots into the text box. The browser resizes or compresses PNG, JPEG and WebP images to at most 1 MiB each, up to four per entry. Click thumbnails to enlarge. Edit a note to add or remove images. The separate public discussion shows “Editor” for email accounts.
+
+With default login settings, notes and their images require a session. The `images` field lists generated filenames in `.chattutorial/feedback/<lesson id>/`. Deleting a note removes its files. The introduction uses `_guide` and does not count as a lesson. Preserve the whole data folder across deployments. Large submissions use 60 KiB parts. Route all parts and the final request to the same process and allow PUT, POST and PATCH.
+
 One `.chattutorial/feedback/<lesson id>.json` per lesson: comments with `id`, `at`, `cue`, `quote` (the subtitle line
 when the comment was written), `body`, `status` (`open` / `done`), `created`, `media` (the video's modification time
 then), `who` and `replies`. After a re-cut a comment finds its line by `quote` (the occurrence nearest the old time);
@@ -164,3 +168,75 @@ reads files with the same fields (`filmTime` is read as `media`; a `quote` may s
 `chattutorial check` reports missing titles, unknown statuses, units listing unknown lessons, lessons in no unit
 (warning), problems in `needs` and exercises, a missing guide film (warning), missing videos, a `duration` more than 0.5 s off the file, unreadable subtitles or subtitles longer than
 the video, and chapters out of order or past the end. It exits with 1 on errors; `--strict` counts warnings too.
+
+## A site with several courses: site.yml
+
+A site can hold several courses. Put a `site.yml` in the site folder; each course is a folder with a `tutorial.yml`:
+
+```yaml
+title: {zh: 教材, en: Textbooks}     # a text can be one string, or one per language
+subtitle: One line
+intro: A sentence or two above the list of courses, Markdown.
+lang: zh                 # the language pages open in
+langs: [zh, en]          # the languages the switch offers; default: only lang
+default: films           # the course that addresses without a course belong to; default: the first
+courses:
+- {id: films, path: .}   # "." is the site folder itself, so an existing library stays where it is
+- {id: book, path: courses/book}
+login: …                 # optional, for the whole site, as above; default: that of the library in the site folder
+```
+
+- The home page lists the courses. A course's pages are under `#/c/<course id>`: `#/c/films/lesson/welcome`, `#/c/book/read/preface`. Its data is under `/api/courses/<course id>/…`, its films under `/c/<course id>/media/…`.
+- Addresses without a course (`#/lesson/<id>`, `/api/site`, `/api/lessons/…`, `/media/<id>`, `/guide`) lead to the `default` course.
+- A library without `site.yml` is a site with one course; its home page is the course page.
+- Accounts belong to the site and are kept in the site folder's `.chattutorial/`; feedback, verdicts and comments stay in each course's own data folder. Progress is kept per course in the browser.
+- Give `check`, `serve` and `user` the site folder with `-L`; give `feedback` the course's folder.
+- `site.local.yml` holds local overrides and stays out of git. A course's `title`, `subtitle` and `intro` can also be written per language; the home page is one more address: a course's pages look as on a site of one course, with one more link, “All courses”. The home page does not unfold the contents of the courses: each course is a card with what it is, whom it is for (the course's `audience`), its size and its entries; courses the reader has opened appear above the cards under “Pick up where you left off”; `updates` in `site.yml` (each with `date` and `text`) are listed as “What is new”; a course with a cover shows it at the top of the card (a film course uses the cover of its guide film, a book `cover: assets/<file>`). `sections` in `site.yml` (each with `title` and `text`, Markdown) come below the cards, and `resources` (`title`, `url`, `note`) are the links at the end. On a card, its line is the course's `summary`, or else its `intro`, and the small word at the top is the course's `label` (say “Topic” or “Textbook”), or else its kind.
+- `github: https://github.com/<org>/<repo>` in `site.yml` (in `tutorial.yml` on a site of one course) puts a GitHub mark in the top bar that links there.
+
+## Book courses
+
+A course with `kind: book` in its `tutorial.yml` is a book: parts, numbered chapters, one chapter per page, the contents on the left.
+
+```text
+tutorial.yml          kind: book; title, subtitle, intro, summary; lang, langs; links; source; styles; script
+book.<lang>.yml       the contents: parts and chapters (book.yml for a book in one language)
+chapters/<lang>/<id>.md or .html
+assets/               the course's own styles, scripts and images, served under /c/<course id>/assets/…
+```
+
+```yaml
+# tutorial.yml
+kind: book
+title: {zh: 示例书, en: Sample book}
+lang: zh
+langs: [zh, en]
+start: preface                        # the chapter “Start reading” opens; default: the first
+links:                                # links at the end of the course page
+- {title: {zh: 原站, en: Its own site}, url: 'https://example.org/', note: One line}
+source: {title: Where the text comes from, url: 'https://example.org/repo', note: Where it is maintained}
+styles: [assets/book.css]             # loaded on this course's pages only
+script: assets/book.js                # a module; after a chapter is shown the page calls its enhance(element, {lang, course})
+```
+
+```yaml
+# book.en.yml
+parts:
+- id: front
+  title: Front matter
+  intro: One line under the part's title.
+  chapters:
+  - {id: preface, title: Preface, number: ''}   # an empty number: not numbered
+- id: main
+  title: Text
+  label: Part I
+  chapters:
+  - {id: first, title: First, number: '1', label: Chapter 1}
+  - {id: lab, title: Lab, number: '', url: 'https://example.org/lab'}   # an entry with url leads elsewhere and has no file
+```
+
+- Chapters without `number` are numbered 1, 2, 3, … through the book. A book that numbers its own way (front matter without a number, appendices A, B) writes `number` for every chapter and may write `label` (“Chapter 3”, “Appendix A”).
+- `.md` chapters use the site's Markdown. `.html` chapters are shown as they are, for books with their own renderer (formulas, tables, figures); like every file of the course folder they must be content you trust. A leading `<h1>` is dropped: the page writes the title.
+- A chapter links to another with `#/read/<id>`, and to a section with `?section=<id of the heading>`. `<h2>` headings with an `id` are listed as the chapter's sections.
+- Every language lists the same chapters. `check` reports chapters without a file, languages that differ, links to chapters that do not exist, and `styles` or `script` outside `assets/`.
+- A book course has no films, no sentence feedback and no review page.

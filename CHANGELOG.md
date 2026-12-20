@@ -2,6 +2,18 @@
 
 ## 未发布
 
+- 一个站可以放几门课：站点文件夹里的 `site.yml` 列出各门课，首页是课程目录，每门课的页面在 `#/c/<课 id>` 下，数据在 `/api/courses/<课 id>/…`。不带课名的旧地址指向默认课。没有 `site.yml` 的教程库照旧是只有一门课的站。
+- 新的课程种类“书稿”（`kind: book`）：`book.<语言>.yml` 写部分和章，章是 `chapters/<语言>/<id>.md` 或 `.html`，可带自己的样式和脚本（`assets/`）。左侧目录、编号章节、本章各节、上一章和下一章。
+- 站点首页：站点简介和规模、“接着上次”、每门课一张卡片（封面、定位、适合谁、规模、入口）、最近更新；`site.yml` 的 `updates`、`sections`、`resources` 和课的 `label`、`audience` 提供这些内容。课程页的版式不变，导航多一项“全部课程”。
+- 顶栏的 GitHub 标志：配置里写 `github: <仓库地址>` 就显示。
+- 语言切换：站点声明两种语言时，顶栏可切换界面文字，书稿课按语言取章节。
+- 账号归站点。`check` 逐课检查，`user` 的 `-L` 可以给站点文件夹。
+
+- 登录后，校对页顶部和课程目录常驻导引片入口，不计入课数。
+
+- 登录账号支持邮箱。公开留言隐藏邮箱署名。
+- 课页和导引片可逐句校对。意见和回复可选图或粘贴截图，仅审片者可见。`feedback list` 列出图片位置。
+
 新增教程网站：用 `tutorial.yml` 建一个可以看片、逐句提意见的网站。代码在子包 `chattutorial.site`；0.0.2 的 `new`、`list` 和 `chattutorial.library` 不变。
 
 - 教程库格式：`tutorial.yml`、`topics/*.md`、`lessons/*.md`（YAML front matter），可选的 `tutorial.local.yml` 和 `CHATTUTORIAL_MEDIA` 指定本机媒体目录。

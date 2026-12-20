@@ -218,3 +218,131 @@ def test_secure_cookie_behind_https(site):
     assert "Secure" not in headers["Set-Cookie"]
     _, headers, _ = call(base + "/api/login", "POST", {"name": "ed", "password": "secret-pass"}, {**h, "X-Forwarded-Proto": "https"})
     assert headers["Set-Cookie"].endswith("; Secure")
+
+
+PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+
+
+def test_email_and_private_images(site):
+    base, root = site
+    name = "test+review@example.org"
+    headers = {"X-ChatTutorial-Request": "1"}
+    auth = {**headers, "Cookie": login(base, root, name)}
+    lesson = base + "/api/lessons/welcome"
+    post = lesson + "/feedback"
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(post, "POST", {"images": [PNG]}, headers)
+    assert e.value.code == 401
+    c = json.loads(call(post, "POST", {"images": [PNG], "cue": 0}, auth)[2])
+    target = post + "/" + c["id"]
+    pic = lesson + "/images/" + c["images"][0]
+    assert c["body"] == "" and c["quote"] and c["who"] == name
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(pic)
+    assert e.value.code == 401
+    status, meta, raw = call(pic, headers=auth)
+    assert status == 200 and raw.startswith(b"\x89PNG") and meta["Content-Type"] == "image/png"
+    assert meta["Cache-Control"] == "no-store" and meta["X-Content-Type-Options"] == "nosniff"
+    call(lesson + "/comments", "POST", {"body": "public"}, auth)
+    assert name.encode() not in call(lesson)[2]
+    assert c["images"][0].encode() not in call(lesson)[2]
+    call(target, "PATCH", {"body": "edited"}, auth)
+    assert json.loads(call(lesson, headers=auth)[2])["comments"][0]["images"] == c["images"]
+    updated = json.loads(call(target, "PATCH", {"images": [*c["images"], PNG]}, auth)[2])
+    assert len(updated["images"]) == 2
+    updated = json.loads(call(target, "PATCH", {"reply": "", "images": [PNG]}, auth)[2])
+    assert len(updated["replies"][0]["images"]) == 1
+    call(target, "PATCH", {"images": []}, auth)
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(pic, headers=auth)
+    assert e.value.code == 404
+    folder = root / ".chattutorial" / "feedback" / "welcome"
+    assert len(list(folder.iterdir())) == 1
+    call(target, "DELETE", {}, auth)
+    assert not list(folder.iterdir())
+
+
+def test_reject_bad_attachments(site):
+    from chattutorial.site.attachments import decode_image
+
+    with pytest.raises(ValueError):
+        decode_image("data:image/png;base64," + "a" * 1400000)
+    base, root = site
+    auth = {"X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+    url = base + "/api/lessons/welcome/feedback"
+    c = json.loads(call(url, "POST", {"images": [PNG]}, auth)[2])
+    for images in ([PNG] * 5, [PNG, "x"], ["data:image/png;base64,YWJj"], ["data:image/svg+xml;base64,YWJj"],
+                   c["images"], [1], "bad"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            call(url, "POST", {"body": "bad", "images": images}, auth)
+        assert e.value.code == 400
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url + "/" + c["id"], "PATCH", {"images": []}, auth)
+    assert e.value.code == 400
+    assert len(list((root / ".chattutorial" / "feedback" / "welcome").iterdir())) == 1
+
+
+def test_guide_review_is_private_and_not_a_lesson(site):
+    base, root = site
+    with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
+        f.write("guide: guide.mp4\n")
+    (root / "media" / "guide.mp4").write_bytes(b"video")
+    (root / "media" / "guide.srt").write_text("1\n00:00:00,000 --> 00:00:04,000\nWelcome\n")
+    auth = {"X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+    url = base + "/api/lessons/_guide"
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url)
+    assert e.value.code == 404
+    c = json.loads(call(url + "/feedback", "POST", {"cue": 0, "images": [PNG]}, auth)[2])
+    assert c["quote"] == "Welcome"
+    assert json.loads(call(url, headers=auth)[2])["comments"][0]["id"] == c["id"]
+    data = json.loads(call(base + "/api/site", headers=auth)[2])
+    assert "_guide" not in data["lessons"] and data["open_feedback"][0]["lesson"] == "_guide"
+
+
+def test_feedback_parts(site):
+    base, root = site
+    url = base + "/api/lessons/welcome/feedback"
+    h = {"X-ChatTutorial-Request": "1", "X-Review-Upload": "a" * 32, "X-Review-Count": "2"}
+    auth = {**h, "Cookie": login(base, root)}
+    body = json.dumps({"body": "图", "images": [PNG]}, ensure_ascii=False).encode()
+    cut = body.index("图".encode()) + 1
+
+    def put(i, headers):
+        req = urllib.request.Request(url, data=body[cut:] if i else body[:cut], method="PUT",
+                                     headers={**headers, "X-Review-Part": str(i)})
+        with urllib.request.urlopen(req) as res:
+            assert res.status == 200
+
+    with pytest.raises(urllib.error.HTTPError) as e:
+        put(0, h)
+    assert e.value.code == 401
+    put(1, auth)
+    put(1, auth)
+    assert not (root / ".chattutorial" / "feedback").exists()
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url, "POST", headers={**h, "Cookie": login(base, root, name="other")})
+    assert e.value.code == 400
+    put(0, auth)
+    c = json.loads(call(url, "POST", headers=auth)[2])
+    assert c["body"] == "图" and len(c["images"]) == 1
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call(url, "POST", headers=auth)
+    assert e.value.code == 400
+
+
+def test_incomplete_and_expired_parts(monkeypatch):
+    from chattutorial.site import parts
+
+    buffer = parts.ReviewParts()
+    key = ("review", "lesson", "", "id")
+    buffer.put(key, 0, b"first")
+    with pytest.raises(ValueError):
+        buffer.take(key, 2)
+    with pytest.raises(ValueError):
+        buffer.put(key, 0, b"x" * (parts.MAX_PART + 1))
+    buffer.put(key, 0, b"first")
+    later = parts.time.monotonic() + 181
+    monkeypatch.setattr(parts.time, "monotonic", lambda: later)
+    with pytest.raises(ValueError):
+        buffer.take(key, 1)

@@ -305,3 +305,119 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .mcomment .who { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
 .mcomment .who .link { margin-left: auto; }
 .mcomment .body { white-space: pre-wrap; margin-top: 3px; }
+
+/* Images on private review notes */
+.feedback-editor .row { flex-wrap: wrap; }
+.feedback-editor small { display: block; margin-top: 4px; font-size: 12px; }
+.feedback-editor button:disabled { opacity: .55; cursor: default; }
+.shot-message { color: var(--accent-2); }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; }
+.shots:not(:empty) { margin: 8px 0; }
+.shots span { position: relative; }
+.shots img { display: block; width: 90px; height: 64px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
+.shots a { cursor: zoom-in; }
+.shots button { position: absolute; top: -5px; right: -5px; width: 23px; height: 23px; color: white; background: #242729; border-radius: 50%; border: 1px solid white; padding: 0; line-height: 1; cursor: pointer; }
+.account .who { max-width: 15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 840px) { .account .who { display: none; } }
+
+/* The introduction has its own review entry, outside lesson counts and filters. */
+.toc-guide { display: block; margin-bottom: 12px; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
+.toc-guide[aria-current], .toc-guide:hover { background: var(--accent-soft); }
+.guide-review { display: flex; align-items: center; gap: 16px; margin: 14px 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.guide-review:hover { border-color: var(--accent); text-decoration: none; }
+.guide-review img { width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.guide-review small { display: block; color: var(--muted); }
+.guide-review .go { margin-left: auto; flex-shrink: 0; font-size: 14px; }
+@media (max-width: 600px) {
+  .guide-review { flex-wrap: wrap; gap: 10px; padding: 10px; }
+  .guide-review img { width: 92px; }
+  .guide-review span:first-of-type { flex: 1; }
+  .guide-review .go { width: 100%; text-align: center; }
+}
+
+/* a site with several courses: the language switch, the list of courses */
+#lang { font-size: 13px; }
+#lang:not([hidden]) + #account { margin-left: 0; }
+/* the site's home: no contents beside it, those belong to each course */
+.portal .shell { grid-template-columns: minmax(0, 1fr); }
+.portal .toc, .portal .toc-button { display: none; }
+.page.shelf { max-width: 1000px; margin: 0 auto; }
+.shelf .hero { margin: 18px 0 30px; }
+.shelf .hero h1 { font-size: 40px; }
+.shelf .hero h1 small { display: block; margin-top: 4px; color: var(--muted); font-size: 16px; font-weight: 400; }
+.shelf .lead { max-width: 44em; }
+.site-stats { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 22px 0 0; }
+.site-stats div { display: flex; align-items: baseline; gap: 8px; }
+.site-stats dd { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
+.site-stats dt { color: var(--muted); font-size: 14px; }
+.resume { margin: 0 0 26px; }
+.resume ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.resume a { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; }
+.resume a:hover { border-color: var(--accent); text-decoration: none; }
+.resume .enter { color: var(--accent); }
+.course-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px; margin: 0 0 38px; padding: 0; list-style: none; }
+.course-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.course-cover { display: block; aspect-ratio: 16 / 9; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.course-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.course-body { display: flex; flex-direction: column; flex: 1; padding: 18px 22px 20px; }
+.course-label { color: var(--accent-2); font-size: 12.5px; font-weight: 600; letter-spacing: .06em; }
+.course-card h2 { margin: 2px 0 0; font-size: 23px; line-height: 1.35; }
+.course-card h2 a { color: var(--text); }
+.course-card h2 a:hover { color: var(--accent); text-decoration: none; }
+.course-card p { margin: 0; }
+.course-sub { color: var(--muted); font-size: 13.5px; }
+.course-sum { margin-top: 10px !important; }
+.course-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.course-facts dt { color: var(--muted); }
+.course-facts dd { margin: 0; }
+.course-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: auto !important; padding-top: 18px; }
+.course-go .go { padding: 6px 16px; }
+.updates { margin: 0; padding: 0; list-style: none; }
+.updates li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+.updates time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.updates p { margin: 0; }
+
+/* a book: contents, chapter, the chapter's sections beside it */
+.brow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
+.brow:hover { background: var(--surface); text-decoration: none; }
+.brow:hover .sname { color: var(--accent); }
+.brow .sname { font-weight: 600; }
+.book-home .unit h3 { font-size: 17px; }
+.source-note { margin-top: 26px; font-size: 13px; }
+.page.book-chapter { display: grid; grid-template-columns: minmax(0, 780px) 210px; gap: 40px; max-width: 1040px; }
+.chapter-main { min-width: 0; }
+.chapter-side { position: sticky; top: calc(var(--topbar-h) + 24px); align-self: start; max-height: calc(100vh - var(--topbar-h) - 48px); overflow-y: auto; font-size: 13px; line-height: 1.5; }
+.chapter-side h4 { margin: 0 0 6px; color: var(--muted); font: 600 12.5px var(--sans); }
+.section-links { margin: 0; padding: 0; list-style: none; }
+.section-links a { display: block; padding: 3px 0; color: var(--text); }
+.section-links a:hover { color: var(--accent); text-decoration: none; }
+.chapter-sections { display: none; margin: 0 0 16px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
+.chapter-sections summary { cursor: pointer; color: var(--muted); }
+.book-prose { max-width: 780px; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.book-prose h2 { margin: 1.7em 0 .5em; font-size: 21px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.book-prose h3 { margin: 1.4em 0 .4em; font-size: 17.5px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.book-prose p { margin: .75em 0; }
+.book-prose table { border-collapse: collapse; margin: 1em 0; font-size: 14.5px; line-height: 1.6; }
+.book-prose th, .book-prose td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.book-prose th { background: var(--surface-2); font-weight: 600; }
+.book-prose blockquote { margin: 1em 0; padding: 2px 16px; border-left: 3px solid var(--line); color: var(--muted); }
+.book-prose pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); font-size: 13.5px; line-height: 1.55; }
+.book-prose pre code { padding: 0; background: none; }
+.book-prose img, .book-prose svg { max-width: 100%; height: auto; }
+.chapter-pager { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.chapter-pager .next { text-align: right; }
+@media (max-width: 1100px) {
+  .page.book-chapter { grid-template-columns: minmax(0, 1fr); }
+  .chapter-side { display: none; }
+  .chapter-sections { display: block; }
+}
+@media (max-width: 760px) {
+  .book-prose { font-size: 15.5px; }
+  .book-prose table { display: block; max-width: 100%; overflow-x: auto; }
+  .nav a { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* the link to the source on GitHub, in the top bar */
+.github-button { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 6px 9px; color: var(--muted); }
+.github-button:hover { color: var(--accent); text-decoration: none; }
+.github-button[hidden] { display: none; }

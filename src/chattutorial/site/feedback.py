@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .attachments import Attachments, image_names
 from .media import Cue
 
 
@@ -51,41 +52,70 @@ class FeedbackStore:
     def lessons(self) -> list[str]:
         return sorted(p.stem for p in self.dir.glob("*.json")) if self.dir.is_dir() else []
 
+    def attachments(self, lesson: str) -> Attachments:
+        return Attachments(self.dir / lesson)
+
+    def _save_images(self, lesson: str, data: dict, entry: dict, images: list[str] | None) -> None:
+        if images is None:
+            return self.save(lesson, data)
+        files = self.attachments(lesson)
+        before = set(entry.get("images", []))
+        files.replace(entry, images)
+        after = set(entry["images"])
+        try:
+            self.save(lesson, data)
+        except Exception:
+            files.remove(after - before)
+            raise
+        files.remove(before - after)
+
     def add(self, lesson: str, *, body: str, at: float, cue: int | None = None, quote: str = "",
-            media: str | None = None, who: str = "user") -> dict[str, Any]:
+            media: str | None = None, who: str = "user",
+            images: list[str] | None = None) -> dict[str, Any]:
         body = body.strip()
-        if not body:
+        if not body and not images:
             raise ValueError("empty comment")
         data = self.load(lesson)
         c = {"id": "c" + secrets.token_hex(4), "at": round(float(at), 2), "cue": cue, "quote": quote, "body": body,
              "status": "open", "created": now(), "media": media, "who": who, "replies": []}
         data["comments"].append(c)
-        self.save(lesson, data)
+        self._save_images(lesson, data, c, images)
         return c
 
     def update(self, lesson: str, cid: str, *, body: str | None = None, status: str | None = None,
-               reply: str | None = None, who: str = "user") -> dict[str, Any]:
+               reply: str | None = None, who: str = "user",
+               images: list[str] | None = None) -> dict[str, Any]:
         data = self.load(lesson)
         c = next((x for x in data["comments"] if x["id"] == cid), None)
         if c is None:
             raise KeyError(cid)
-        if body is not None and body.strip():
-            c["body"] = body.strip()
-        if reply is not None and reply.strip():
-            c.setdefault("replies", []).append({"who": who, "body": reply.strip(), "at": now()})
+        entry = c
+        if reply is not None:
+            if not isinstance(reply, str) or not (reply.strip() or images):
+                raise ValueError("empty reply")
+            entry = {"who": who, "body": reply.strip(), "at": now()}
+            c.setdefault("replies", []).append(entry)
+        else:
+            if body is not None:
+                if not isinstance(body, str):
+                    raise ValueError("invalid body")
+                c["body"] = body.strip()
+            if not c["body"] and not (c.get("images") if images is None else images):
+                raise ValueError("empty comment")
         if status in ("open", "done"):
             c["status"] = status
         c["updated"] = now()
-        self.save(lesson, data)
+        self._save_images(lesson, data, entry, images)
         return c
 
     def delete(self, lesson: str, cid: str) -> None:
         data = self.load(lesson)
-        before = len(data["comments"])
+        removed = next((c for c in data["comments"] if c["id"] == cid), None)
         data["comments"] = [x for x in data["comments"] if x["id"] != cid]
-        if len(data["comments"]) == before:
+        if removed is None:
             raise KeyError(cid)
         self.save(lesson, data)
+        self.attachments(lesson).remove(image_names(removed))
 
 
 def _cue_at(cues: list[Cue], t: float) -> int | None:

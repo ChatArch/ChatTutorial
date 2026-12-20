@@ -27,6 +27,7 @@ from typing import Any
 COOKIE = "chattutorial_session"
 ITERATIONS = 200_000
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
+EMAIL_RE = re.compile(r"[A-Za-z0-9_.+%-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 SESSION_SECONDS = 30 * 24 * 3600
 
 
@@ -53,8 +54,8 @@ class Accounts:
         tmp.replace(self.path)
 
     def set(self, name: str, password: str) -> None:
-        if not NAME_RE.match(name):
-            raise ValueError("a name is 1–40 letters, digits, '.', '_' or '-'")
+        if not (NAME_RE.fullmatch(name) or (len(name) <= 254 and EMAIL_RE.fullmatch(name))):
+            raise ValueError("use an email address or 1–40 letters, digits, '.', '_' or '-'")
         if len(password) < 8:
             raise ValueError("a password has at least 8 characters")
         users = self.load()
