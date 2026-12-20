@@ -95,8 +95,10 @@ def open_feedback(lib: Library, store: FeedbackStore) -> list[dict[str, Any]]:
 
 def shelf_brief(shelf: Shelf, lang: str) -> dict[str, Any]:
     """What every page needs of the site: its name, languages and whether it has more than one course."""
+    github = str((shelf.auth_config or {}).get("github") or shelf.config.get("github") or "")
     return {"title": shelf.title(lang), "subtitle": text(shelf.config.get("subtitle"), lang), "lang": shelf.lang,
-            "langs": shelf.langs, "single": len(shelf.courses) == 1, "default": shelf.default}
+            "langs": shelf.langs, "single": len(shelf.courses) == 1, "default": shelf.default,
+            "github": github if github.startswith("https://") else None}
 
 
 def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = False, user: str | None = None,

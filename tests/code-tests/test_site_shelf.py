@@ -87,6 +87,7 @@ def test_shelf_and_courses(site):
     shelf = data(base + "/api/shelf")
     assert shelf["title"] == "教材" and shelf["single"] is False and shelf["default"] == "films" and shelf["langs"] == ["zh", "en"]
     films, book = shelf["courses"]
+    assert shelf["github"] == "https://github.com/example/site"
     assert (films["id"], films["kind"], films["lessons"], films["langs"]) == ("films", "lessons", 1, ["zh"])
     assert (book["id"], book["kind"], book["parts"], book["chapters"], book["title"]) == ("book", "book", 2, 2, "示例书")
     assert data(base + "/api/shelf?lang=en")["courses"][1]["title"] == "Sample book"

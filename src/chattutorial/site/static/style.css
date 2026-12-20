@@ -416,3 +416,8 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
   .book-prose table { display: block; max-width: 100%; overflow-x: auto; }
   .nav a { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* the link to the source on GitHub, in the top bar */
+.github-button { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 6px 9px; color: var(--muted); }
+.github-button:hover { color: var(--accent); text-decoration: none; }
+.github-button[hidden] { display: none; }

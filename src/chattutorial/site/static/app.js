@@ -173,6 +173,9 @@ function chrome(page) {
   document.getElementById('site-subtitle').textContent = (CID ? S.subtitle : SH.subtitle) || '';
   document.querySelector('.brand').setAttribute('href', CID ? P() : '#/');
   document.body.classList.toggle('portal', !CID);
+  const github = document.getElementById('github');
+  github.hidden = !SH.github;
+  if (SH.github) github.href = SH.github;
   const lang = document.getElementById('lang');
   lang.hidden = SH.langs.length < 2 || !!(CID && (S.langs || [S.lang]).length < 2);
   lang.textContent = LANG === 'en' ? '中文' : 'EN';

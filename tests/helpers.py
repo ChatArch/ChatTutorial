@@ -72,7 +72,7 @@ def make_site(root: Path) -> Path:
     make_library(root)
     make_book(root / "courses" / "book")
     (root / "site.yml").write_text(
-        "title: {zh: 教材, en: Textbooks}\nlang: zh\nlangs: [zh, en]\ndefault: films\n"
+        "title: {zh: 教材, en: Textbooks}\ngithub: https://github.com/example/site\nlang: zh\nlangs: [zh, en]\ndefault: films\n"
         "courses:\n  - {id: films, path: .}\n  - {id: book, path: courses/book}\n"
         "sections:\n  - {title: {zh: 怎么用, en: How to use}, text: {zh: 选一门课。, en: Pick a course.}}\n"
         "updates:\n  - {date: 2026-01-02, text: {zh: 加了一本书。, en: A book was added.}}\n"
