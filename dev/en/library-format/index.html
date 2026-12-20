@@ -472,6 +472,24 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-site-with-several-courses-siteyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      A site with several courses: site.yml
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#book-courses" class="md-nav__link">
+    <span class="md-ellipsis">
+      Book courses
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -708,6 +726,24 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-site-with-several-courses-siteyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      A site with several courses: site.yml
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#book-courses" class="md-nav__link">
+    <span class="md-ellipsis">
+      Book courses
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -843,7 +879,7 @@ only after a login: the Review page (status counts, filters, open feedback), and
 verdict and sentence feedback. Without a login the server does not send this data either. Commenting, replying, marking
 and deleting need a login through the icon at the top right. <code>login</code> chooses how:</p>
 <ul>
-<li>absent: the library's own accounts, made with <code>chattutorial user add &lt;name&gt;</code> (in the data folder's <code>users.json</code>,
+<li>absent: the library's own accounts, made with <code>chattutorial user add &lt;name&gt;</code> (email addresses accepted) (in the data folder's <code>users.json</code>,
   PBKDF2 hashes only). A login sets an HttpOnly, SameSite=Strict session cookie; sessions live in the server's memory
   and end on logout or restart.</li>
 <li><code>{header: X-Remote-User, url: …, logout_url: …}</code>: behind a login gateway that puts the user name in that header; the
@@ -861,6 +897,8 @@ and deleting need a login through the icon at the top right. <code>login</code> 
 <li>Both need a login to write, like sentence feedback.</li>
 </ul>
 <h2 id="feedback-data">Feedback data<a class="headerlink" href="#feedback-data" title="Permanent link">&para;</a></h2>
+<p>Press M during playback or click + beside a subtitle. After signing in, open the introduction from the top of Review, the course contents or the home page, even before the first note. Notes and replies can contain text, images or both. Pick files or paste screenshots into the text box. The browser resizes or compresses PNG, JPEG and WebP images to at most 1 MiB each, up to four per entry. Click thumbnails to enlarge. Edit a note to add or remove images. The separate public discussion shows “Editor” for email accounts.</p>
+<p>With default login settings, notes and their images require a session. The <code>images</code> field lists generated filenames in <code>.chattutorial/feedback/&lt;lesson id&gt;/</code>. Deleting a note removes its files. The introduction uses <code>_guide</code> and does not count as a lesson. Preserve the whole data folder across deployments. Large submissions use 60 KiB parts. Route all parts and the final request to the same process and allow PUT, POST and PATCH.</p>
 <p>One <code>.chattutorial/feedback/&lt;lesson id&gt;.json</code> per lesson: comments with <code>id</code>, <code>at</code>, <code>cue</code>, <code>quote</code> (the subtitle line
 when the comment was written), <code>body</code>, <code>status</code> (<code>open</code> / <code>done</code>), <code>created</code>, <code>media</code> (the video's modification time
 then), <code>who</code> and <code>replies</code>. After a re-cut a comment finds its line by <code>quote</code> (the occurrence nearest the old time);
@@ -870,6 +908,67 @@ reads files with the same fields (<code>filmTime</code> is read as <code>media</
 <p><code>chattutorial check</code> reports missing titles, unknown statuses, units listing unknown lessons, lessons in no unit
 (warning), problems in <code>needs</code> and exercises, a missing guide film (warning), missing videos, a <code>duration</code> more than 0.5 s off the file, unreadable subtitles or subtitles longer than
 the video, and chapters out of order or past the end. It exits with 1 on errors; <code>--strict</code> counts warnings too.</p>
+<h2 id="a-site-with-several-courses-siteyml">A site with several courses: site.yml<a class="headerlink" href="#a-site-with-several-courses-siteyml" title="Permanent link">&para;</a></h2>
+<p>A site can hold several courses. Put a <code>site.yml</code> in the site folder; each course is a folder with a <code>tutorial.yml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">zh</span><span class="p">:</span><span class="w"> </span><span class="nv">教材</span><span class="p p-Indicator">,</span><span class="nt"> en</span><span class="p">:</span><span class="w"> </span><span class="nv">Textbooks</span><span class="p p-Indicator">}</span><span class="w">     </span><span class="c1"># a text can be one string, or one per language</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">subtitle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One line</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">intro</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">A sentence or two above the list of courses, Markdown.</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zh</span><span class="w">                 </span><span class="c1"># the language pages open in</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nt">langs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">zh</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">en</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># the languages the switch offers; default: only lang</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">films</span><span class="w">           </span><span class="c1"># the course that addresses without a course belong to; default: the first</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nt">courses</span><span class="p">:</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">films</span><span class="p p-Indicator">,</span><span class="nt"> path</span><span class="p">:</span><span class="w"> </span><span class="nv">.</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># "." is the site folder itself, so an existing library stays where it is</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">book</span><span class="p p-Indicator">,</span><span class="nt"> path</span><span class="p">:</span><span class="w"> </span><span class="nv">courses/book</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nt">login</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">…</span><span class="w">                 </span><span class="c1"># optional, for the whole site, as above; default: that of the library in the site folder</span>
+</code></pre></div>
+<ul>
+<li>The home page lists the courses. A course's pages are under <code>#/c/&lt;course id&gt;</code>: <code>#/c/films/lesson/welcome</code>, <code>#/c/book/read/preface</code>. Its data is under <code>/api/courses/&lt;course id&gt;/…</code>, its films under <code>/c/&lt;course id&gt;/media/…</code>.</li>
+<li>Addresses without a course (<code>#/lesson/&lt;id&gt;</code>, <code>/api/site</code>, <code>/api/lessons/…</code>, <code>/media/&lt;id&gt;</code>, <code>/guide</code>) lead to the <code>default</code> course.</li>
+<li>A library without <code>site.yml</code> is a site with one course; its home page is the course page.</li>
+<li>Accounts belong to the site and are kept in the site folder's <code>.chattutorial/</code>; feedback, verdicts and comments stay in each course's own data folder. Progress is kept per course in the browser.</li>
+<li>Give <code>check</code>, <code>serve</code> and <code>user</code> the site folder with <code>-L</code>; give <code>feedback</code> the course's folder.</li>
+<li><code>site.local.yml</code> holds local overrides and stays out of git. A course's <code>title</code>, <code>subtitle</code> and <code>intro</code> can also be written per language; the line shown for a course in the list is its <code>summary</code>, or else its <code>intro</code>.</li>
+</ul>
+<h2 id="book-courses">Book courses<a class="headerlink" href="#book-courses" title="Permanent link">&para;</a></h2>
+<p>A course with <code>kind: book</code> in its <code>tutorial.yml</code> is a book: parts, numbered chapters, one chapter per page, the contents on the left.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>tutorial.yml          kind: book; title, subtitle, intro, summary; lang, langs; links; source; styles; script
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>book.&lt;lang&gt;.yml       the contents: parts and chapters (book.yml for a book in one language)
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>chapters/&lt;lang&gt;/&lt;id&gt;.md or .html
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>assets/               the course's own styles, scripts and images, served under /c/&lt;course id&gt;/assets/…
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># tutorial.yml</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">book</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">zh</span><span class="p">:</span><span class="w"> </span><span class="nv">示例书</span><span class="p p-Indicator">,</span><span class="nt"> en</span><span class="p">:</span><span class="w"> </span><span class="nv">Sample book</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zh</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nt">langs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">zh</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">en</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nt">start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">preface</span><span class="w">                        </span><span class="c1"># the chapter “Start reading” opens; default: the first</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nt">links</span><span class="p">:</span><span class="w">                                </span><span class="c1"># links at the end of the course page</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">zh</span><span class="p">:</span><span class="w"> </span><span class="nv">原站</span><span class="p p-Indicator">,</span><span class="nt"> en</span><span class="p">:</span><span class="w"> </span><span class="nv">Its own site</span><span class="p p-Indicator">},</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">'https://example.org/'</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">One line</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="nv">Where the text comes from</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">'https://example.org/repo'</span><span class="p p-Indicator">,</span><span class="nt"> note</span><span class="p">:</span><span class="w"> </span><span class="nv">Where it is maintained</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nt">styles</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">assets/book.css</span><span class="p p-Indicator">]</span><span class="w">             </span><span class="c1"># loaded on this course's pages only</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">assets/book.js</span><span class="w">                </span><span class="c1"># a module; after a chapter is shown the page calls its enhance(element, {lang, course})</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># book.en.yml</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nt">parts</span><span class="p">:</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">front</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Front matter</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">intro</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">One line under the part's title.</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nt">chapters</span><span class="p">:</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">preface</span><span class="p p-Indicator">,</span><span class="nt"> title</span><span class="p">:</span><span class="w"> </span><span class="nv">Preface</span><span class="p p-Indicator">,</span><span class="nt"> number</span><span class="p">:</span><span class="w"> </span><span class="s">''</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># an empty number: not numbered</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Text</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Part I</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="nt">chapters</span><span class="p">:</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">first</span><span class="p p-Indicator">,</span><span class="nt"> title</span><span class="p">:</span><span class="w"> </span><span class="nv">First</span><span class="p p-Indicator">,</span><span class="nt"> number</span><span class="p">:</span><span class="w"> </span><span class="s">'1'</span><span class="p p-Indicator">,</span><span class="nt"> label</span><span class="p">:</span><span class="w"> </span><span class="nv">Chapter 1</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">lab</span><span class="p p-Indicator">,</span><span class="nt"> title</span><span class="p">:</span><span class="w"> </span><span class="nv">Lab</span><span class="p p-Indicator">,</span><span class="nt"> number</span><span class="p">:</span><span class="w"> </span><span class="s">''</span><span class="p p-Indicator">,</span><span class="nt"> url</span><span class="p">:</span><span class="w"> </span><span class="s">'https://example.org/lab'</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># an entry with url leads elsewhere and has no file</span>
+</code></pre></div>
+<ul>
+<li>Chapters without <code>number</code> are numbered 1, 2, 3, … through the book. A book that numbers its own way (front matter without a number, appendices A, B) writes <code>number</code> for every chapter and may write <code>label</code> (“Chapter 3”, “Appendix A”).</li>
+<li><code>.md</code> chapters use the site's Markdown. <code>.html</code> chapters are shown as they are, for books with their own renderer (formulas, tables, figures); like every file of the course folder they must be content you trust. A leading <code>&lt;h1&gt;</code> is dropped: the page writes the title.</li>
+<li>A chapter links to another with <code>#/read/&lt;id&gt;</code>, and to a section with <code>?section=&lt;id of the heading&gt;</code>. <code>&lt;h2&gt;</code> headings with an <code>id</code> are listed as the chapter's sections.</li>
+<li>Every language lists the same chapters. <code>check</code> reports chapters without a file, languages that differ, links to chapters that do not exist, and <code>styles</code> or <code>script</code> outside <code>assets/</code>.</li>
+<li>A book course has no films, no sentence feedback and no review page.</li>
+</ul>
 
 
 
