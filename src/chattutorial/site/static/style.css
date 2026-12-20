@@ -338,9 +338,24 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 /* a site with several courses: the language switch, the list of courses */
 #lang { font-size: 13px; }
 #lang:not([hidden]) + #account { margin-left: 0; }
-.page.shelf { max-width: 1040px; }
-.shelf .hero { margin-bottom: 22px; }
-.course-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px; margin: 0 0 34px; padding: 0; list-style: none; }
+/* the site's home: no contents beside it, those belong to each course */
+.portal .shell { grid-template-columns: minmax(0, 1fr); }
+.portal .toc, .portal .toc-button { display: none; }
+.page.shelf { max-width: 1000px; margin: 0 auto; }
+.shelf .hero { margin: 18px 0 30px; }
+.shelf .hero h1 { font-size: 40px; }
+.shelf .hero h1 small { display: block; margin-top: 4px; color: var(--muted); font-size: 16px; font-weight: 400; }
+.shelf .lead { max-width: 44em; }
+.site-stats { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 22px 0 0; }
+.site-stats div { display: flex; align-items: baseline; gap: 8px; }
+.site-stats dd { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
+.site-stats dt { color: var(--muted); font-size: 14px; }
+.resume { margin: 0 0 26px; }
+.resume ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.resume a { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; }
+.resume a:hover { border-color: var(--accent); text-decoration: none; }
+.resume .enter { color: var(--accent); }
+.course-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px; margin: 0 0 38px; padding: 0; list-style: none; }
 .course-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .course-cover { display: block; aspect-ratio: 16 / 9; background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .course-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -352,15 +367,15 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .course-card p { margin: 0; }
 .course-sub { color: var(--muted); font-size: 13.5px; }
 .course-sum { margin-top: 10px !important; }
-.course-outline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; counter-reset: outline; font-size: 13.5px; }
-.course-outline li { counter-increment: outline; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.course-outline li::before { content: counter(outline); display: inline-block; width: 1.5em; color: var(--edge); font-variant-numeric: tabular-nums; }
-.course-outline.plain li::before { content: '·'; width: 1em; }
-.course-facts { margin-top: 12px !important; font-size: 13px; }
-.course-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: auto !important; padding-top: 16px; }
+.course-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.course-facts dt { color: var(--muted); }
+.course-facts dd { margin: 0; }
+.course-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: auto !important; padding-top: 18px; }
 .course-go .go { padding: 6px 16px; }
-.toc-topic .toc-outline a { display: block; padding: 3px 6px 3px 38px; border-radius: 6px; color: var(--text); }
-.toc-topic .toc-outline a:hover { background: var(--surface-2); text-decoration: none; }
+.updates { margin: 0; padding: 0; list-style: none; }
+.updates li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+.updates time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.updates p { margin: 0; }
 
 /* a book: contents, chapter, the chapter's sections beside it */
 .brow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--line); color: var(--text); }
