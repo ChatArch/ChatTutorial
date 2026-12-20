@@ -2,15 +2,15 @@
 
 The folder given to ``serve`` is the site. With a ``site.yml`` it lists the courses::
 
-    title: 教材                      text, or {zh: …, en: …}
+    title: Textbooks                 text, or {zh: …, en: …}
     subtitle: …
     intro: …                         Markdown, shown above the list of courses
     lang: zh                         the language the pages open in
     langs: [zh, en]                  the languages the switch offers (default: only ``lang``)
-    default: crypto-math             the course that addresses without a course belong to (default: the first)
+    default: films                   the course that addresses without a course belong to (default: the first)
     courses:
-      - {id: crypto-math, path: .}   a folder with tutorial.yml; ``.`` is the site folder itself
-      - {id: atg, path: courses/atg}
+      - {id: films, path: .}         a folder with tutorial.yml; ``.`` is the site folder itself
+      - {id: book, path: courses/book}
     login: …                         as in tutorial.yml, for the whole site
     data: …                          where the accounts are kept (default: .chattutorial in the site folder)
 
