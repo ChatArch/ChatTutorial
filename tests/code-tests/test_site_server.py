@@ -88,8 +88,13 @@ def test_media_range_and_static(site):
     base, _ = site
     status, headers, raw = call(base + "/media/welcome", headers={"Range": "bytes=0-15"})
     assert status == 206 and len(raw) == 16 and headers["Content-Range"].startswith("bytes 0-15/")
-    status, headers, _ = call(base + "/static/app.js")
+    status, headers, app_js = call(base + "/static/app.js")
     assert status == 200 and headers["Content-Type"].startswith("text/javascript")
+    assert b"account-menu" in app_js and b"account-who" in app_js
+    status, _, index_html = call(base + "/")
+    assert status == 200 and b'class="topbar-tools"' in index_html
+    status, _, style_css = call(base + "/static/style.css")
+    assert status == 200 and b".topbar-tools" in style_css and b".account:hover .account-menu" in style_css
     with pytest.raises(urllib.error.HTTPError) as e:
         call(base + "/static/../server.py")
     assert e.value.code == 404

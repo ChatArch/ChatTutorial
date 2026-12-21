@@ -45,7 +45,10 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 .nav a { padding: 6px 12px; border-radius: 8px; color: var(--text); }
 .nav a:hover { background: var(--surface-2); text-decoration: none; }
 .nav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.icon-button { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.topbar-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; margin: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0 9px; color: var(--muted); cursor: pointer; }
+.icon-button:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); text-decoration: none; }
+#theme { color: var(--text); font-size: 15px; }
 
 /* book layout: contents on the left, the page beside it */
 .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; max-width: 1560px; margin: 0 auto; padding: 0 22px; }
@@ -219,7 +222,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
   .brand { min-width: 0; }
   .brand-text strong { overflow: hidden; text-overflow: ellipsis; }
   .topbar { padding: 0 12px; gap: 8px; }
-  .topbar #account + #theme { margin-left: -2px; }
+  .topbar-tools { gap: 6px; }
   .page .open-feedback li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .nav a { padding: 6px 8px; white-space: nowrap; }
   .page { padding-top: 16px; }
@@ -281,13 +284,16 @@ a.lcard:hover { text-decoration: none; border-color: var(--accent); }
 .verdict.v-change { color: var(--accent-2); }
 
 /* login */
-#account { display: flex; align-items: center; margin-left: auto; }
-#account + #theme { margin-left: -12px; }
-.account { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.account .who { color: var(--text); }
-.account.on .icon-button { color: var(--accent); }
-#account .icon-button { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 4px 8px; color: var(--muted); }
-#account .icon-button:hover { color: var(--accent); }
+#account { display: inline-flex; align-items: center; }
+#account:empty { display: none; }
+.account { position: relative; display: inline-flex; align-items: center; }
+.account.on .icon-button { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.account-menu { position: absolute; right: 0; top: 100%; padding-top: 8px; z-index: 50; display: none; min-width: 196px; }
+.account.open .account-menu, .account:hover .account-menu, .account:focus-within .account-menu { display: block; }
+.account-menu-card { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.account-who { font-size: 13px; font-weight: 600; color: var(--text); padding-bottom: 6px; border-bottom: 1px solid var(--line); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-action { display: block; width: 100%; text-align: left; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-size: 13px; cursor: pointer; text-decoration: none; }
+.account-action:hover { background: var(--accent-soft); text-decoration: none; }
 .login-panel { position: fixed; top: 58px; right: 16px; z-index: 50; width: 260px; display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
 .login-panel p { margin: 0; font-size: 12.5px; }
 .login-panel input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
@@ -317,8 +323,6 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .shots img { display: block; width: 90px; height: 64px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
 .shots a { cursor: zoom-in; }
 .shots button { position: absolute; top: -5px; right: -5px; width: 23px; height: 23px; color: white; background: #242729; border-radius: 50%; border: 1px solid white; padding: 0; line-height: 1; cursor: pointer; }
-.account .who { max-width: 15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 840px) { .account .who { display: none; } }
 
 /* The introduction has its own review entry, outside lesson counts and filters. */
 .toc-guide { display: block; margin-bottom: 12px; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
@@ -337,7 +341,6 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 
 /* a site with several courses: the language switch, the list of courses */
 #lang { font-size: 13px; }
-#lang:not([hidden]) + #account { margin-left: 0; }
 /* the site's home: no contents beside it, those belong to each course */
 .portal .shell { grid-template-columns: minmax(0, 1fr); }
 .portal .toc, .portal .toc-button { display: none; }
@@ -417,6 +420,4 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 }
 
 /* the link to the source on GitHub, in the top bar */
-.github-button { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 6px 9px; color: var(--muted); }
-.github-button:hover { color: var(--accent); text-decoration: none; }
 .github-button[hidden] { display: none; }

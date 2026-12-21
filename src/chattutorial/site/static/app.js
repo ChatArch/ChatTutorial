@@ -66,7 +66,7 @@ const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : '
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程', openCourse: '进入课程', openBook: '打开这本书', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教材', reading: '图文', readingNote: '教材和知识库，按章节读', films: '视频', filmsNote: '配套的讲解影片，一课一支', openSite: '打开网站', statFilms: '支讲解影片', statChapters: '章教材正文',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部教程', openCourse: '进入教程', openBook: '打开讲义', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教程', reading: '图文', readingNote: '专题讲义与知识库，按章节读', films: '视频', filmsNote: '配套的讲解视频，一课一支', openSite: '打开网站', statFilms: '支学习视频', statChapters: '章图文正文',
     kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
     startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
@@ -86,7 +86,7 @@ const WORDS = {
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses', openCourse: 'Open the course', openBook: 'Open the book', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'texts to read', reading: 'To read', readingNote: 'Textbooks and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The films that go with them, one a lesson', openSite: 'Open the site', statFilms: 'films', statChapters: 'textbook chapters',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All tutorials', openCourse: 'Open tutorial', openBook: 'Open guide', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'written guides', reading: 'To read', readingNote: 'Guides and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The learning videos that go with them, one a lesson', openSite: 'Open the site', statFilms: 'videos', statChapters: 'written chapters',
     kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
     startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
@@ -194,15 +194,41 @@ function chrome(page) {
 
 // ---------------------------------------------------------------- login (top right): read-only until logged in
 const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function closeAccountMenu() {
+  const wrap = document.querySelector('#account .account.open');
+  if (!wrap) return;
+  wrap.classList.remove('open');
+  wrap.querySelector('button')?.setAttribute('aria-expanded', 'false');
+}
 function drawAccount() {
   const box = document.getElementById('account');
   const lg = S.login;
   if (!lg) return box.replaceChildren();
   if (S.user) {
     const out = lg.kind === 'header'
-      ? (lg.logout_url ? h('a', {class: 'link', href: lg.logout_url}, W.logout) : null)
-      : h('button', {class: 'link', type: 'button', onclick: async () => { await api('/api/logout', 'POST'); route(); }}, W.logout);
-    return box.replaceChildren(h('span', {class: 'account on'}, h('span', {class: 'icon-button', title: W.loggedIn(S.user), html: ICON}), h('span', {class: 'who'}, S.user), out));
+      ? (lg.logout_url ? h('a', {class: 'account-action', href: lg.logout_url, role: 'menuitem'}, W.logout) : null)
+      : h('button', {class: 'account-action', type: 'button', role: 'menuitem', onclick: async () => { closeAccountMenu(); await api('/api/logout', 'POST'); route(); }}, W.logout);
+    const btn = h('button', {
+      class: 'icon-button',
+      type: 'button',
+      title: W.loggedIn(S.user),
+      'aria-label': W.loggedIn(S.user),
+      'aria-haspopup': 'true',
+      'aria-expanded': 'false',
+      html: ICON,
+    });
+    const menu = h('div', {class: 'account-menu', role: 'menu'},
+      h('div', {class: 'account-menu-card'},
+        h('div', {class: 'account-who', title: S.user}, S.user),
+        out));
+    const wrap = h('div', {class: 'account on'}, btn, menu);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    return box.replaceChildren(wrap);
   }
   if (lg.kind === 'header') return box.replaceChildren(h('a', {class: 'icon-button', href: lg.url || '#', title: `${W.login}（${W.viewOnly}）`, html: ICON}));
   box.replaceChildren(h('button', {class: 'icon-button', type: 'button', title: `${W.login}（${W.viewOnly}）`, html: ICON, onclick: loginForm}));
@@ -220,7 +246,15 @@ function loginForm() {
   document.body.append(form);
   name.focus();
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.login-panel')?.remove(); });
+document.addEventListener('click', e => {
+  if (!document.getElementById('account')?.contains(e.target)) closeAccountMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelector('.login-panel')?.remove();
+    closeAccountMenu();
+  }
+});
 
 // The units that have films, each with its playable lessons and the titles still to come.
 const units = () => S.topics.map(t => ({...t, ids: t.lessons.filter(id => S.lessons[id].video), later: t.lessons.filter(id => !S.lessons[id].video)}))
