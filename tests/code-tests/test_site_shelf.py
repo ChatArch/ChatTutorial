@@ -145,3 +145,36 @@ def test_one_login_for_the_site_and_feedback_by_course(site):
     assert (root / ".chattutorial" / "feedback" / "welcome.json").is_file()
     assert data(base + "/api/courses/films/site", h)["open_feedback"][0]["body"] == "太快"
     assert "open_feedback" not in data(base + "/api/courses/films/site")
+
+
+def test_private_urls_only_shown_after_login(tmp_path):
+    import yaml
+
+    root = make_site(tmp_path)
+    cfg = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))
+    cfg["sites"][0]["private_url"] = "https://private.example.org/kb"
+    cfg["courses"][1]["site_url"] = "https://example.org/book"
+    cfg["courses"][1]["private_url"] = "https://private.example.org/book"
+    cfg["private_resources"] = [{"title": "权限中心", "url": "https://login.example.org/", "note": "管理"}]
+    (root / "site.yml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    Accounts(root / ".chattutorial").set("reader", "long-enough")
+    server = make_server(root, port=0, quiet=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        anon = data(base + "/api/shelf")
+        assert "private_url" not in anon["sites"][0]
+        assert anon["courses"][1]["site_url"] == "https://example.org/book"
+        assert "private_url" not in anon["courses"][1]
+        assert all(r["url"] != "https://login.example.org/" for r in anon["resources"])
+        h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"}
+        req = urllib.request.Request(base + "/api/login", data=json.dumps({"name": "reader", "password": "long-enough"}).encode(), method="POST", headers=h)
+        with urllib.request.urlopen(req) as r:
+            h["Cookie"] = r.headers["Set-Cookie"].split(";")[0]
+        authed = data(base + "/api/shelf", h)
+        assert authed["sites"][0]["private_url"] == "https://private.example.org/kb"
+        assert authed["courses"][1]["private_url"] == "https://private.example.org/book"
+        assert any(r["url"] == "https://login.example.org/" for r in authed["resources"])
+    finally:
+        server.shutdown()
+        server.server_close()

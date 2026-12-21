@@ -66,7 +66,7 @@ const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : '
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部教程', openCourse: '进入教程', openBook: '打开讲义', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教程', reading: '图文', readingNote: '专题讲义与知识库，按章节读', films: '视频', filmsNote: '配套的讲解视频，一课一支', openSite: '打开网站', statFilms: '支学习视频', statChapters: '章图文正文',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部教程', openCourse: '进入教程', openBook: '打开讲义', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教程', reading: '图文', readingNote: '专题讲义与知识库，按章节读', films: '视频', filmsNote: '配套的讲解视频，一课一支', openSite: '打开网站', openPublicSite: '研究站', openPrivate: '研究版 (-p)', statFilms: '支学习视频', statChapters: '章图文正文',
     kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
     startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
@@ -86,7 +86,7 @@ const WORDS = {
     verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All tutorials', openCourse: 'Open tutorial', openBook: 'Open guide', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'written guides', reading: 'To read', readingNote: 'Guides and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The learning videos that go with them, one a lesson', openSite: 'Open the site', statFilms: 'videos', statChapters: 'written chapters',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All tutorials', openCourse: 'Open tutorial', openBook: 'Open guide', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'written guides', reading: 'To read', readingNote: 'Guides and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The learning videos that go with them, one a lesson', openSite: 'Open the site', openPublicSite: 'Site', openPrivate: 'Private (-p)', statFilms: 'videos', statChapters: 'written chapters',
     kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
     startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
@@ -339,7 +339,10 @@ function catalogue(shelf) {
         h('h2', {}, h('a', {href, ...far}, c.title)),
         c.summary ? h('p', {class: 'course-sum'}, c.summary) : null,
         size ? h('p', {class: 'course-size dim'}, size) : null,
-        h('p', {class: 'course-go'}, h('a', {class: 'go', href, ...far}, out ? `${W.openSite} ↗` : c.kind === 'book' ? W.openBook : W.openCourse)))));
+        h('p', {class: 'course-go'},
+          h('a', {class: 'go', href, ...far}, out ? `${W.openSite} ↗` : c.kind === 'book' ? W.openBook : W.openCourse),
+          !out && c.site_url ? h('a', {class: 'go-sub', href: c.site_url, target: '_blank', rel: 'noopener'}, `${W.openPublicSite} ↗`) : null,
+          c.private_url ? h('a', {class: 'go-sub go-private', href: c.private_url, target: '_blank', rel: 'noopener'}, `${W.openPrivate} ↗`) : null))));
   };
   // two shelves: what is read (books and sites) and what is watched (films)
   const every = [...C, ...shelf.sites];

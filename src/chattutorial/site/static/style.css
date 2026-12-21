@@ -372,8 +372,12 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .course-card p { margin: 0; }
 .course-sum { margin-top: 8px !important; font-size: 15px; }
 .course-size { margin-top: 8px !important; font-size: 13px; }
-.course-go { margin-top: auto !important; padding-top: 16px; }
+.course-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto !important; padding-top: 16px; }
 .course-go .go { padding: 6px 16px; }
+.go-sub { display: inline-block; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 600; }
+.go-sub:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.go-sub.go-private { border-color: color-mix(in srgb, var(--accent-2) 45%, var(--line)); background: var(--accent-2-soft); color: var(--accent-2); }
+.go-sub.go-private:hover { border-color: var(--accent-2); color: var(--accent-2); }
 .updates { margin: 0; padding: 0; list-style: none; }
 .updates li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 12px; padding: 3px 0; }
 .updates time { color: var(--muted); font-variant-numeric: tabular-nums; }
