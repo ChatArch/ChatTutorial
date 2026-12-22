@@ -1,8 +1,9 @@
 """Review verdicts and local comments, kept in the library's data folder next to the sentence feedback.
 
 ``<data>/verdicts.json``: ``{lesson: {"result": "pass" | "change", "note": "...", "at": "<iso>", "who": "...",
-"media": "<video mtime then>"}}``: the latest verdict per lesson (who watched it, what they decided). The lesson's
-status in its file is still changed by hand.
+"media": "<video mtime then>"}}``: the latest manual review verdict per lesson (including ``_guide``). The lesson's
+source Markdown stays untouched; the server derives the effective acceptance status from the current verdict and video
+mtime so manual approvals immediately take effect and automatically drop back to review when a newer video lands.
 
 ``<data>/comments/<lesson>.json``: ``{"lesson": id, "comments": [{"id", "who", "body", "at"}]}``: a plain comment
 thread per lesson, used when no ChatComment service is configured.

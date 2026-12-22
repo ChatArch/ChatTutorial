@@ -282,6 +282,7 @@ a.lcard:hover { text-decoration: none; border-color: var(--accent); }
 .verdict { font-weight: 600; }
 .verdict.v-pass { color: var(--accent); }
 .verdict.v-change { color: var(--accent-2); }
+.verdict.v-stale { color: var(--accent-2); }
 
 /* login */
 #account { display: inline-flex; align-items: center; }
@@ -304,9 +305,14 @@ a.lcard:hover { text-decoration: none; border-color: var(--accent); }
 a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .lesson-head .summary { margin: 10px 0 4px; color: var(--text); }
 .section-title { font-size: 18px; margin: 28px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-.verdict-box p { margin: 6px 0; }
-.verdict-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-.verdict-form input { flex: 1 1 260px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+.verdict-box { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.verdict-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.verdict-box p { margin: 6px 0 0; font-size: 13.5px; }
+.verdict-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.verdict-form input { flex: 1 1 200px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13.5px; }
+.verdict-form button:not(.link) { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+.verdict-form button.warn:hover, .verdict-form button.warn.active { border-color: var(--accent-2); color: var(--accent-2); background: var(--accent-2-soft); }
+.verdict-form button:disabled { opacity: .55; cursor: default; }
 .mcomment { padding: 8px 0; border-bottom: 1px dashed var(--line); }
 .mcomment .who { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
 .mcomment .who .link { margin-left: auto; }

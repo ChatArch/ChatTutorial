@@ -213,6 +213,65 @@ def test_verdict_and_local_comments(site):
     assert s["verdict"] is None and s["comments"] == 0
 
 
+def test_manual_verdict_drives_effective_status_and_stale_media(site):
+    import os
+
+    base, root = site
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+    md_before = (root / "lessons" / "welcome.md").read_text(encoding="utf-8")
+
+    # Approve via web: effective status immediately becomes accepted without modifying source Markdown
+    res = json.loads(call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "pass", "note": "人工通过"}, h)[2])
+    assert res["result"] == "pass" and res["status"] == "accepted" and res["file_status"] == "review" and res["stale"] is False
+    assert (root / "lessons" / "welcome.md").read_text(encoding="utf-8") == md_before
+    s = json.loads(call(base + "/api/site", headers=h)[2])["lessons"]["welcome"]
+    L = json.loads(call(base + "/api/lessons/welcome", headers=h)[2])
+    assert s["status"] == "accepted" and s["file_status"] == "review" and s["verdict"]["stale"] is False
+    assert L["status"] == "accepted" and L["verdict"]["result"] == "pass"
+
+    # Replacing the video marks the previous approval stale and drops effective status back to review
+    video = root / "media" / "welcome.mp4"
+    st = video.stat()
+    os.utime(video, (st.st_atime + 10, st.st_mtime + 10))
+    s_stale = json.loads(call(base + "/api/site", headers=h)[2])["lessons"]["welcome"]
+    L_stale = json.loads(call(base + "/api/lessons/welcome", headers=h)[2])
+    assert s_stale["status"] == "review" and s_stale["verdict"]["stale"] is True
+    assert L_stale["status"] == "review" and L_stale["verdict"]["stale"] is True
+
+    # Re-approving the new video restores accepted; marking change returns to review; clearing restores file status
+    res2 = json.loads(call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "pass"}, h)[2])
+    assert res2["status"] == "accepted" and res2["stale"] is False
+    res3 = json.loads(call(base + "/api/lessons/welcome/verdict", "PUT", {"result": "change", "note": "重录"}, h)[2])
+    assert res3["status"] == "review" and res3["result"] == "change"
+    res4 = json.loads(call(base + "/api/lessons/welcome/verdict", "DELETE", {}, h)[2])
+    assert res4 == {"ok": True, "status": "review", "file_status": "review", "verdict": None}
+
+
+def test_guide_verdict_round_trip(site):
+    base, root = site
+    with open(root / "tutorial.yml", "a", encoding="utf-8") as f:
+        f.write("guide: {file: guide.mp4, title: First}\n")
+    (root / "media" / "guide.mp4").write_bytes(b"guide-video")
+    h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1", "Cookie": login(base, root)}
+
+    # Anonymous site payload must not expose guide status/verdict
+    anon_guide = json.loads(call(base + "/api/site")[2])["guide"]
+    assert "status" not in anon_guide and "verdict" not in anon_guide
+
+    authed_guide = json.loads(call(base + "/api/site", headers=h)[2])["guide"]
+    assert authed_guide["status"] == "review" and authed_guide["verdict"] is None
+
+    res = json.loads(call(base + "/api/lessons/_guide/verdict", "PUT", {"result": "pass", "note": "导引OK"}, h)[2])
+    assert res["status"] == "accepted" and res["result"] == "pass" and res["stale"] is False
+    g_after = json.loads(call(base + "/api/site", headers=h)[2])["guide"]
+    assert g_after["status"] == "accepted" and g_after["verdict"]["note"] == "导引OK"
+    L_guide = json.loads(call(base + "/api/lessons/_guide", headers=h)[2])
+    assert L_guide["status"] == "accepted" and L_guide["verdict"]["result"] == "pass"
+
+    cleared = json.loads(call(base + "/api/lessons/_guide/verdict", "DELETE", {}, h)[2])
+    assert cleared == {"ok": True, "status": "review", "file_status": "review", "verdict": None}
+
+
 def test_secure_cookie_behind_https(site):
     from chattutorial.site.auth import Accounts
 
