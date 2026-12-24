@@ -63,4 +63,8 @@ chattutorial serve -L my-tutorials      # http://127.0.0.1:10387/
 
 [教程库格式](https://arch.gh.wzhecnu.cn/ChatTutorial/library-format/)写明了全部字段。
 
+## 做讲解片的 skill
+
+[`skills/`](skills/README.md) 写了做一支讲解片、再把它放成网站上一课的整条路，给代理读，也给人读：讲课式的文稿和弱模型读稿、为片子自制的画面、配音和两个识别模型的听写核对、出片和联系表、字幕和响度、审片意见、发布一课和一门课。[`skills/lessons-learned.md`](skills/lessons-learned.md) 是一条条带原因的规矩，[`skills/scripts/`](skills/scripts/README.md) 是配套的脚本，机器相关的值从仓库外的配置读。
+
 [命令行参考](https://arch.gh.wzhecnu.cn/ChatTutorial/cli-tree/) · [视频与原片](https://arch.gh.wzhecnu.cn/ChatTutorial/capability-map/#video) · [Python 接口](https://arch.gh.wzhecnu.cn/ChatTutorial/interface-tree/)
