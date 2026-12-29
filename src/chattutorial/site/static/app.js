@@ -74,7 +74,7 @@ const WORDS = {
     progressNote: '看到 90% 或点“学完了”就会打勾。进度只存在你自己的浏览器里，换一台设备看不到。', clearProgress: '清除进度', confirmClear: '清除这个浏览器里的学习进度？',
     resources: '配套的网站', needs: '先看过：', exercises: '练习', showAnswer: '看答案', lab: '动手', finish: '学完了', finished: '已学完', unfinish: '撤销',
     nextLesson: '下一课', nextCore: '跳过进阶，接着主线', courseEnd: '这是最后一课。', backHome: '回到课程大纲', indexNote: labels => `按${labels.join('、')}找课。`, openFeedback: '没处理的意见', answerOf: t => `${t} 的答案`, topic: '专题', status: '状态',
-    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
+    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '接着读笔记', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
     guideLabel: '课程导引片', reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
     uploading: '正在上传', preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
@@ -94,7 +94,7 @@ const WORDS = {
     progressNote: 'A lesson is ticked when you have watched 90% of it or press “Mark as done”. Progress is kept in this browser only.', clearProgress: 'Clear progress', confirmClear: 'Clear the progress kept in this browser?',
     resources: 'Companion sites', needs: 'Watch first: ', exercises: 'Exercises', showAnswer: 'Show answer', lab: 'Try it', finish: 'Mark as done', finished: 'Done', unfinish: 'Undo',
     nextLesson: 'Next lesson', nextCore: 'Skip the advanced lessons', courseEnd: 'This is the last lesson.', backHome: 'Back to the syllabus', indexNote: labels => `Find lessons by ${labels.join(', ')}.`, openFeedback: 'Open feedback', answerOf: t => `Answer: ${t}`, topic: 'Topic', status: 'Status',
-    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
+    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Read on in the notes', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
     guideLabel: 'Course introduction', reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
     uploading: 'Uploading', preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
@@ -664,10 +664,12 @@ async function lesson(id) {
       L.needs.map(x => (S.lessons[x].video ? h('a', {href: `${P()}/lesson/${x}`}, numbered(x), tick(x)) : h('span', {}, S.lessons[x].title)))) : null);
   const section = (title, ...kids) => h('section', {}, h('h2', {class: 'section-title'}, title), ...kids);
   const text = [
+    // first, right under the film: the way on to the written pages about the same topic
+    L.links.length ? section(W.links, linkList(L.links)) : null,
     L.body ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.body})) : null,
     L.exercises.length ? section(W.exercises, h('ol', {class: 'exercises'}, L.exercises.map(e => h('li', {}, h('h3', {}, e.title), h('div', {class: 'prose', html: e.question}),
       h('details', {}, h('summary', {'aria-label': W.answerOf(e.title)}, W.showAnswer), h('div', {class: 'prose', html: e.answer})))))) : null,
-    L.lab.length ? section(W.lab, linkList(L.lab)) : L.links.length ? section(W.links, linkList(L.links)) : null,
+    L.lab.length ? section(W.lab, linkList(L.lab)) : null,
     L.sources ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.sources})) : null];
   const discussion = h('section', {class: 'discussion', hidden: true});
   if (!L.video) {
