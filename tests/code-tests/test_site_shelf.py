@@ -6,6 +6,8 @@ import urllib.error
 import urllib.request
 
 import pytest
+
+from chattutorial.site.server import book_data
 from helpers import make_book, make_library, make_site
 
 from chattutorial.site.auth import Accounts
@@ -80,6 +82,21 @@ def test_book_numbers_chapters_by_itself(tmp_path):
     root = make_book(tmp_path, langs=("zh",))
     (root / "book.zh.yml").write_text("parts:\n  - title: 正文\n    chapters:\n      - {id: preface, title: 甲}\n      - {id: first, title: 乙}\n", encoding="utf-8")
     assert [c.number for c in load_book(root).chapters("zh")] == ["1", "2"]
+
+
+def test_book_top_bar(tmp_path):
+    root = make_book(tmp_path, langs=("zh",))
+    config = (root / "tutorial.yml").read_text(encoding="utf-8")
+    shelf = load_shelf(root)
+    auto = book_data(shelf.course("main"), "main", shelf)
+    assert auto["nav"] == [{"title": "前言", "chapter": "preface"}, {"title": "正文", "chapter": "first"}] and auto["mark"] is None
+    (root / "tutorial.yml").write_text(config + "mark: assets/mark.svg\nnav:\n  - {title: {zh: 动手, en: Try}, chapter: first, section: s-a}\n"
+                                       "  - {title: 站外, url: 'https://example.org/'}\n  - {title: 坏, chapter: gone}\n", encoding="utf-8")
+    shelf = load_shelf(root)
+    own = book_data(shelf.course("main"), "main", shelf)
+    assert own["nav"] == [{"title": "动手", "chapter": "first", "section": "s-a"}, {"title": "站外", "url": "https://example.org/"}]
+    assert own["mark"] == "/c/main/assets/mark.svg"
+    assert "error: tutorial.yml: nav 3: unknown chapter 'gone'" in [str(i) for i in check_book(load_book(root))]
 
 
 def test_shelf_and_courses(site):

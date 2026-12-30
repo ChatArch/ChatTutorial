@@ -163,6 +163,7 @@ def load_book(root: str | os.PathLike[str]) -> Book:
         parts[lang] = out
     book = Book(root=root, config=config, langs=langs, parts=parts, issues=issues)
     config["links"] = _localized_links(config.get("links"), "links", issues)
+    config["nav"] = _nav(config.get("nav"), {ch.id for part in parts[first] for ch in part.chapters}, issues)
     return book
 
 
@@ -178,7 +179,26 @@ def _localized_links(items: Any, what: str, issues: list[Issue]) -> list[dict[st
         if not isinstance(x, dict) or not x.get("url"):
             issues.append(Issue("error", CONFIG, f"{what} {i + 1} needs url"))
             continue
-        out.append({"title": x.get("title") or str(x["url"]), "url": str(x["url"]), "note": x.get("note") or ""})
+        out.append({"title": x.get("title") or str(x["url"]), "url": str(x["url"]), "note": x.get("note") or "",
+                    "tab": x.get("tab") is True})
+    return out
+
+
+def _nav(items: Any, ids: set[str], issues: list[Issue]) -> list[dict[str, Any]]:
+    """The course's own top bar: ``{title, chapter, section?}`` for a place in the book, ``{title, url}`` elsewhere."""
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        issues.append(Issue("error", CONFIG, "nav must be a list"))
+        return []
+    out = []
+    for i, x in enumerate(items):
+        if not isinstance(x, dict) or not x.get("title") or not (x.get("chapter") or x.get("url")):
+            issues.append(Issue("error", CONFIG, f"nav {i + 1} needs title and chapter or url"))
+        elif x.get("chapter") and str(x["chapter"]) not in ids:
+            issues.append(Issue("error", CONFIG, f"nav {i + 1}: unknown chapter {x['chapter']!r}"))
+        else:
+            out.append({k: x[k] for k in ("title", "chapter", "section", "url") if x.get(k)})
     return out
 
 

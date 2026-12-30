@@ -173,6 +173,16 @@ function chrome(page) {
   document.getElementById('site-subtitle').textContent = (CID ? S.subtitle : SH.subtitle) || '';
   document.querySelector('.brand').setAttribute('href', CID ? P() : '#/');
   document.body.classList.toggle('portal', !CID);
+  // A book is a site of its own: its own mark and its own top bar, with the way back to the shelf beside the tools.
+  const book = !!CID && S.kind === 'book';
+  document.body.classList.toggle('book-site', book);
+  const mark = document.querySelector('.brand-mark');
+  if (book && S.mark) mark.replaceChildren(h('img', {src: S.mark, alt: ''})); else mark.textContent = book ? [...S.title][0] : '▶';
+  mark.classList.toggle('image', !!(book && S.mark));
+  const back = document.getElementById('back');
+  back.hidden = !book || SH.single;
+  back.textContent = `← ${W.courses}`;
+  document.title = CID ? S.title : SH.title;
   const github = document.getElementById('github');
   github.hidden = !SH.github;
   if (SH.github) github.href = SH.github;
@@ -189,7 +199,26 @@ function chrome(page) {
     S.kind === 'lessons' && S.tags.length ? ['index', `${P()}/index`, W.index] : null,
     S.kind === 'lessons' && reviewing() ? ['review', `${P()}/review`, W.review] : null,
     SH.single ? null : ['courses', '#/', W.courses]];
+  if (book) return drawBookNav(page);
   nav.replaceChildren(...items.filter(Boolean).map(([key, href, label]) => h('a', {href, class: key === page ? 'on' : ''}, label)));
+}
+
+// The tabs of a book: its contents, then its own entries. The tab that is on is the one for this chapter, or for the
+// part this chapter is in.
+function drawBookNav(page) {
+  const [, current = null] = location.hash.match(/\/read\/([\w-]+)/) || [];
+  const section = new URLSearchParams(location.hash.split('?')[1] || '').get('section');
+  const tabs = S.nav || [], partOf = id => S.parts.findIndex(p => p.chapters.some(ch => ch.id === id));
+  let on = current ? tabs.findIndex(t => t.chapter === current && (t.section || null) === section) : -1;
+  if (on < 0 && current) on = tabs.findIndex(t => t.chapter === current && !t.section);
+  if (on < 0 && current) on = tabs.findLastIndex(t => t.chapter && !t.section && partOf(t.chapter) === partOf(current));
+  nav.replaceChildren(h('a', {href: P(), class: page === 'home' && !current ? 'on' : ''}, W.bookContents),
+    ...tabs.map((t, i) => t.url
+      ? h('a', {href: t.url, target: '_blank', rel: 'noopener'}, `${t.title} ↗`)
+      : h('a', {href: `${P()}/read/${t.chapter}${t.section ? `?section=${encodeURIComponent(t.section)}` : ''}`, class: i === on ? 'on' : ''}, t.title)));
+  // on a narrow screen the tabs scroll sideways; keep the current one in view
+  const here = nav.querySelector('.on');
+  if (here) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
 }
 
 // ---------------------------------------------------------------- login (top right): read-only until logged in

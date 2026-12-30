@@ -431,3 +431,20 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 
 /* the link to the source on GitHub, in the top bar */
 .github-button[hidden] { display: none; }
+
+/* a book's own top bar */
+.back-link { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.brand-mark.image { background: none; }
+.brand-mark img { display: block; width: 32px; height: 32px; }
+body.book-site .nav a { white-space: nowrap; }
+@media (max-width: 1180px) { body.book-site .brand-text small { display: none; } body.book-site .nav a { padding: 6px 8px; } body.book-site .topbar { gap: 12px; } }
+@media (max-width: 900px) {
+  /* the tabs take a second row and scroll sideways */
+  body.book-site { --topbar-h: 96px; }
+  body.book-site .topbar { flex-wrap: wrap; align-content: center; row-gap: 4px; }
+  body.book-site .brand { flex: 1; min-width: 0; }
+  body.book-site .brand-text strong { overflow: hidden; text-overflow: ellipsis; }
+  body.book-site .nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; position: relative; }
+  body.book-site .nav a { max-width: none; flex: 0 0 auto; }
+  body.book-site .back-link { display: none; }
+}

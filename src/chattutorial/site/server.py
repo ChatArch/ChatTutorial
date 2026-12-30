@@ -204,6 +204,15 @@ def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user:
     asked = lang if lang in shelf.langs else shelf.lang
     lang = book.language(asked)
     links = [{"title": text(x["title"], asked), "url": x["url"], "note": text(x["note"], asked)} for x in book.config.get("links") or []]
+    nav = [{**x, "title": text(x["title"], asked)} for x in book.config.get("nav") or []]
+    if not nav:
+        # One tab for each part, at its first chapter, and the links the course marks as tabs.
+        for p in book.parts[lang]:
+            first = next((ch for ch in p.chapters if not ch.url), None)
+            if first:
+                nav.append({"title": re.split("[：:]", p.title)[0].strip(), "chapter": first.id})
+        nav += [{"title": text(x["title"], asked), "url": x["url"]} for x in book.config.get("links") or [] if x.get("tab")]
+    mark = str(book.config.get("mark") or "")
     source = book.config.get("source")
     chapters = book.chapters(lang)
     styles = book.config.get("styles") or []
@@ -215,7 +224,7 @@ def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user:
                    "chapters": [{"id": ch.id, "title": ch.title, "number": ch.number, "label": ch.label, "url": ch.url}
                                 for ch in p.chapters]} for p in book.parts[lang]],
         "start": str(book.config.get("start") or (chapters[0].id if chapters else "")) or None,
-        "links": links,
+        "links": links, "nav": nav, "mark": f"/c/{cid}/{mark}" if mark.startswith("assets/") else None,
         "source": {"title": text(source.get("title"), asked), "url": source.get("url"), "note": text(source.get("note"), asked)}
         if isinstance(source, dict) else None,
         "styles": [f"/c/{cid}/{rel}" for rel in ([styles] if isinstance(styles, str) else styles)],
