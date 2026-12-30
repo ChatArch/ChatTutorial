@@ -57,4 +57,8 @@ A library is a folder. `tutorial.yml` sets the site title, topic order, tags and
 
 The [library format](https://arch.gh.wzhecnu.cn/ChatTutorial/en/library-format/) lists every field.
 
+## Skills for making explainer films
+
+[`skills/`](skills/README.md) describes the whole path from a topic to a lesson on the site, for agents and for people: a script written as a teacher explaining, checked by a weak model before anything is drawn; pictures made for the film; the voice and a check by two speech recognisers; rendering and frame sheets; captions and loudness; review comments; publishing a lesson and a course. [`skills/lessons-learned.md`](skills/lessons-learned.md) lists the rules with their reasons, and [`skills/scripts/`](skills/scripts/README.md) holds the scripts, which read machine-specific values from a file outside the repository. The skills are written in Chinese.
+
 [CLI guide](https://arch.gh.wzhecnu.cn/ChatTutorial/en/cli-tree/) · [Media guide](https://arch.gh.wzhecnu.cn/ChatTutorial/en/capability-map/#video) · [Python API](https://arch.gh.wzhecnu.cn/ChatTutorial/en/interface-tree/)
