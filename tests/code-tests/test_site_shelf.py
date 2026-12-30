@@ -6,6 +6,8 @@ import urllib.error
 import urllib.request
 
 import pytest
+
+from chattutorial.site.server import book_data
 from helpers import make_book, make_library, make_site
 
 from chattutorial.site.auth import Accounts
@@ -82,6 +84,21 @@ def test_book_numbers_chapters_by_itself(tmp_path):
     assert [c.number for c in load_book(root).chapters("zh")] == ["1", "2"]
 
 
+def test_book_top_bar(tmp_path):
+    root = make_book(tmp_path, langs=("zh",))
+    config = (root / "tutorial.yml").read_text(encoding="utf-8")
+    shelf = load_shelf(root)
+    auto = book_data(shelf.course("main"), "main", shelf)
+    assert auto["nav"] == [{"title": "前言", "chapter": "preface"}, {"title": "正文", "chapter": "first"}] and auto["mark"] is None
+    (root / "tutorial.yml").write_text(config + "mark: assets/mark.svg\nnav:\n  - {title: {zh: 动手, en: Try}, chapter: first, section: s-a}\n"
+                                       "  - {title: 站外, url: 'https://example.org/'}\n  - {title: 坏, chapter: gone}\n", encoding="utf-8")
+    shelf = load_shelf(root)
+    own = book_data(shelf.course("main"), "main", shelf)
+    assert own["nav"] == [{"title": "动手", "chapter": "first", "section": "s-a"}, {"title": "站外", "url": "https://example.org/"}]
+    assert own["mark"] == "/c/main/assets/mark.svg"
+    assert "error: tutorial.yml: nav 3: unknown chapter 'gone'" in [str(i) for i in check_book(load_book(root))]
+
+
 def test_shelf_and_courses(site):
     base, _ = site
     shelf = data(base + "/api/shelf")
@@ -145,3 +162,36 @@ def test_one_login_for_the_site_and_feedback_by_course(site):
     assert (root / ".chattutorial" / "feedback" / "welcome.json").is_file()
     assert data(base + "/api/courses/films/site", h)["open_feedback"][0]["body"] == "太快"
     assert "open_feedback" not in data(base + "/api/courses/films/site")
+
+
+def test_private_urls_only_shown_after_login(tmp_path):
+    import yaml
+
+    root = make_site(tmp_path)
+    cfg = yaml.safe_load((root / "site.yml").read_text(encoding="utf-8"))
+    cfg["sites"][0]["private_url"] = "https://private.example.org/kb"
+    cfg["courses"][1]["site_url"] = "https://example.org/book"
+    cfg["courses"][1]["private_url"] = "https://private.example.org/book"
+    cfg["private_resources"] = [{"title": "权限中心", "url": "https://login.example.org/", "note": "管理"}]
+    (root / "site.yml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    Accounts(root / ".chattutorial").set("reader", "long-enough")
+    server = make_server(root, port=0, quiet=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        anon = data(base + "/api/shelf")
+        assert "private_url" not in anon["sites"][0]
+        assert anon["courses"][1]["site_url"] == "https://example.org/book"
+        assert "private_url" not in anon["courses"][1]
+        assert all(r["url"] != "https://login.example.org/" for r in anon["resources"])
+        h = {"Content-Type": "application/json", "X-ChatTutorial-Request": "1"}
+        req = urllib.request.Request(base + "/api/login", data=json.dumps({"name": "reader", "password": "long-enough"}).encode(), method="POST", headers=h)
+        with urllib.request.urlopen(req) as r:
+            h["Cookie"] = r.headers["Set-Cookie"].split(";")[0]
+        authed = data(base + "/api/shelf", h)
+        assert authed["sites"][0]["private_url"] == "https://private.example.org/kb"
+        assert authed["courses"][1]["private_url"] == "https://private.example.org/book"
+        assert any(r["url"] == "https://login.example.org/" for r in authed["resources"])
+    finally:
+        server.shutdown()
+        server.server_close()

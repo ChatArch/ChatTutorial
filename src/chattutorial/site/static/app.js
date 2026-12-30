@@ -66,7 +66,7 @@ const when = iso => (iso ? new Date(iso).toLocaleString(LANG === 'en' ? 'en' : '
 const typing = () => ['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName);
 
 const WORDS = {
-  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部课程', openCourse: '进入课程', openBook: '打开这本书', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教材', reading: '图文', readingNote: '教材和知识库，按章节读', films: '视频', filmsNote: '配套的讲解影片，一课一支', openSite: '打开网站', statFilms: '支讲解影片', statChapters: '章教材正文',
+  zh: {home: '课程', index: '索引', review: '校对', contents: '课程目录', courses: '全部教程', openCourse: '进入教程', openBook: '打开讲义', pickUp: '接着上次', updates: '最近更新', statReading: '份图文教程', reading: '图文', readingNote: '专题讲义与知识库，按章节读', films: '视频', filmsNote: '配套的讲解视频，一课一支', openSite: '打开网站', openPublicSite: '研究站', openPrivate: '研究版 (-p)', statFilms: '支学习视频', statChapters: '章图文正文',
     kinds: {lessons: '影片课', book: '书稿'}, bookFacts: (p, c) => `${p} 部分 · ${c} 章`, onlyIn: {zh: '只有中文', en: '只有英文'},
     startReading: '从头读起', bookContents: '目录', onThisPage: '本章各节', prevChapter: '上一章', nextChapter: '下一章',
     begin: '开始第 1 课', resume: '继续', again: '全部学完了，从头再看', guide: '先看这支', syllabus: '课程大纲', unit: n => `第 ${n} 单元`, later: '以后会补：', sep: '、', advanced: '进阶',
@@ -74,7 +74,7 @@ const WORDS = {
     progressNote: '看到 90% 或点“学完了”就会打勾。进度只存在你自己的浏览器里，换一台设备看不到。', clearProgress: '清除进度', confirmClear: '清除这个浏览器里的学习进度？',
     resources: '配套的网站', needs: '先看过：', exercises: '练习', showAnswer: '看答案', lab: '动手', finish: '学完了', finished: '已学完', unfinish: '撤销',
     nextLesson: '下一课', nextCore: '跳过进阶，接着主线', courseEnd: '这是最后一课。', backHome: '回到课程大纲', indexNote: labels => `按${labels.join('、')}找课。`, openFeedback: '没处理的意见', answerOf: t => `${t} 的答案`, topic: '专题', status: '状态',
-    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '相关页面', prev: '上一课', none: '没有。',
+    chapters: '时间点', transcript: '逐句', feedback: '意见', links: '接着读笔记', prev: '上一课', none: '没有。',
     noVideo: '这一课还没有视频。', follow: '跟随播放', extra: '显示副行', add: '在这一句上提意见', addHere: '在这里提意见（M）',
     guideLabel: '课程导引片', reviewGuide: '校对导引片', addPicture: '加图片', removePicture: '移除图片', viewPicture: '查看大图', picture: '附图', pasteHint: '可在输入框粘贴截图，最多 4 张',
     uploading: '正在上传', preparing: '正在处理图片…', saving: '正在保存…', maxPictures: '每条最多 4 张图片。', imageError: '无法添加图片，请选择 PNG、JPEG 或 WebP。',
@@ -83,10 +83,10 @@ const WORDS = {
     done: '标为已处理', reopen: '重新打开', open: '未处理', closed: '已处理', all: '全部', oldMedia: '旧版视频上写的', moved: '原句已改，按原来的时间放', edited: '写意见时的原句',
     confirmDelete: '删除这条意见？', readOnly: '登录后可以提意见。', login: '登录', logout: '退出登录', name: '账号', password: '密码', loginRetry: '登录暂时不可用，请稍后重试。', loginFailed: '账号或密码不对。', noAccounts: '还没有账号：在服务器上运行 chattutorial user add <名字>。', loggedIn: n => `已登录：${n}`, viewOnly: '只读，登录后可编辑', keys: '空格 播放/暂停　← → 跳 5 秒', keysM: '　M 在当前位置提意见',
     comments: '留言', commentsNote: '每一课一个讨论串，留言公开。', post: '发表', commentPh: '写一条留言…',
-    verdict: '看片结论', verdicts: {pass: '通过', change: '要改'}, verdictNote: '一句话（可不写）', undo: '撤销', noVerdict: '还没有结论。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
+    verdict: '人工校对验收', verdicts: {pass: '已通过', change: '退回要改'}, verdictActions: {pass: '确认验收通过', change: '退回要改'}, verdictFilter: '人工确认', verdictStates: {none: '未人工确认', pass: '已通过', change: '退回要改', stale: '旧版待复核'}, verdictStale: r => `上次为旧版视频的结论（${r}），视频已更新请重新确认`, verdictFileAccepted: '源文件标记为已验收，尚未记录网页人工复核。', verdictNote: '验收备注（可选，如哪里需要改）', undo: '撤销结论', noVerdict: '尚未进行人工校对确认。', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: '登录后可以记结论。', commentsFail: '留言暂时无法加载，不影响看课。', retry: '重试',
     who: {user: '你', author: '作者', claude: 'Claude'}, count: n => `${n} 课`, noText: '（这里没有字幕）',
     filmed: '已出片', toWatch: '待校对的片子', groupBy: '分组', byDate: '按日期', clear: '清除筛选', untagged: '未标注', shown: (n, t) => `显示 ${n} 课，共 ${t} 课。`},
-  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All courses', openCourse: 'Open the course', openBook: 'Open the book', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'texts to read', reading: 'To read', readingNote: 'Textbooks and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The films that go with them, one a lesson', openSite: 'Open the site', statFilms: 'films', statChapters: 'textbook chapters',
+  en: {home: 'Course', index: 'Index', review: 'Review', contents: 'Contents', courses: 'All tutorials', openCourse: 'Open tutorial', openBook: 'Open guide', pickUp: 'Pick up where you left off', updates: 'What is new', statReading: 'written guides', reading: 'To read', readingNote: 'Guides and knowledge bases, chapter by chapter', films: 'To watch', filmsNote: 'The learning videos that go with them, one a lesson', openSite: 'Open the site', openPublicSite: 'Site', openPrivate: 'Private (-p)', statFilms: 'videos', statChapters: 'written chapters',
     kinds: {lessons: 'Video course', book: 'Book'}, bookFacts: (p, c) => `${p} parts · ${c} chapters`, onlyIn: {zh: 'in Chinese only', en: 'in English only'},
     startReading: 'Start reading', bookContents: 'Contents', onThisPage: 'In this chapter', prevChapter: 'Previous', nextChapter: 'Next',
     begin: 'Start lesson 1', resume: 'Continue', again: 'All done. Watch again', guide: 'Watch this first', syllabus: 'Syllabus', unit: n => `Unit ${n}`, later: 'Coming later: ', sep: ', ', advanced: 'Advanced',
@@ -94,7 +94,7 @@ const WORDS = {
     progressNote: 'A lesson is ticked when you have watched 90% of it or press “Mark as done”. Progress is kept in this browser only.', clearProgress: 'Clear progress', confirmClear: 'Clear the progress kept in this browser?',
     resources: 'Companion sites', needs: 'Watch first: ', exercises: 'Exercises', showAnswer: 'Show answer', lab: 'Try it', finish: 'Mark as done', finished: 'Done', unfinish: 'Undo',
     nextLesson: 'Next lesson', nextCore: 'Skip the advanced lessons', courseEnd: 'This is the last lesson.', backHome: 'Back to the syllabus', indexNote: labels => `Find lessons by ${labels.join(', ')}.`, openFeedback: 'Open feedback', answerOf: t => `Answer: ${t}`, topic: 'Topic', status: 'Status',
-    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Related pages', prev: 'Previous', none: 'None.',
+    chapters: 'Chapters', transcript: 'Transcript', feedback: 'Feedback', links: 'Read on in the notes', prev: 'Previous', none: 'None.',
     noVideo: 'This lesson has no video yet.', follow: 'Follow playback', extra: 'Second line', add: 'Comment on this line', addHere: 'Comment here (M)',
     guideLabel: 'Course introduction', reviewGuide: 'Review introduction', addPicture: 'Add image', removePicture: 'Remove image', viewPicture: 'Open full image', picture: 'Image', pasteHint: 'Paste screenshots in the text box. Up to 4 images.',
     uploading: 'Uploading', preparing: 'Preparing images…', saving: 'Saving…', maxPictures: 'Up to 4 images per entry.', imageError: 'Could not add image. Choose PNG, JPEG or WebP.',
@@ -103,7 +103,7 @@ const WORDS = {
     done: 'Mark done', reopen: 'Reopen', open: 'Open', closed: 'Done', all: 'All', oldMedia: 'Written on an earlier video', moved: 'Line rewritten; placed at the old time', edited: 'The line when this was written',
     confirmDelete: 'Delete this comment?', readOnly: 'Log in to comment.', login: 'Log in', logout: 'Log out', name: 'Name', password: 'Password', loginRetry: 'Please try signing in again later.', loginFailed: 'Wrong name or password.', noAccounts: 'No accounts yet: run chattutorial user add <name> on the server.', loggedIn: n => `Logged in as ${n}`, viewOnly: 'Read-only; log in to edit', keys: 'Space play/pause · ← → 5 s', keysM: ' · M comment here',
     comments: 'Comments', commentsNote: 'One public discussion per lesson.', post: 'Post', commentPh: 'Write a comment…',
-    verdict: 'Review verdict', verdicts: {pass: 'Pass', change: 'Needs changes'}, verdictNote: 'One line (optional)', undo: 'Undo', noVerdict: 'No verdict yet.', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: 'Log in to record a verdict.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
+    verdict: 'Manual acceptance', verdicts: {pass: 'Approved', change: 'Needs changes'}, verdictActions: {pass: 'Confirm approved', change: 'Needs changes'}, verdictFilter: 'Manual check', verdictStates: {none: 'Unchecked', pass: 'Approved', change: 'Needs changes', stale: 'Stale video'}, verdictStale: r => `Recorded on an older video (${r}); video changed, please re-verify`, verdictFileAccepted: 'Marked accepted in source file; no web manual check recorded yet.', verdictNote: 'Review note (optional)', undo: 'Clear', noVerdict: 'Not manually verified yet.', verdictBy: (w, t) => `${w} · ${t}`, loginToEdit: 'Log in to record a verdict.', commentsFail: 'Comments could not be loaded; the lesson still works.', retry: 'Retry',
     who: {user: 'You', author: 'Author', claude: 'Claude'}, count: n => `${n} lessons`, noText: '(no subtitles here)',
     filmed: 'With video', toWatch: 'To watch', groupBy: 'Group by', byDate: 'Date', clear: 'Clear filters', untagged: 'Untagged', shown: (n, t) => `${n} of ${t} lessons.`},
 };
@@ -173,6 +173,16 @@ function chrome(page) {
   document.getElementById('site-subtitle').textContent = (CID ? S.subtitle : SH.subtitle) || '';
   document.querySelector('.brand').setAttribute('href', CID ? P() : '#/');
   document.body.classList.toggle('portal', !CID);
+  // A book is a site of its own: its own mark and its own top bar, with the way back to the shelf beside the tools.
+  const book = !!CID && S.kind === 'book';
+  document.body.classList.toggle('book-site', book);
+  const mark = document.querySelector('.brand-mark');
+  if (book && S.mark) mark.replaceChildren(h('img', {src: S.mark, alt: ''})); else mark.textContent = book ? [...S.title][0] : '▶';
+  mark.classList.toggle('image', !!(book && S.mark));
+  const back = document.getElementById('back');
+  back.hidden = !book || SH.single;
+  back.textContent = `← ${W.courses}`;
+  document.title = CID ? S.title : SH.title;
   const github = document.getElementById('github');
   github.hidden = !SH.github;
   if (SH.github) github.href = SH.github;
@@ -189,20 +199,65 @@ function chrome(page) {
     S.kind === 'lessons' && S.tags.length ? ['index', `${P()}/index`, W.index] : null,
     S.kind === 'lessons' && reviewing() ? ['review', `${P()}/review`, W.review] : null,
     SH.single ? null : ['courses', '#/', W.courses]];
+  if (book) return drawBookNav(page);
   nav.replaceChildren(...items.filter(Boolean).map(([key, href, label]) => h('a', {href, class: key === page ? 'on' : ''}, label)));
+}
+
+// The tabs of a book: its contents, then its own entries. The tab that is on is the one for this chapter, or for the
+// part this chapter is in.
+function drawBookNav(page) {
+  const [, current = null] = location.hash.match(/\/read\/([\w-]+)/) || [];
+  const section = new URLSearchParams(location.hash.split('?')[1] || '').get('section');
+  const tabs = S.nav || [], partOf = id => S.parts.findIndex(p => p.chapters.some(ch => ch.id === id));
+  let on = current ? tabs.findIndex(t => t.chapter === current && (t.section || null) === section) : -1;
+  if (on < 0 && current) on = tabs.findIndex(t => t.chapter === current && !t.section);
+  if (on < 0 && current) on = tabs.findLastIndex(t => t.chapter && !t.section && partOf(t.chapter) === partOf(current));
+  nav.replaceChildren(h('a', {href: P(), class: page === 'home' && !current ? 'on' : ''}, W.bookContents),
+    ...tabs.map((t, i) => t.url
+      ? h('a', {href: t.url, target: '_blank', rel: 'noopener'}, `${t.title} ↗`)
+      : h('a', {href: `${P()}/read/${t.chapter}${t.section ? `?section=${encodeURIComponent(t.section)}` : ''}`, class: i === on ? 'on' : ''}, t.title)));
+  // on a narrow screen the tabs scroll sideways; keep the current one in view
+  const here = nav.querySelector('.on');
+  if (here) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
 }
 
 // ---------------------------------------------------------------- login (top right): read-only until logged in
 const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function closeAccountMenu() {
+  const wrap = document.querySelector('#account .account.open');
+  if (!wrap) return;
+  wrap.classList.remove('open');
+  wrap.querySelector('button')?.setAttribute('aria-expanded', 'false');
+}
 function drawAccount() {
   const box = document.getElementById('account');
   const lg = S.login;
   if (!lg) return box.replaceChildren();
   if (S.user) {
     const out = lg.kind === 'header'
-      ? (lg.logout_url ? h('a', {class: 'link', href: lg.logout_url}, W.logout) : null)
-      : h('button', {class: 'link', type: 'button', onclick: async () => { await api('/api/logout', 'POST'); route(); }}, W.logout);
-    return box.replaceChildren(h('span', {class: 'account on'}, h('span', {class: 'icon-button', title: W.loggedIn(S.user), html: ICON}), h('span', {class: 'who'}, S.user), out));
+      ? (lg.logout_url ? h('a', {class: 'account-action', href: lg.logout_url, role: 'menuitem'}, W.logout) : null)
+      : h('button', {class: 'account-action', type: 'button', role: 'menuitem', onclick: async () => { closeAccountMenu(); await api('/api/logout', 'POST'); route(); }}, W.logout);
+    const btn = h('button', {
+      class: 'icon-button',
+      type: 'button',
+      title: W.loggedIn(S.user),
+      'aria-label': W.loggedIn(S.user),
+      'aria-haspopup': 'true',
+      'aria-expanded': 'false',
+      html: ICON,
+    });
+    const menu = h('div', {class: 'account-menu', role: 'menu'},
+      h('div', {class: 'account-menu-card'},
+        h('div', {class: 'account-who', title: S.user}, S.user),
+        out));
+    const wrap = h('div', {class: 'account on'}, btn, menu);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    return box.replaceChildren(wrap);
   }
   if (lg.kind === 'header') return box.replaceChildren(h('a', {class: 'icon-button', href: lg.url || '#', title: `${W.login}（${W.viewOnly}）`, html: ICON}));
   box.replaceChildren(h('button', {class: 'icon-button', type: 'button', title: `${W.login}（${W.viewOnly}）`, html: ICON, onclick: loginForm}));
@@ -220,7 +275,15 @@ function loginForm() {
   document.body.append(form);
   name.focus();
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.login-panel')?.remove(); });
+document.addEventListener('click', e => {
+  if (!document.getElementById('account')?.contains(e.target)) closeAccountMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelector('.login-panel')?.remove();
+    closeAccountMenu();
+  }
+});
 
 // The units that have films, each with its playable lessons and the titles still to come.
 const units = () => S.topics.map(t => ({...t, ids: t.lessons.filter(id => S.lessons[id].video), later: t.lessons.filter(id => !S.lessons[id].video)}))
@@ -305,7 +368,10 @@ function catalogue(shelf) {
         h('h2', {}, h('a', {href, ...far}, c.title)),
         c.summary ? h('p', {class: 'course-sum'}, c.summary) : null,
         size ? h('p', {class: 'course-size dim'}, size) : null,
-        h('p', {class: 'course-go'}, h('a', {class: 'go', href, ...far}, out ? `${W.openSite} ↗` : c.kind === 'book' ? W.openBook : W.openCourse)))));
+        h('p', {class: 'course-go'},
+          h('a', {class: 'go', href, ...far}, out ? `${W.openSite} ↗` : c.kind === 'book' ? W.openBook : W.openCourse),
+          !out && c.site_url ? h('a', {class: 'go-sub', href: c.site_url, target: '_blank', rel: 'noopener'}, `${W.openPublicSite} ↗`) : null,
+          c.private_url ? h('a', {class: 'go-sub go-private', href: c.private_url, target: '_blank', rel: 'noopener'}, `${W.openPrivate} ↗`) : null))));
   };
   // two shelves: what is read (books and sites) and what is watched (films)
   const every = [...C, ...shelf.sites];
@@ -471,10 +537,12 @@ function indexPage() {
 
 // ---------------------------------------------------------------- review (logged in): cards, filters, grouping (state in the address)
 const STATUS_ORDER = ['review', 'accepted', 'making', 'planned'];
+const VERDICT_ORDER = ['none', 'pass', 'change', 'stale'];
+const verdictState = L => (L.verdict ? (L.verdict.stale ? 'stale' : L.verdict.result) : 'none');
 function query() {
   const q = new URLSearchParams((location.hash.split('?')[1] || ''));
   const f = {};
-  for (const key of ['status', ...S.tags.map(g => g.id)]) { const v = q.get(key); if (v) f[key] = v.split(',').filter(Boolean); }
+  for (const key of ['status', 'verdict', ...S.tags.map(g => g.id)]) { const v = q.get(key); if (v) f[key] = v.split(',').filter(Boolean); }
   return {f, group: q.get('group') || 'topic'};
 }
 function hrefFor(f, group) {
@@ -487,7 +555,7 @@ function hrefFor(f, group) {
 // Previous / next on a lesson page follow the review page's order until the reader goes back to the course.
 const ORDER = 'chattutorial-order';   // one order at a time; it names its course
 const forgetOrder = () => { try { sessionStorage.removeItem(ORDER); } catch {} };
-const valuesOf = (L, key) => (key === 'status' ? [L.status] : (L.tags[key] || []));
+const valuesOf = (L, key) => (key === 'status' ? [L.status] : key === 'verdict' ? [verdictState(L)] : (L.tags[key] || []));
 const passes = (L, f) => Object.entries(f).every(([k, vs]) => !vs.length || valuesOf(L, k).some(v => vs.includes(v)));
 const tagLabel = (gid, v) => S.tags.find(g => g.id === gid)?.values.find(x => x.id === v)?.label || v;
 const everyLesson = () => { const seen = []; for (const t of S.topics) for (const id of t.lessons) if (!seen.includes(id)) seen.push(id); for (const id of Object.keys(S.lessons)) if (!seen.includes(id)) seen.push(id); return seen; };
@@ -499,7 +567,8 @@ function card(id) {
   const counts = [
     fb.total ? h('span', {title: W.feedback}, `${W.feedback} ${fb.total}`, fb.open ? h('b', {}, `（${W.open} ${fb.open}）`) : null) : null,
     L.comments ? h('span', {}, `${W.comments} ${L.comments}`) : null,
-    L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`, title: L.verdict.note || ''}, W.verdicts?.[L.verdict.result] || L.verdict.result) : null].filter(Boolean);
+    L.verdict ? h('span', {class: `verdict v-${L.verdict.stale ? 'stale' : L.verdict.result}`, title: L.verdict.note || ''},
+      L.verdict.stale ? W.verdictStates.stale : (W.verdicts?.[L.verdict.result] || L.verdict.result)) : null].filter(Boolean);
   const body = [
     h('div', {class: 'card-head'}, status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null),
     h('h3', {}, L.title), L.title_en ? h('div', {class: 'en', lang: 'en'}, L.title_en) : null,
@@ -532,6 +601,7 @@ function review() {
     values.map(([v, text, note]) => h('a', {class: `fchip${(f[key] || []).includes(v) ? ' on' : ''}`, href: toggle(key, v), title: note || ''}, text)));
   const filters = h('div', {class: 'filters'},
     filterRow('status', W.status, STATUS_ORDER.map(st => [st, S.statuses[st]])),
+    filterRow('verdict', W.verdictFilter, VERDICT_ORDER.map(k => [k, W.verdictStates[k]])),
     S.tags.map(g => filterRow(g.id, g.label, g.values.map(v => [v.id, v.label, v.note]))),
     h('div', {class: 'frow'}, h('span', {class: 'flabel'}, W.groupBy),
       [['topic', W.topic], ...S.tags.map(g => [g.id, g.label]), ['date', W.byDate]].map(([k, text]) => h('a', {class: `fchip${group === k ? ' on' : ''}`, href: hrefFor(f, k)}, text)),
@@ -560,7 +630,11 @@ function review() {
     h('h1', {}, W.review),
     S.guide ? h('a', {class: 'guide-review', href: `${P()}/lesson/_guide`},
       S.guide.cover ? h('img', {src: M() + '/guide/cover?v=' + encodeURIComponent(S.guide.cover), alt: ''}) : null,
-      h('span', {}, h('small', {}, W.guideLabel), h('strong', {}, S.guide.title || W.guide)),
+      h('span', {},
+        h('small', {}, W.guideLabel, S.guide.status ? [' ', status(S.guide.status)] : null,
+          S.guide.verdict ? [' ', h('span', {class: `verdict v-${S.guide.verdict.stale ? 'stale' : S.guide.verdict.result}`},
+            S.guide.verdict.stale ? W.verdictStates.stale : (W.verdicts?.[S.guide.verdict.result] || S.guide.verdict.result))] : null),
+        h('strong', {}, S.guide.title || W.guide)),
       h('span', {class: 'go'}, W.reviewGuide)) : null,
     stats,
     S.open_feedback.length ? h('section', {class: 'open-feedback'}, h('h2', {}, `${W.openFeedback} ${S.open_feedback.length}`),
@@ -577,9 +651,15 @@ async function lesson(id) {
   if (id === '_guide' && reviewing() && S.guide) {
     drawToc(id);
     const L = await api(`${A()}/lessons/_guide`);
-    const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), h('a', {href: P()}, W.backHome));
+    const meta = h('p', {class: 'lesson-meta'});
+    const drawMeta = () => meta.replaceChildren(
+      L.status ? status(L.status) : null,
+      L.verdict ? h('span', {class: `verdict v-${L.verdict.stale ? 'stale' : L.verdict.result}`},
+        `${W.verdict}：${L.verdict.stale ? W.verdictStates.stale : W.verdicts[L.verdict.result]}`) : null);
+    drawMeta();
+    const head = h('header', {class: 'lesson-head'}, h('h1', {}, S.guide.title || W.guide), meta, h('a', {href: P()}, W.backHome));
     window.scrollTo(0, 0);
-    return playerPage(L, head, [], null, null);
+    return playerPage(L, head, [], null, null, verdictBox(L, drawMeta));
   }
   if (!S.lessons[id]) return course(null);
   drawToc(id);
@@ -594,22 +674,31 @@ async function lesson(id) {
   document.title = `${L.title} · ${S.title}`;
   window.scrollTo(0, 0);
   const unit = units().find(u => u.ids.includes(id)) || S.topics.find(t => L.topics.includes(t.id));
+  const meta = h('p', {class: 'lesson-meta'});
+  const drawMeta = () => meta.replaceChildren(...[
+    L.duration ? h('span', {}, clock(L.duration)) : null,
+    advanced(L),
+    ...(reviewing() ? [status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null,
+      L.verdict ? h('span', {class: `verdict v-${L.verdict.stale ? 'stale' : L.verdict.result}`},
+        `${W.verdict}：${L.verdict.stale ? W.verdictStates.stale : W.verdicts[L.verdict.result]}`) : null] : []),
+  ].filter(Boolean));
+  drawMeta();
   const head = h('header', {class: 'lesson-head'},
     unit ? h('p', {class: 'crumb'}, h('a', {href: `${P()}/topic/${unit.id}`}, unit.n ? `${W.unit(unit.n)} · ${unit.title}` : unit.title)) : null,
     h('h1', {}, numbered(id), L.title_en ? h('small', {lang: 'en'}, L.title_en) : null),
-    h('p', {class: 'lesson-meta'}, L.duration ? h('span', {}, clock(L.duration)) : null, advanced(L),
-      reviewing() ? [status(L.status), L.date ? h('span', {class: 'dim'}, L.date) : null,
-        L.verdict ? h('span', {class: `verdict v-${L.verdict.result}`}, `${W.verdict}：${W.verdicts[L.verdict.result]}`) : null] : null),
+    meta,
     reviewing() ? tagChips(L) : null,
     L.summary ? h('p', {class: 'summary'}, L.summary) : null,
     L.needs.length ? h('p', {class: 'needs'}, h('span', {class: 'dim'}, W.needs),
       L.needs.map(x => (S.lessons[x].video ? h('a', {href: `${P()}/lesson/${x}`}, numbered(x), tick(x)) : h('span', {}, S.lessons[x].title)))) : null);
   const section = (title, ...kids) => h('section', {}, h('h2', {class: 'section-title'}, title), ...kids);
   const text = [
+    // first, right under the film: the way on to the written pages about the same topic
+    L.links.length ? section(W.links, linkList(L.links)) : null,
     L.body ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.body})) : null,
     L.exercises.length ? section(W.exercises, h('ol', {class: 'exercises'}, L.exercises.map(e => h('li', {}, h('h3', {}, e.title), h('div', {class: 'prose', html: e.question}),
       h('details', {}, h('summary', {'aria-label': W.answerOf(e.title)}, W.showAnswer), h('div', {class: 'prose', html: e.answer})))))) : null,
-    L.lab.length ? section(W.lab, linkList(L.lab)) : L.links.length ? section(W.links, linkList(L.links)) : null,
+    L.lab.length ? section(W.lab, linkList(L.lab)) : null,
     L.sources ? h('section', {class: 'lesson-text'}, h('div', {class: 'prose', html: L.sources})) : null];
   const discussion = h('section', {class: 'discussion', hidden: true});
   if (!L.video) {
@@ -618,7 +707,7 @@ async function lesson(id) {
     return;
   }
   progress.visit(id);
-  playerPage(L, head, [reviewing() ? verdictBox(L) : null, ...text], discussion, pager(L));
+  playerPage(L, head, text, discussion, pager(L), reviewing() ? verdictBox(L, drawMeta) : null);
   mountComments(discussion, L);
 }
 
@@ -648,21 +737,55 @@ function tagChips(L) {
   return chips.length ? h('div', {class: 'chips lesson-chips'}, chips) : null;
 }
 
-// the review verdict: pass / needs changes, a line, who and when (the lesson's status is still changed by hand)
-function verdictBox(L) {
+// manual acceptance bar: pass / needs changes directly drives effective acceptance status without editing source files
+function verdictBox(L, onChange) {
   const box = h('section', {class: 'verdict-box'});
+  let busy = false, errMsg = '';
+  const sync = (verdict, st) => {
+    L.verdict = verdict;
+    if (st) L.status = st;
+    if (L.id === '_guide' && S.guide) { S.guide.verdict = verdict; if (st) S.guide.status = st; }
+    else if (S.lessons?.[L.id]) { S.lessons[L.id].verdict = verdict; if (st) S.lessons[L.id].status = st; }
+    onChange?.();
+  };
   const draw = () => {
     const v = L.verdict;
-    const shown = v ? h('p', {}, h('b', {class: `verdict v-${v.result}`}, W.verdicts[v.result]), v.note ? `　${v.note}` : null,
-      h('span', {class: 'dim'}, `　${W.verdictBy(v.who || '', when(v.at))}`)) : h('p', {class: 'dim'}, W.noVerdict);
-    if (!S.feedback) return box.replaceChildren(h('h2', {class: 'section-title'}, W.verdict), shown, S.login ? h('p', {class: 'dim'}, W.loginToEdit) : null);
-    const note = h('input', {placeholder: W.verdictNote, maxlength: 400});
-    const put = async result => { L.verdict = await api(`${A()}/lessons/${L.id}/verdict`, 'PUT', {result, note: note.value}); draw(); };
-    box.replaceChildren(h('h2', {class: 'section-title'}, W.verdict), shown,
+    const stale = !!v?.stale;
+    const shown = v
+      ? h('p', {class: 'verdict-state'},
+          stale
+            ? h('b', {class: 'verdict v-stale'}, W.verdictStale(W.verdicts[v.result] || v.result))
+            : h('b', {class: `verdict v-${v.result}`}, v.result === 'pass' ? `✓ ${W.verdicts.pass}` : W.verdicts.change),
+          v.note ? `　${v.note}` : null,
+          h('span', {class: 'dim'}, `　${W.verdictBy(v.who || '', when(v.at))}`))
+      : h('p', {class: 'verdict-state dim'}, L.status === 'accepted' ? W.verdictFileAccepted : W.noVerdict);
+    if (!S.feedback) return box.replaceChildren(h('div', {class: 'verdict-head'}, h('strong', {}, W.verdict), L.status ? status(L.status) : null), shown, S.login ? h('p', {class: 'dim'}, W.loginToEdit) : null);
+    const note = h('input', {placeholder: W.verdictNote, maxlength: 400, disabled: busy});
+    const run = async fn => {
+      if (busy) return;
+      busy = true; errMsg = ''; draw();
+      try { await fn(); }
+      catch (err) { errMsg = err.status === 401 ? W.expired : W.saveError; }
+      finally { busy = false; draw(); }
+    };
+    const put = result => run(async () => {
+      const res = await api(`${A()}/lessons/${L.id}/verdict`, 'PUT', {result, note: note.value});
+      sync({result: res.result, note: res.note, at: res.at, who: res.who, media: res.media, stale: !!res.stale}, res.status);
+    });
+    const clear = () => run(async () => {
+      const res = await api(`${A()}/lessons/${L.id}/verdict`, 'DELETE');
+      sync(null, res.status);
+    });
+    const passOn = v && !stale && v.result === 'pass';
+    const changeOn = v && !stale && v.result === 'change';
+    box.replaceChildren(
+      h('div', {class: 'verdict-head'}, h('strong', {}, W.verdict), L.status ? status(L.status) : null),
+      shown,
       h('div', {class: 'verdict-form'}, note,
-        h('button', {class: 'primary', onclick: () => put('pass')}, W.verdicts.pass),
-        h('button', {onclick: () => put('change')}, W.verdicts.change),
-        v ? h('button', {class: 'link', onclick: async () => { await api(`${A()}/lessons/${L.id}/verdict`, 'DELETE'); L.verdict = null; draw(); }}, W.undo) : null));
+        h('button', {class: `primary${passOn ? ' active' : ''}`, type: 'button', disabled: busy, onclick: () => put('pass')}, `✓ ${W.verdictActions.pass}`),
+        h('button', {class: changeOn ? 'active warn' : 'warn', type: 'button', disabled: busy, onclick: () => put('change')}, W.verdictActions.change),
+        v ? h('button', {class: 'link', type: 'button', disabled: busy, onclick: clear}, W.undo) : null),
+      errMsg ? h('small', {class: 'shot-message', role: 'alert'}, errMsg) : null);
   };
   draw(); return box;
 }
@@ -761,7 +884,7 @@ function feedbackEditor(id, draft, submit, cancel, reply = false) {
     h('div', {class: 'row'}, add, save, close), h('small', {class: 'dim'}, W.pasteHint), msg);
 }
 
-function playerPage(L, head, text, discussion, onward) {
+function playerPage(L, head, text, discussion, onward, reviewBar) {
   const id = L.id, C = L.cues;
   const asked = reviewing() && location.hash.match(/[?&]c=([\w-]+)/)?.[1];
   const st = {tab: 'transcript', filter: 'open', follow: true, extra: false, compose: null, editing: null, cur: -1, flash: null};
@@ -780,7 +903,8 @@ function playerPage(L, head, text, discussion, onward) {
 
   const left = h('section', {class: 'stage'}, video, bar, chapters,
     S.feedback ? h('div', {class: 'stage-tools'}, h('button', {class: 'primary', onclick: () => mark()}, W.addHere), h('span', {class: 'dim keys'}, W.keys, W.keysM)) : h('p', {class: 'dim keys'}, W.keys),
-    composerBox);
+    composerBox,
+    reviewBar || null);
   const right = h('aside', {class: 'side'}, tabs, pane);
   app.replaceChildren(h('article', {class: 'page lesson'}, head, h('div', {class: 'lesson-grid'}, left, right), text, onward, discussion));
 

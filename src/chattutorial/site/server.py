@@ -79,13 +79,40 @@ def lesson_summary(lib: Library, lid: str) -> dict[str, Any]:
             "topics": [t.id for t in lib.topics_of(lid)]}
 
 
+def verdict_info(raw: dict[str, Any] | None, media_version: str | None) -> dict[str, Any] | None:
+    """Annotate a stored verdict with whether a newer video file has superseded it."""
+    if not raw:
+        return None
+    stale = bool(raw.get("media") and media_version and raw["media"] != media_version)
+    return {**raw, "stale": stale}
+
+
+def effective_status(base_status: str, verdict: dict[str, Any] | None) -> str:
+    """Effective review status: a fresh manual verdict overrides the file status; a newer video drops back to review."""
+    if not verdict:
+        return base_status
+    if verdict.get("stale"):
+        return "review" if base_status in ("accepted", "review") or verdict.get("result") in ("pass", "change") else base_status
+    if verdict.get("result") == "pass":
+        return "accepted"
+    if verdict.get("result") == "change":
+        return "review"
+    return base_status
+
+
+def guide_base_status(lib: Library) -> str:
+    return "accepted" if lib.guide_config.get("accepted") else "review"
+
+
 def review_summary(lib: Library, lid: str, store: FeedbackStore, verdicts: dict[str, Any]) -> dict[str, Any]:
-    """What only logged-in users see: status, date, feedback and comment counts, verdict."""
+    """What only logged-in users see: effective status, file status, date, feedback/comment counts, verdict."""
     ls = lib.lessons[lid]
     comments = store.load(lid)["comments"]
-    return {"status": ls.status, "date": ls.date,
+    video = lib.find_media(ls.video)
+    verdict = verdict_info(verdicts.get(lid), _mtime(video))
+    return {"status": effective_status(ls.status, verdict), "file_status": ls.status, "date": ls.date,
             "feedback": {"total": len(comments), "open": sum(1 for c in comments if c.get("status") == "open")},
-            "comments": len(Comments(lib.data_dir).load(lid)), "verdict": verdicts.get(lid)}
+            "comments": len(Comments(lib.data_dir).load(lid)), "verdict": verdict}
 
 
 def open_feedback(lib: Library, store: FeedbackStore) -> list[dict[str, Any]]:
@@ -114,9 +141,10 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
     """The home page of a site with several courses: one entry per course."""
     lang = lang if lang in shelf.langs else shelf.lang
     courses = []
-    covers = {str(x.get("id")): x.get("cover") for x in shelf.config.get("courses") or [] if isinstance(x, dict)}
+    course_meta = {str(x.get("id")): x for x in shelf.config.get("courses") or [] if isinstance(x, dict)}
     for cid in shelf.courses:
         c = shelf.course(cid, media)
+        meta = course_meta.get(cid, {})
         entry = {"id": cid, "kind": c.kind, "title": text(c.config.get("title"), lang, cid),
                  "subtitle": text(c.config.get("subtitle"), lang),
                  "summary": text(c.config.get("summary") or c.config.get("intro"), lang),
@@ -135,9 +163,14 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
                 entry["cover"] = f"/c/{cid}/guide/cover?v={_mtime(c.image_beside(c.guide))}"
             entry.update(langs=[c.lang], lessons=len(seq), seconds=sum(c.lessons[x].duration or 0 for x in seq),
                          start=c.config.get("start") or (seq or [None])[0])
-        named = _site_asset(shelf, str(covers.get(cid) or ""))
+        named_cover = meta.get("cover")
+        named = _site_asset(shelf, str(named_cover or ""))
         if named:
-            entry["cover"] = f"/site-assets/{covers[cid]}?v={_mtime(named)}"
+            entry["cover"] = f"/site-assets/{named_cover}?v={_mtime(named)}"
+        if str(meta.get("site_url") or "").startswith("https://"):
+            entry["site_url"] = str(meta["site_url"])
+        if user is not None and str(meta.get("private_url") or "").startswith("https://"):
+            entry["private_url"] = str(meta["private_url"])
         courses.append(entry)
     # other sites shown beside the courses on the home page: cards that lead out
     sites = []
@@ -145,12 +178,18 @@ def shelf_data(shelf: Shelf, media: list[str] | None = None, read_only: bool = F
         if not (isinstance(x, dict) and str(x.get("url") or "").startswith("https://") and x.get("title")):
             continue
         cover = _site_asset(shelf, str(x.get("cover") or ""))
-        sites.append({"kind": "site", "form": "films" if x.get("form") == "films" else "reading", "url": str(x["url"]),
+        site_entry = {"kind": "site", "form": "films" if x.get("form") == "films" else "reading", "url": str(x["url"]),
                       "cover": f"/site-assets/{x['cover']}?v={_mtime(cover)}" if cover else None,
-                      **{k: text(x.get(k), lang) for k in ("title", "summary", "label", "size")}})
+                      **{k: text(x.get(k), lang) for k in ("title", "summary", "label", "size")}}
+        if user is not None and str(x.get("private_url") or "").startswith("https://"):
+            site_entry["private_url"] = str(x["private_url"])
+        sites.append(site_entry)
     sections = [x for x in shelf.config.get("sections") or [] if isinstance(x, dict) and x.get("title") and x.get("text")]
+    raw_resources = list(shelf.config.get("resources") or [])
+    if user is not None:
+        raw_resources.extend(shelf.config.get("private_resources") or [])
     resources = [{"title": text(x.get("title"), lang) or str(x["url"]), "url": str(x["url"]), "note": text(x.get("note"), lang)}
-                 for x in shelf.config.get("resources") or [] if isinstance(x, dict) and x.get("url")]
+                 for x in raw_resources if isinstance(x, dict) and x.get("url")]
     updates = [{"date": str(x["date"]), "html": render(text(x["text"], lang))}
                for x in shelf.config.get("updates") or [] if isinstance(x, dict) and x.get("date") and x.get("text")]
     return {**shelf_brief(shelf, lang), "intro": render(text(shelf.config.get("intro"), lang)), "courses": courses,
@@ -165,6 +204,15 @@ def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user:
     asked = lang if lang in shelf.langs else shelf.lang
     lang = book.language(asked)
     links = [{"title": text(x["title"], asked), "url": x["url"], "note": text(x["note"], asked)} for x in book.config.get("links") or []]
+    nav = [{**x, "title": text(x["title"], asked)} for x in book.config.get("nav") or []]
+    if not nav:
+        # One tab for each part, at its first chapter, and the links the course marks as tabs.
+        for p in book.parts[lang]:
+            first = next((ch for ch in p.chapters if not ch.url), None)
+            if first:
+                nav.append({"title": re.split("[：:]", p.title)[0].strip(), "chapter": first.id})
+        nav += [{"title": text(x["title"], asked), "url": x["url"]} for x in book.config.get("links") or [] if x.get("tab")]
+    mark = str(book.config.get("mark") or "")
     source = book.config.get("source")
     chapters = book.chapters(lang)
     styles = book.config.get("styles") or []
@@ -176,7 +224,7 @@ def book_data(book: Book, cid: str, shelf: Shelf, read_only: bool = False, user:
                    "chapters": [{"id": ch.id, "title": ch.title, "number": ch.number, "label": ch.label, "url": ch.url}
                                 for ch in p.chapters]} for p in book.parts[lang]],
         "start": str(book.config.get("start") or (chapters[0].id if chapters else "")) or None,
-        "links": links,
+        "links": links, "nav": nav, "mark": f"/c/{cid}/{mark}" if mark.startswith("assets/") else None,
         "source": {"title": text(source.get("title"), asked), "url": source.get("url"), "note": text(source.get("note"), asked)}
         if isinstance(source, dict) else None,
         "styles": [f"/c/{cid}/{rel}" for rel in ([styles] if isinstance(styles, str) else styles)],
@@ -208,10 +256,16 @@ def site_data(lib: Library, read_only: bool = False, user: str | None = None, sh
     for lid, number in lib.numbers().items():
         lessons[lid]["number"] = number
     review: dict[str, Any] = {}
+    guide = {"title": lib.guide_config.get("title"), "media": _mtime(lib.guide),
+             "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None
     if user is not None:
         verdicts = Verdicts(lib.data_dir).all()
         for lid in lessons:
             lessons[lid].update(review_summary(lib, lid, store, verdicts))
+        if guide is not None:
+            gv = verdict_info(verdicts.get("_guide"), guide["media"])
+            gbase = guide_base_status(lib)
+            guide.update(status=effective_status(gbase, gv), file_status=gbase, verdict=gv)
         review = {"statuses": lib.status_labels(), "open_feedback": open_feedback(lib, store)}
     return {
         **review,
@@ -220,7 +274,7 @@ def site_data(lib: Library, read_only: bool = False, user: str | None = None, sh
         "intro": render(text(lib.config.get("intro"), lang)), "lang": lib.lang,
         "sections": [{"title": str(x["title"]), "html": render(str(x["text"]))} for x in lib.config.get("sections") or []],
         "resources": lib.config.get("resources") or [],
-        "guide": {"title": lib.guide_config.get("title"), "media": _mtime(lib.guide), "cover": _mtime(lib.image_beside(lib.guide))} if lib.guide else None,
+        "guide": guide,
         "start": lib.config.get("start") or (lib.sequence() or [None])[0],
         "topics": [{"id": t.id, "title": t.title, "title_en": t.title_en, "summary": t.summary, "intro": render(t.body.strip()),
                     "lessons": t.lessons} for t in lib.topic_order()],
@@ -271,7 +325,12 @@ def lesson_data(lib: Library, lid: str, user: str | None = None) -> dict[str, An
         "comments": comments,
     }
     if lid == "_guide":
-        return {"id": lid, "chapters": [], "cover": _mtime(lib.image_beside(video)), **review}
+        extra: dict[str, Any] = {}
+        if user is not None:
+            gv = verdict_info(Verdicts(lib.data_dir).get("_guide"), media_version)
+            gbase = guide_base_status(lib)
+            extra = {"status": effective_status(gbase, gv), "file_status": gbase, "verdict": gv}
+        return {"id": lid, "chapters": [], "cover": _mtime(lib.image_beside(video)), **extra, **review}
     discussion = Comments(lib.data_dir).load(lid)
     for entry in discussion:
         if "@" in entry.get("who", ""):
@@ -591,7 +650,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("X-ChatTutorial-Request") != "1":
             return self.error(403, "missing request header")
         lib = self.lib()
-        if lid not in lib.lessons:
+        ls = lib.review_target(lid) if kind == "verdict" else lib.lessons.get(lid)
+        if ls is None:
             return self.error(404, "no such lesson")
         if not feedback_enabled(lib, self.read_only):
             return self.error(403, "read-only here")
@@ -601,12 +661,17 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self.body()
             if kind == "verdict" and not cid and method in ("PUT", "POST"):
-                video = lib.find_media(lib.lessons[lid].video)
-                return self.send(200, Verdicts(lib.data_dir).set(lid, str(data.get("result") or ""), str(data.get("note") or ""),
-                                                                 who=who, media=_mtime(video)))
+                video = lib.find_media(ls.video)
+                media_version = _mtime(video)
+                base_status = guide_base_status(lib) if lid == "_guide" else ls.status
+                raw = Verdicts(lib.data_dir).set(lid, str(data.get("result") or ""), str(data.get("note") or ""),
+                                                 who=who, media=media_version)
+                verdict = verdict_info(raw, media_version)
+                return self.send(200, {**verdict, "status": effective_status(base_status, verdict), "file_status": base_status})
             if kind == "verdict" and not cid and method == "DELETE":
                 Verdicts(lib.data_dir).clear(lid)
-                return self.send(200, {"ok": True})
+                base_status = guide_base_status(lib) if lid == "_guide" else ls.status
+                return self.send(200, {"ok": True, "status": base_status, "file_status": base_status, "verdict": None})
             if kind == "comments" and not cid and method == "POST":
                 if lib.config.get("comments"):
                     return self.error(409, "comments go to the comment service")
